@@ -126,7 +126,7 @@ button,input,select{font:inherit;color:inherit}
    <div class="days" id="days"></div>
    <label class="sw"><input type="checkbox" id="wxon" checked> Gute Bedingungen an den Spots markieren</label>
    <label class="sw"><input type="checkbox" id="wxonly"> Nur Spots mit guten Bedingungen zeigen</label>
-   <p id="wxs"><span class="dot" style="background:var(--good)"></span>gut · <span class="dot" style="border:2px dashed var(--ok)"></span>möglich. Faustregel je Rubrik: Prone/Wellen morgens ≤ 12 kn Wind, Dünung 0,5–2 m ab 8 s · Wingfoil nachmittags 16–30 kn · Einsteiger nachmittags 12–20 kn. Windrichtung (ablandig/auflandig) ist nicht geprüft.</p>
+   <p id="wxs"><span class="dot" style="background:var(--good)"></span>gut · <span class="dot" style="border:2px dashed var(--ok)"></span>möglich. Faustregel je Rubrik, mit der Ausrichtung jedes Spots: Prone/Wellen – Dünung 0,5–2 m ab 8 s und morgens ≤ 8 kn oder ablandig bis 15 kn · Wingfoil nachmittags 16–30 kn, nicht ablandig · Einsteiger nachmittags 12–20 kn, seitlich oder auflandig. In Lagunen zählt nur die Windstärke.</p>
   </div>
   <div class="sec">
    <input id="q" type="search" placeholder="Spot, Stellplatz oder Ort suchen" autocomplete="off" aria-label="Suchen">
@@ -194,23 +194,31 @@ function summarize(f,m){
  });
  return days;
 }
-function judge(cat,x){
- if(!x)return 0;
+// Winkel zwischen Windrichtung (woher) und Blickrichtung des Spots: 0 = auflandig, 180 = ablandig
+const ang=(w,o)=>w==null||o==null?null:Math.abs(((w-o)%360+540)%360-180);
+const relTxt=a=>a==null?'':a>=120?'ablandig':a<=60?'auflandig':'seitlich';
+function judge(cat,x,loc){
+ if(!x)return 0;const o=loc&&loc.or!=null?loc.or:null,flat=!!(loc&&loc.ol);
  if(cat==='prone'||cat==='wave'){
   if(x.sh==null||x.wm==null)return 0;
-  if(x.wm<=12&&x.sh>=0.5&&x.sh<=2&&(x.sp??0)>=8)return 2;
-  if(x.wm<=16&&x.sh>=0.3&&x.sh<=2.5&&(x.sp??0)>=6)return 1;return 0}
- if(cat==='wing'){if(x.wa==null)return 0;if(x.wa>=16&&x.wa<=30)return 2;if(x.wa>=13&&x.wa<=35)return 1;return 0}
- if(cat==='learn'){if(x.wa==null)return 0;if(x.wa>=12&&x.wa<=20)return 2;if(x.wa>=10&&x.wa<=24)return 1;return 0}
+  const sg=x.sh>=0.5&&x.sh<=2&&(x.sp??0)>=8,so=x.sh>=0.3&&x.sh<=2.5&&(x.sp??0)>=6;
+  if(o==null){if(x.wm<=12&&sg)return 2;if(x.wm<=16&&so)return 1;return 0}
+  const a=ang(x.dm,o);
+  if(sg&&(x.wm<=8||(x.wm<=15&&a>=110)))return 2;
+  if(so&&(x.wm<=12||(x.wm<=20&&a>=100)))return 1;return 0}
+ if(cat==='wing'){if(x.wa==null)return 0;const a=o==null||flat?null:ang(x.da,o);
+  if(x.wa>=16&&x.wa<=30&&(a==null||a<135))return 2;if(x.wa>=13&&x.wa<=35&&(a==null||a<150))return 1;return 0}
+ if(cat==='learn'){if(x.wa==null)return 0;const a=o==null||flat?null:ang(x.da,o);
+  if(x.wa>=12&&x.wa<=20&&(a==null||a<=110))return 2;if(x.wa>=10&&x.wa<=24&&(a==null||a<135))return 1;return 0}
  return 0;
 }
-const rateItem=(it,x)=>it.k!=='spot'||it.cats.includes('warn')?0:Math.max(0,...it.cats.map(c=>judge(c,x)));
+const rateItem=(it,x,loc)=>it.k!=='spot'||it.cats.includes('warn')?0:Math.max(0,...it.cats.map(c=>judge(c,x,loc)));
 const WX={pts:[],byKey:{},at:null,err:null,dates:[]};
 const kOf=l=>l.la.toFixed(3)+','+l.lo.toFixed(3);
 function asList(j){return Array.isArray(j)?j:[j]}
 async function getJSON(u){const r=await fetch(u);if(!r.ok){let t='';try{t=(await r.json()).reason||''}catch(e){}throw new Error('HTTP '+r.status+(t?': '+t:''))}return r.json()}
 async function loadWx(points){
- try{const c=JSON.parse(localStorage.getItem('foilwx')||'null');if(c&&Date.now()-c.at<3600e3&&c.n===points.length){Object.assign(WX,{byKey:c.byKey,at:c.at,dates:c.dates});return}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem('foilwx2')||'null');if(c&&Date.now()-c.at<3600e3&&c.n===points.length){Object.assign(WX,{byKey:c.byKey,at:c.at,dates:c.dates});return}}catch(e){}
  const CH=40,byKey={};
  for(let i=0;i<points.length;i+=CH){
   const p=points.slice(i,i+CH),la=p.map(x=>x.la.toFixed(3)).join(','),lo=p.map(x=>x.lo.toFixed(3)).join(',');
@@ -222,7 +230,7 @@ async function loadWx(points){
  }
  const dates=(Object.values(byKey)[0]||[]).map(d=>d.d);
  Object.assign(WX,{byKey,at:Date.now(),dates});
- try{localStorage.setItem('foilwx',JSON.stringify({byKey,at:WX.at,dates,n:points.length}))}catch(e){}
+ try{localStorage.setItem('foilwx2',JSON.stringify({byKey,at:WX.at,dates,n:points.length}))}catch(e){}
 }
 const dayName=(d,i)=>{const dt=new Date(d+'T12:00:00');return i===0?'Heute':i===1?'Morgen':dt.toLocaleDateString('de-DE',{weekday:'short'})};
 const dayDate=d=>new Date(d+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'numeric'});
@@ -231,8 +239,8 @@ const f1=v=>v==null?'–':v.toFixed(1).replace('.',',');
 function wxBox(it,loc){
  const days=WX.byKey[kOf(loc)];
  if(!days) return WX.err?`<div class="box wx"><b>Wind und Dünung</b><div class="apx">Wetterdaten nicht erreichbar (${esc(WX.err)}).</div></div>`:`<div class="box wx"><b>Wind und Dünung</b><div class="apx">Wetter lädt …</div></div>`;
- const rows=days.map((x,i)=>{const r=rateItem(it,x);return `<tr class="${i===state.day?'sel':''}"><td>${r?`<span class="dot" style="${r===2?'background:var(--good)':'border:2px dashed var(--ok)'}"></span>`:''}${esc(dayName(x.d,i))}</td><td class="n">${f0(x.wm)}/${f0(x.gm)} ${dirTxt(x.dm)}</td><td class="n">${f0(x.wa)}/${f0(x.ga)} ${dirTxt(x.da)}</td><td class="n">${x.sh==null?'–':f1(x.sh)+' m '+f0(x.sp)+' s '+dirTxt(x.sd)}</td></tr>`}).join('');
- return `<div class="box wx"><b>Wind und Dünung</b><table><tr><th>Tag</th><th>Morgens kn</th><th>Nachm. kn</th><th>Dünung morgens</th></tr>${rows}</table><div class="apx">Wind Ø/Böen in Knoten (Richtung, aus der er kommt), Dünung Höhe/Periode/Richtung. Open-Meteo, Rasterfeld am Spot.</div></div>`;
+ const o=loc.or,rows=days.map((x,i)=>{const r=rateItem(it,x,loc);return `<tr class="${i===state.day?'sel':''}"><td>${r?`<span class="dot" style="${r===2?'background:var(--good)':'border:2px dashed var(--ok)'}"></span>`:''}${esc(dayName(x.d,i))}</td><td class="n" title="${relTxt(ang(x.dm,o))}">${f0(x.wm)}/${f0(x.gm)} ${dirTxt(x.dm)}${o!=null&&!loc.ol?' '+({ablandig:'↓',auflandig:'↑',seitlich:'↔'}[relTxt(ang(x.dm,o))]||''):''}</td><td class="n" title="${relTxt(ang(x.da,o))}">${f0(x.wa)}/${f0(x.ga)} ${dirTxt(x.da)}${o!=null&&!loc.ol?' '+({ablandig:'↓',auflandig:'↑',seitlich:'↔'}[relTxt(ang(x.da,o))]||''):''}</td><td class="n">${x.sh==null?'–':f1(x.sh)+' m '+f0(x.sp)+' s '+dirTxt(x.sd)}</td></tr>`}).join('');
+ return `<div class="box wx"><b>Wind und Dünung</b><table><tr><th>Tag</th><th>Morgens kn</th><th>Nachm. kn</th><th>Dünung morgens</th></tr>${rows}</table><div class="apx">Wind Ø/Böen in Knoten (Richtung, aus der er kommt; ↓ ablandig, ↔ seitlich, ↑ auflandig), Dünung Höhe/Periode/Richtung. Open-Meteo, Rasterfeld am Spot.</div></div>`;
 }
 
 Promise.all([fetch('data.json').then(r=>r.json())]).then(([D])=>{
@@ -258,19 +266,20 @@ Promise.all([fetch('data.json').then(r=>r.json())]).then(([D])=>{
   else if(it.k==='water') h+=`<dl><dt>Preis</dt><dd>${esc(it.txt)}</dd><dt>Hinweis</dt><dd>${esc(it.warn)}</dd></dl>`;
   else if(!it.standalone) h+=`<p>${esc(it.txt)}</p>`;
   if(it.warn&&it.k!=='water') h+=`<p class="att">${esc(it.warn)}</p>`;
+  if(loc.or!=null) h+=`<p class="apx" style="font-size:13px;color:var(--ink)"><b>Ausrichtung ${loc.or}° (${dirTxt(loc.or)})</b> – ablandig ist Wind aus ${(loc.or+180)%360}° (${dirTxt(loc.or+180)})${loc.oru?' · Wert unsicher':''}${loc.ol?' · '+esc(loc.ol):''}</p>`;
   if(it.k==='spot'&&!it.cats.includes('warn')) h+=wxBox(it,loc);
   if(it.pdoc) h+=`<div class="box"><b>Prone-Foil</b><div>Im Reisedokument ausdrücklich als Prone-/Surf-Foil-Spot genannt; keine Sternebewertung aus der Recherche.</div></div>`;
   if(r) h+=`<div class="box"><b>Prone-Foil-Bewertung</b><dl><dt>Prone</dt><dd>${esc(r.p)}</dd><dt>Foil Drive</dt><dd>${esc(r.fd)}</dd><dt>Kern</dt><dd>${esc(r.core)}</dd><dt>Evidenz</dt><dd>${esc(r.ev)}</dd></dl>${!it.standalone?`<div class="apx">Recherche-Eintrag: ${esc(r.n)}</div>`:''}</div>`;
   if(w) h+=`<div class="box"><b>Die Welle im Detail</b><dl><dt>Länge</dt><dd>${esc(w.len)}</dd><dt>Charakter</dt><dd>${esc(w.char)}</dd><dt>Läuft bei</dt><dd>${esc(w.runs)}</dd><dt>Andrang</dt><dd>${esc(w.crowd)}</dd></dl></div>`;
   const ws=`https://www.windy.com/${loc.la.toFixed(3)}/${loc.lo.toFixed(3)}?${loc.la.toFixed(3)},${loc.lo.toFixed(3)},11`;
   h+=`<div class="lk"><a href="${esc(loc.g)}" target="_blank" rel="noopener">Google Maps${it.locs.length>1?' ('+esc(loc.lab.replace(/^Karte:?\s*/,'')||'Ort')+')':''}</a>${it.k==='spot'?`<a href="${esc(ws)}" target="_blank" rel="noopener">Windy</a>`:''}${it.src&&/^https:/.test(it.src)?`<a href="${esc(it.src)}" target="_blank" rel="noopener">Quelle</a>`:''}</div>`;
-  if(!loc.ex) h+=`<div class="apx">Lage auf dieser Karte ungefähr (aus dem Ortsnamen).</div>`;
+  if(loc.osm) h+=`<div class="apx">Lage: Strand laut OpenStreetMap.</div>`;else if(!loc.ex) h+=`<div class="apx">Lage auf dieser Karte ungefähr (aus dem Ortsnamen).</div>`;
   return h+'</div>';
  }
  items.forEach(it=>{
   const star=!!(it.rate&&/^★★★/.test(it.rate.p));
   it.locs.forEach(loc=>{
-   const m=L.marker([loc.la,loc.lo],{icon:L.divIcon({className:'mk',html:sym(it.k,it.cats,loc.ex,star),iconSize:[22,22],iconAnchor:[11,11]}),title:it.name,riseOnHover:true});
+   const m=L.marker([loc.la,loc.lo],{icon:L.divIcon({className:'mk',html:sym(it.k,it.cats,loc.ex||!!loc.osm,star),iconSize:[22,22],iconAnchor:[11,11]}),title:it.name,riseOnHover:true});
    m.bindPopup(()=>popup(it,loc),{maxWidth:340,minWidth:250,autoPanPadding:[20,20]});
    marks.push({m,it,loc,star,r:0});
   });
@@ -278,7 +287,7 @@ Promise.all([fetch('data.json').then(r=>r.json())]).then(([D])=>{
  });
  D.lines.forEach(l=>groups.dw.addLayer(L.polyline(l.pts,{className:'dwl'}).bindPopup(`<div class="pp"><h3>${esc(l.n)}</h3><div class="st">GPS-belegte Downwind-Strecke · ${esc(l.len)}</div><p>${esc(l.note)}</p><div class="lk"><a href="${esc(l.src)}" target="_blank" rel="noopener">Quelle</a></div><div class="apx">Linie schematisch, kein echter Track.</div></div>`)));
  const msc=css('--ms');
- D.ms.forEach(s=>groups.ms.addLayer(L.circleMarker([s.la,s.lo],{radius:4,color:'#fff',weight:1,fillColor:msc,fillOpacity:.9}).bindPopup(`<div class="pp"><h3>${esc(s.n)}</h3><div class="st">${esc(s.r)} · Tabelle Surfspots Marokko</div><dl>${[['Richtung',s.dir],['Typ',s.typ],['Wellenlänge',s.len],['Niveau',s.lvl]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${s.la},${s.lo}" target="_blank" rel="noopener">Google Maps</a></div></div>`)));
+ D.ms.forEach(s=>groups.ms.addLayer(L.circleMarker([s.la,s.lo],{radius:4,color:'#fff',weight:1,fillColor:msc,fillOpacity:.9}).bindPopup(`<div class="pp"><h3>${esc(s.n)}</h3><div class="st">${esc(s.r)} · Tabelle Surfspots Marokko</div><dl>${[['Ausrichtung',s.or!=null?s.or+'° ('+dirTxt(s.or)+')'+(s.oru?', unsicher':''):''],['Richtung',s.dir],['Typ',s.typ],['Wellenlänge',s.len],['Niveau',s.lvl]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${s.la},${s.lo}" target="_blank" rel="noopener">Google Maps</a></div></div>`)));
 
  const cen={};
  items.forEach(it=>{if(!it.st||it.k==='water'||it.standalone)return;it.locs.forEach(l=>{(cen[it.st]=cen[it.st]||[]).push([l.la,l.lo])})});
@@ -299,7 +308,7 @@ Promise.all([fetch('data.json').then(r=>r.json())]).then(([D])=>{
   return !!state.on[it.k];
  }
  function rateAll(){
-  marks.forEach(o=>{const days=WX.byKey[kOf(o.loc)];o.r=days?rateItem(o.it,days[state.day]):0});
+  marks.forEach(o=>{const days=WX.byKey[kOf(o.loc)];o.r=days?rateItem(o.it,days[state.day],o.loc):0});
  }
  function paintMarks(){
   marks.forEach(o=>{const el=o.m.getElement();if(!el)return;el.classList.toggle('g',state.wxon&&o.r===2);el.classList.toggle('o',state.wxon&&o.r===1)});
