@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foil-Roadtrip Atlantik</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Foil-Roadtrip Dakhla → Estaca de Bares: Spots, Stellplätze, Wasser, Downwind + Live-Wind/Dünung von Open-Meteo.
+   Daten: data.json (aus Reisedokument, Prone-Recherche, Tracking-Daten, Tabelle Surfspots Marokko). */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121c22);--ink:light-dark(#10232e,#e7eef1);--mute:light-dark(#566a74,#9db0b8);--line:light-dark(#dfe6e9,#2a3a43);--soft:light-dark(#f2f6f7,#1a2830);--sea:light-dark(#aad3df,#0b1e2b);
+--prone:#00897b;--wave:#1462b8;--wing:#f2591d;--learn:#e2a400;--warn:#c8102e;--camp:#6b3fa0;--water:#0496b5;--rate:#16222a;--dw:#f2591d;--ms:light-dark(#4f6f7d,#86a6b3);--good:#12b76a;--ok:#9be3bf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--sea);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--wave)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--wing);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#map{position:fixed;inset:0;background:var(--sea)}
+.leaflet-container{background:var(--sea);font:inherit}
+@media (prefers-color-scheme:dark){.osm .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
+.route{stroke:#10232e;stroke-opacity:.45;stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round;fill:none}
+.dwl{stroke:var(--dw);stroke-width:3.5;stroke-dasharray:9 6;fill:none;stroke-linecap:round}
+.stn{width:26px;height:26px;border-radius:50%;background:#10232e;color:#fff;display:grid;place-items:center;font:700 14px/1 "Barlow Condensed",sans-serif;box-shadow:0 1px 4px #0006;cursor:pointer}
+.mk{filter:drop-shadow(0 1px 1.5px #0008);cursor:pointer}
+.mk svg{display:block;overflow:visible}
+.mk.g::before,.mk.o::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid var(--good);background:color-mix(in srgb,var(--good) 18%,transparent)}
+.mk.o::before{border-color:var(--ok);border-style:dashed;background:none}
+.leaflet-popup-content-wrapper{background:var(--bg);color:var(--ink);border-radius:10px}
+.leaflet-popup-tip{background:var(--bg)}
+.leaflet-popup-content{margin:14px 16px;font-size:14px;line-height:1.45;max-height:min(62vh,520px);overflow:auto}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mute)}
+.pp h3{font-size:21px;margin:0 22px 2px 0}
+.pp .st{color:var(--mute);font-size:13px;margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;color:#fff}
+.pp p{margin:0 0 6px}
+.pp .att{background:color-mix(in srgb,var(--warn) 10%,transparent);border-left:3px solid var(--warn);padding:5px 8px;border-radius:4px}
+.pp dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0;font-size:13px}
+.pp dt{color:var(--mute)}.pp dd{margin:0}
+.pp .box{background:var(--soft);border-radius:8px;padding:8px 10px;margin:8px 0}
+.pp .box b{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:15px}
+.pp .lk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-weight:600}
+.pp .apx{font-size:12px;color:var(--mute);margin-top:6px}
+.wx table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.wx th{font-weight:600;color:var(--mute);text-align:left;padding:2px 4px 2px 0}
+.wx td{padding:3px 4px 3px 0;border-top:1px solid var(--line);white-space:nowrap}
+.wx td.n{text-align:right}
+.wx tr.sel td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}
+.leaflet-control-zoom a,.leaflet-control-layers{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 85%,transparent)!important;color:var(--mute)!important;font-size:10px}
+.leaflet-control-attribution a{color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Karte"></div>
+
+<style>
+#pane{position:fixed;z-index:1000;top:12px;left:12px;bottom:12px;width:370px;background:var(--bg);border-radius:14px;box-shadow:0 6px 24px #0003;display:flex;flex-direction:column;overflow:hidden}
+#pane header{padding:16px 18px 12px;background:var(--wave);color:#fff;position:relative}
+#pane header h1{font-size:30px}
+#pane header p{margin:4px 0 0;font-size:14px;opacity:.9}
+#tog{display:none;position:absolute;right:12px;top:12px;min-width:44px;height:44px;border:0;border-radius:10px;background:#ffffff26;color:#fff;font-weight:600;padding:0 12px;cursor:pointer}
+#body{overflow:auto;padding:12px 16px 16px;flex:1}
+.sec{margin:6px 0 16px}
+.sec h2{font-size:18px;margin-bottom:6px;display:flex;align-items:baseline;gap:8px}
+.sec h2 small{font:400 12.5px Barlow,sans-serif;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px 4px 6px;border:1px solid var(--line);border-radius:99px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:500}
+.chip[aria-pressed=false]{opacity:.45}
+.chip[aria-pressed=false] .sym{filter:grayscale(1)}
+.chip .n{color:var(--mute);font-size:12px}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.day{flex:none;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;text-align:center;line-height:1.15;font-size:13px}
+.day b{display:block;font-size:14px}
+.day[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sym{width:18px;height:18px;display:block;flex:none}
+.sw{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:14px}
+.sw input{width:20px;height:20px;accent-color:var(--good);flex:none}
+#wxs{font-size:12.5px;color:var(--mute);margin:4px 0 0}
+#q{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--soft);font-size:16px}
+#hits{list-style:none;margin:4px 0 0;padding:0}
+#hits button{width:100%;text-align:left;border:0;background:none;padding:8px 6px;border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:center}
+#hits button:hover{background:var(--soft)}
+#hits small{color:var(--mute);margin-left:auto;white-space:nowrap}
+#stages{list-style:none;margin:0;padding:0}
+#stages button{width:100%;display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;text-align:left;border:0;background:none;padding:8px 6px;border-radius:10px;cursor:pointer;align-items:center}
+#stages button:hover{background:var(--soft)}
+#stages button[aria-current=true]{background:color-mix(in srgb,var(--wave) 14%,var(--bg))}
+#stages .b{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 15px/1 "Barlow Condensed",sans-serif}
+#stages .t{font-weight:600;line-height:1.25}
+#stages .w{font-size:13px;color:var(--mute);line-height:1.3;grid-column:2}
+#stages .c{grid-row:1/span 2;grid-column:3;font-size:12px;font-weight:600;color:#fff;background:var(--good);border-radius:99px;padding:2px 8px;white-space:nowrap}
+#stages .c:empty{display:none}
+#sinfo{font-size:13.5px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0 0}
+#sinfo:empty{display:none}
+#sinfo b{display:block;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:16px;margin-bottom:2px}
+.note{font-size:12.5px;color:var(--mute);line-height:1.45}
+.note a{font-weight:600}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:2000;background:var(--sea);font:600 18px Barlow,sans-serif;color:#10232e}
+@media(max-width:700px){
+ #pane{top:auto;left:0;right:0;bottom:0;width:auto;border-radius:16px 16px 0 0;max-height:60vh}
+ #pane.closed #body{display:none}
+ #pane header{padding:12px 64px 10px 16px}
+ #pane header h1{font-size:24px}
+ #pane header p{font-size:13px}
+ #tog{display:block}
+ .leaflet-bottom.leaflet-right{bottom:96px}
+}
+</style>
+<aside id="pane" class="closed">
+ <header>
+  <h1>Foil-Roadtrip Atlantik</h1>
+  <p>Dakhla → Estaca de Bares · Wind und Dünung live</p>
+  <button id="tog" aria-expanded="false" aria-controls="body">Filter</button>
+ </header>
+ <div id="body">
+  <div class="sec">
+   <h2>Bedingungen <small id="wxt">lädt …</small></h2>
+   <div class="days" id="days"></div>
+   <label class="sw"><input type="checkbox" id="wxon" checked> Gute Bedingungen an den Spots markieren</label>
+   <label class="sw"><input type="checkbox" id="wxonly"> Nur Spots mit guten Bedingungen zeigen</label>
+   <p id="wxs"><span class="dot" style="background:var(--good)"></span>gut · <span class="dot" style="border:2px dashed var(--ok)"></span>möglich. Faustregel je Rubrik: Prone/Wellen morgens ≤ 12 kn Wind, Dünung 0,5–2 m ab 8 s · Wingfoil nachmittags 16–30 kn · Einsteiger nachmittags 12–20 kn. Windrichtung (ablandig/auflandig) ist nicht geprüft.</p>
+  </div>
+  <div class="sec">
+   <input id="q" type="search" placeholder="Spot, Stellplatz oder Ort suchen" autocomplete="off" aria-label="Suchen">
+   <ul id="hits"></ul>
+  </div>
+  <div class="sec">
+   <h2>Ebenen</h2>
+   <div class="chips" id="chips"></div>
+   <label class="sw"><input type="checkbox" id="top"> Nur Prone-Spots mit ★★★</label>
+  </div>
+  <div class="sec">
+   <h2>Etappen</h2>
+   <ul id="stages"></ul>
+   <div id="sinfo"></div>
+  </div>
+  <p class="note">Gestrichelter Rand am Symbol: Lage aus dem Ortsnamen geschätzt (ca. 1–2 km) – die genaue Stelle öffnet „Google Maps“ im Popup. Wetter: Modelldaten von <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) für das nächste Rasterfeld, keine Messwerte vor Ort.</p>
+ </div>
+</aside>
+<div id="load">Karte lädt …</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const LAY=[
+ {k:'prone',n:'Prone-Foil',on:true},{k:'wave',n:'Lange Wellen',on:true},{k:'wing',n:'Wingfoil',on:true},{k:'learn',n:'Einsteiger',on:true},
+ {k:'warn',n:'Warnung',on:false},{k:'camp',n:'Stellplätze',on:true},{k:'water',n:'Wasser',on:false},{k:'dw',n:'Downwind',on:true},{k:'ms',n:'Alle Spots Marokko',on:false}];
+const CATN={prone:'Prone-Foil',wave:'Lange Wellen',wing:'Wingfoil',learn:'Einsteiger',warn:'Warnung',campsite:'Campingplatz',park:'Parken/Stellplatz',water:'Wasser'};
+const COL=k=>css('--'+({campsite:'camp',park:'camp'}[k]||k));
+let state={on:Object.fromEntries(LAY.map(l=>[l.k,l.on])),top:false,st:null,day:0,wxon:true,wxonly:false};
+try{const s=JSON.parse(localStorage.getItem('foilmap-gh')||'null');if(s&&s.on)state={...state,top:!!s.top,wxon:s.wxon!==false,on:{...state.on,...s.on}}}catch(e){}
+const save=()=>{try{localStorage.setItem('foilmap-gh',JSON.stringify({on:state.on,top:state.top,wxon:state.wxon}))}catch(e){}};
+
+function sym(k,cats,ex,star){
+ const c=COL(cats[0]),c2=cats[1]?COL(cats[1]):null,dash=ex===false?' stroke-dasharray="2.5 2"':'';
+ let s='';
+ if(k==='spot'&&cats[0]==='warn') s=`<path d="M11 1 21 11 11 21 1 11Z" fill="${c}" stroke="#fff" stroke-width="2"${dash}/><path d="M11 6v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="15.6" r="1.4" fill="#fff"/>`;
+ else if(k==='spot') s=`${c2?`<circle cx="11" cy="11" r="10" fill="${c2}"/>`:''}<circle cx="11" cy="11" r="${c2?7.4:9}" fill="${c}" stroke="#fff" stroke-width="2"${dash}/>`+(cats[0]==='prone'?'<path d="M11 5v8M5.5 13.5h11M8.5 16.5h5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>':cats[0]==='wave'?'<path d="M6 12.5c1.6-2.4 3.4-2.4 5 0s3.4 2.4 5 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>':cats[0]==='wing'?'<path d="M7 15 11 6l4 9-4-2.4Z" fill="#fff"/>':'<circle cx="11" cy="11" r="2.6" fill="#fff"/>');
+ else if(k==='camp') s=`<rect x="2" y="2" width="18" height="18" rx="4" fill="${c}" stroke="#fff" stroke-width="2"${dash}/>`+(cats[0]==='campsite'?'<path d="M5.5 16 11 6.5 16.5 16Z M11 16v-4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linejoin="round"/>':'<text x="11" y="15.6" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="12" fill="#fff">P</text>');
+ else if(k==='water') s=`<path d="M11 1.5C11 1.5 3.5 10 3.5 14a7.5 7.5 0 0 0 15 0C18.5 10 11 1.5 11 1.5Z" fill="${c}" stroke="#fff" stroke-width="2"${dash}/>`;
+ if(star) s+=`<path d="m19 -1 1.5 3 3.3.4-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.4Z" fill="${css('--learn')}" stroke="#16222a" stroke-width="1"/>`;
+ return `<svg viewBox="0 0 22 22" width="22" height="22">${s}</svg>`;
+}
+
+/* ---------- Wetter (Open-Meteo) ---------- */
+const DIRS=['N','NNO','NO','ONO','O','OSO','SO','SSO','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const dirTxt=d=>d==null||isNaN(d)?'–':DIRS[Math.round(((d%360)+360)%360/22.5)%16];
+const avg=a=>{a=a.filter(v=>v!=null&&!isNaN(v));return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
+const vmax=a=>{a=a.filter(v=>v!=null&&!isNaN(v));return a.length?Math.max(...a):null};
+const vdir=a=>{let x=0,y=0,n=0;a.forEach(d=>{if(d==null||isNaN(d))return;x+=Math.sin(d*Math.PI/180);y+=Math.cos(d*Math.PI/180);n++});return n?(Math.atan2(x,y)*180/Math.PI+360)%360:null};
+function summarize(f,m){
+ // f: forecast hourly, m: marine hourly (may be null). Returns array of days.
+ const days=[],byDate={};
+ (f?.time||[]).forEach((t,i)=>{const d=t.slice(0,10),h=+t.slice(11,13);(byDate[d]=byDate[d]||{f:[],m:[]}).f.push([h,i])});
+ (m?.time||[]).forEach((t,i)=>{const d=t.slice(0,10),h=+t.slice(11,13);(byDate[d]=byDate[d]||{f:[],m:[]}).m.push([h,i])});
+ Object.keys(byDate).sort().forEach(d=>{
+  const F=byDate[d].f,M=byDate[d].m,sel=(L,a,b)=>L.filter(([h])=>h>=a&&h<=b).map(([,i])=>i);
+  const mo=sel(F,7,11),af=sel(F,12,18),mm=sel(M,7,11);
+  const g=(arr,key,src)=>arr.map(i=>src?.[key]?.[i]);
+  days.push({d,
+   wm:avg(g(mo,'wind_speed_10m',f)),gm:vmax(g(mo,'wind_gusts_10m',f)),dm:vdir(g(mo,'wind_direction_10m',f)),
+   wa:avg(g(af,'wind_speed_10m',f)),ga:vmax(g(af,'wind_gusts_10m',f)),da:vdir(g(af,'wind_direction_10m',f)),
+   sh:avg(g(mm,'swell_wave_height',m)),sp:avg(g(mm,'swell_wave_period',m)),sd:vdir(g(mm,'swell_wave_direction',m)),wh:avg(g(mm,'wave_height',m))});
+ });
+ return days;
+}
+function judge(cat,x){
+ if(!x)return 0;
+ if(cat==='prone'||cat==='wave'){
+  if(x.sh==null||x.wm==null)return 0;
+  if(x.wm<=12&&x.sh>=0.5&&x.sh<=2&&(x.sp??0)>=8)return 2;
+  if(x.wm<=16&&x.sh>=0.3&&x.sh<=2.5&&(x.sp??0)>=6)return 1;return 0}
+ if(cat==='wing'){if(x.wa==null)return 0;if(x.wa>=16&&x.wa<=30)return 2;if(x.wa>=13&&x.wa<=35)return 1;return 0}
+ if(cat==='learn'){if(x.wa==null)return 0;if(x.wa>=12&&x.wa<=20)return 2;if(x.wa>=10&&x.wa<=24)return 1;return 0}
+ return 0;
+}
+const rateItem=(it,x)=>it.k!=='spot'||it.cats.includes('warn')?0:Math.max(0,...it.cats.map(c=>judge(c,x)));
+const WX={pts:[],byKey:{},at:null,err:null,dates:[]};
+const kOf=l=>l.la.toFixed(3)+','+l.lo.toFixed(3);
+function asList(j){return Array.isArray(j)?j:[j]}
+async function getJSON(u){const r=await fetch(u);if(!r.ok){let t='';try{t=(await r.json()).reason||''}catch(e){}throw new Error('HTTP '+r.status+(t?': '+t:''))}return r.json()}
+async function loadWx(points){
+ try{const c=JSON.parse(localStorage.getItem('foilwx')||'null');if(c&&Date.now()-c.at<3600e3&&c.n===points.length){Object.assign(WX,{byKey:c.byKey,at:c.at,dates:c.dates});return}}catch(e){}
+ const CH=40,byKey={};
+ for(let i=0;i<points.length;i+=CH){
+  const p=points.slice(i,i+CH),la=p.map(x=>x.la.toFixed(3)).join(','),lo=p.map(x=>x.lo.toFixed(3)).join(',');
+  const fu=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&timezone=auto&forecast_days=7`;
+  const mu=`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=swell_wave_height,swell_wave_period,swell_wave_direction,wave_height&cell_selection=sea&timezone=auto&forecast_days=7`;
+  const [F,M]=await Promise.all([getJSON(fu),getJSON(mu).catch(()=>null)]);
+  const fl=asList(F),ml=M?asList(M):[];
+  p.forEach((x,j)=>{byKey[kOf(x)]=summarize(fl[j]?.hourly,ml[j]?.hourly)});
+ }
+ const dates=(Object.values(byKey)[0]||[]).map(d=>d.d);
+ Object.assign(WX,{byKey,at:Date.now(),dates});
+ try{localStorage.setItem('foilwx',JSON.stringify({byKey,at:WX.at,dates,n:points.length}))}catch(e){}
+}
+const dayName=(d,i)=>{const dt=new Date(d+'T12:00:00');return i===0?'Heute':i===1?'Morgen':dt.toLocaleDateString('de-DE',{weekday:'short'})};
+const dayDate=d=>new Date(d+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'numeric'});
+const f0=v=>v==null?'–':Math.round(v);
+const f1=v=>v==null?'–':v.toFixed(1).replace('.',',');
+function wxBox(it,loc){
+ const days=WX.byKey[kOf(loc)];
+ if(!days) return WX.err?`<div class="box wx"><b>Wind und Dünung</b><div class="apx">Wetterdaten nicht erreichbar (${esc(WX.err)}).</div></div>`:`<div class="box wx"><b>Wind und Dünung</b><div class="apx">Wetter lädt …</div></div>`;
+ const rows=days.map((x,i)=>{const r=rateItem(it,x);return `<tr class="${i===state.day?'sel':''}"><td>${r?`<span class="dot" style="${r===2?'background:var(--good)':'border:2px dashed var(--ok)'}"></span>`:''}${esc(dayName(x.d,i))}</td><td class="n">${f0(x.wm)}/${f0(x.gm)} ${dirTxt(x.dm)}</td><td class="n">${f0(x.wa)}/${f0(x.ga)} ${dirTxt(x.da)}</td><td class="n">${x.sh==null?'–':f1(x.sh)+' m '+f0(x.sp)+' s '+dirTxt(x.sd)}</td></tr>`}).join('');
+ return `<div class="box wx"><b>Wind und Dünung</b><table><tr><th>Tag</th><th>Morgens kn</th><th>Nachm. kn</th><th>Dünung morgens</th></tr>${rows}</table><div class="apx">Wind Ø/Böen in Knoten (Richtung, aus der er kommt), Dünung Höhe/Periode/Richtung. Open-Meteo, Rasterfeld am Spot.</div></div>`;
+}
+
+Promise.all([fetch('data.json').then(r=>r.json())]).then(([D])=>{
+ document.getElementById('load').remove();
+ const map=L.map('map',{minZoom:4,maxZoom:18,zoomSnap:0.25,zoomDelta:0.5});
+ map.zoomControl.setPosition('topright');
+ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Bilder © Esri, Maxar, Earthstar Geographics'});
+ osm.addTo(map);document.getElementById('map').classList.add('osm');
+ L.control.layers({'Karte':osm,'Satellit':sat},null,{position:'topright'}).addTo(map);
+ map.on('baselayerchange',e=>document.getElementById('map').classList.toggle('osm',e.layer===osm));
+ map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Wetter: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)');
+
+ const items=D.items,stages=D.stages.filter(s=>s.n>0);
+ const stName=n=>{const s=stages.find(x=>x.n===n);return s?`Etappe ${n} – ${s.h}`:''};
+ const groups={dw:L.layerGroup(),ms:L.layerGroup()};
+ const marks=[];
+ function popup(it,loc){
+  const r=it.rate,w=it.wave,s=stages.find(x=>x.n===it.st);
+  let h=`<div class="pp"><h3>${esc(it.name)}</h3><div class="st">${esc(stName(it.st))}${s?' · '+esc(s.when):''}</div>`;
+  h+=`<div class="tags">${it.cats.map(c=>`<span class="tag" style="background:${COL(c)}">${esc(CATN[c])}</span>`).join('')}</div>`;
+  if(it.k==='camp') h+=`<p><b>${esc(it.kindtxt)}</b></p><p>${esc(it.txt)}</p>`;
+  else if(it.k==='water') h+=`<dl><dt>Preis</dt><dd>${esc(it.txt)}</dd><dt>Hinweis</dt><dd>${esc(it.warn)}</dd></dl>`;
+  else if(!it.standalone) h+=`<p>${esc(it.txt)}</p>`;
+  if(it.warn&&it.k!=='water') h+=`<p class="att">${esc(it.warn)}</p>`;
+  if(it.k==='spot'&&!it.cats.includes('warn')) h+=wxBox(it,loc);
+  if(it.pdoc) h+=`<div class="box"><b>Prone-Foil</b><div>Im Reisedokument ausdrücklich als Prone-/Surf-Foil-Spot genannt; keine Sternebewertung aus der Recherche.</div></div>`;
+  if(r) h+=`<div class="box"><b>Prone-Foil-Bewertung</b><dl><dt>Prone</dt><dd>${esc(r.p)}</dd><dt>Foil Drive</dt><dd>${esc(r.fd)}</dd><dt>Kern</dt><dd>${esc(r.core)}</dd><dt>Evidenz</dt><dd>${esc(r.ev)}</dd></dl>${!it.standalone?`<div class="apx">Recherche-Eintrag: ${esc(r.n)}</div>`:''}</div>`;
+  if(w) h+=`<div class="box"><b>Die Welle im Detail</b><dl><dt>Länge</dt><dd>${esc(w.len)}</dd><dt>Charakter</dt><dd>${esc(w.char)}</dd><dt>Läuft bei</dt><dd>${esc(w.runs)}</dd><dt>Andrang</dt><dd>${esc(w.crowd)}</dd></dl></div>`;
+  const ws=`https://www.windy.com/${loc.la.toFixed(3)}/${loc.lo.toFixed(3)}?${loc.la.toFixed(3)},${loc.lo.toFixed(3)},11`;
+  h+=`<div class="lk"><a href="${esc(loc.g)}" target="_blank" rel="noopener">Google Maps${it.locs.length>1?' ('+esc(loc.lab.replace(/^Karte:?\s*/,'')||'Ort')+')':''}</a>${it.k==='spot'?`<a href="${esc(ws)}" target="_blank" rel="noopener">Windy</a>`:''}${it.src&&/^https:/.test(it.src)?`<a href="${esc(it.src)}" target="_blank" rel="noopener">Quelle</a>`:''}</div>`;
+  if(!loc.ex) h+=`<div class="apx">Lage auf dieser Karte ungefähr (aus dem Ortsnamen).</div>`;
+  return h+'</div>';
+ }
+ items.forEach(it=>{
+  const star=!!(it.rate&&/^★★★/.test(it.rate.p));
+  it.locs.forEach(loc=>{
+   const m=L.marker([loc.la,loc.lo],{icon:L.divIcon({className:'mk',html:sym(it.k,it.cats,loc.ex,star),iconSize:[22,22],iconAnchor:[11,11]}),title:it.name,riseOnHover:true});
+   m.bindPopup(()=>popup(it,loc),{maxWidth:340,minWidth:250,autoPanPadding:[20,20]});
+   marks.push({m,it,loc,star,r:0});
+  });
+  if(it.line&&it.locs.length>1) groups.dw.addLayer(L.polyline(it.locs.map(l=>[l.la,l.lo]),{className:'dwl'}).bindPopup(()=>`<div class="pp"><h3>${esc(it.name)}</h3><div class="st">${esc(stName(it.st))}</div><p>${esc(it.txt)}</p><p class="att">${esc(it.warn)}</p></div>`));
+ });
+ D.lines.forEach(l=>groups.dw.addLayer(L.polyline(l.pts,{className:'dwl'}).bindPopup(`<div class="pp"><h3>${esc(l.n)}</h3><div class="st">GPS-belegte Downwind-Strecke · ${esc(l.len)}</div><p>${esc(l.note)}</p><div class="lk"><a href="${esc(l.src)}" target="_blank" rel="noopener">Quelle</a></div><div class="apx">Linie schematisch, kein echter Track.</div></div>`)));
+ const msc=css('--ms');
+ D.ms.forEach(s=>groups.ms.addLayer(L.circleMarker([s.la,s.lo],{radius:4,color:'#fff',weight:1,fillColor:msc,fillOpacity:.9}).bindPopup(`<div class="pp"><h3>${esc(s.n)}</h3><div class="st">${esc(s.r)} · Tabelle Surfspots Marokko</div><dl>${[['Richtung',s.dir],['Typ',s.typ],['Wellenlänge',s.len],['Niveau',s.lvl]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${s.la},${s.lo}" target="_blank" rel="noopener">Google Maps</a></div></div>`)));
+
+ const cen={};
+ items.forEach(it=>{if(!it.st||it.k==='water'||it.standalone)return;it.locs.forEach(l=>{(cen[it.st]=cen[it.st]||[]).push([l.la,l.lo])})});
+ const cpt=n=>{const a=cen[n];return[a.reduce((s,p)=>s+p[0],0)/a.length,a.reduce((s,p)=>s+p[1],0)/a.length]};
+ L.polyline(stages.map(s=>cpt(s.n)),{className:'route',interactive:false}).addTo(map);
+ stages.forEach(s=>{const p=cpt(s.n),off=s.n<=4?[p[0],p[1]+0.9]:[p[0],p[1]-1.1];
+  L.marker(off,{icon:L.divIcon({className:'',html:`<div class="stn" title="Etappe ${s.n}">${s.n}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),keyboard:false}).on('click',()=>pick(s.n)).addTo(map)});
+
+ function visible(o){
+  const it=o.it;
+  if(state.st&&it.st!==state.st)return false;
+  if(it.k==='spot'){
+   if(!it.cats.some(c=>state.on[c]))return false;
+   if(state.top&&!o.star)return false;
+   if(state.wxonly&&WX.at&&!o.r)return false;
+   return true}
+  if(state.wxonly&&WX.at)return false;
+  return !!state.on[it.k];
+ }
+ function rateAll(){
+  marks.forEach(o=>{const days=WX.byKey[kOf(o.loc)];o.r=days?rateItem(o.it,days[state.day]):0});
+ }
+ function paintMarks(){
+  marks.forEach(o=>{const el=o.m.getElement();if(!el)return;el.classList.toggle('g',state.wxon&&o.r===2);el.classList.toggle('o',state.wxon&&o.r===1)});
+ }
+ function apply(){
+  marks.forEach(o=>{const v=visible(o);if(v&&!map.hasLayer(o.m))o.m.addTo(map);if(!v&&map.hasLayer(o.m))map.removeLayer(o.m)});
+  ['dw','ms'].forEach(k=>{if(state.on[k]&&!state.wxonly)groups[k].addTo(map);else map.removeLayer(groups[k])});
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',state.on[b.dataset.k]));
+  document.getElementById('top').checked=state.top;
+  document.getElementById('wxon').checked=state.wxon;
+  document.getElementById('wxonly').checked=state.wxonly;
+  paintMarks();stageCounts();save();
+ }
+ map.on('layeradd',e=>{if(e.layer instanceof L.Marker)requestAnimationFrame(paintMarks)});
+
+ const count=k=>k==='dw'?D.lines.length+items.filter(i=>i.line&&i.locs.length>1).length:k==='ms'?D.ms.length:items.filter(i=>i.k==='spot'?i.cats.includes(k):i.k===k).length;
+ const symFor=k=>({prone:sym('spot',['prone']),wave:sym('spot',['wave']),wing:sym('spot',['wing']),learn:sym('spot',['learn']),warn:sym('spot',['warn']),camp:sym('camp',['park']),water:sym('water',['water']),
+  dw:`<svg viewBox="0 0 22 22"><path d="M2 16 20 6" stroke="${css('--dw')}" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/></svg>`,
+  ms:`<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="5" fill="${msc}" stroke="#fff" stroke-width="1.5"/></svg>`}[k]);
+ const chips=document.getElementById('chips');
+ chips.innerHTML=LAY.map(l=>`<button class="chip" data-k="${l.k}" aria-pressed="${state.on[l.k]}"><span class="sym">${symFor(l.k)}</span>${esc(l.n)} <span class="n">${count(l.k)}</span></button>`).join('');
+ chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.on[b.dataset.k]=!state.on[b.dataset.k];apply()});
+ document.getElementById('top').addEventListener('change',e=>{state.top=e.target.checked;apply()});
+ document.getElementById('wxon').addEventListener('change',e=>{state.wxon=e.target.checked;apply()});
+ document.getElementById('wxonly').addEventListener('change',e=>{state.wxonly=e.target.checked;apply()});
+
+ const allB=L.latLngBounds(items.flatMap(i=>i.locs.map(l=>[l.la,l.lo])));
+ const pad=()=>innerWidth>700?{paddingTopLeft:[400,30],paddingBottomRight:[30,30]}:{paddingTopLeft:[20,20],paddingBottomRight:[20,120]};
+ const sl=document.getElementById('stages'),si=document.getElementById('sinfo');
+ sl.innerHTML=`<li><button data-n="0" aria-current="true"><span class="b">∑</span><span class="t">Ganze Route</span><span class="c" id="c0"></span><span class="w">Alle 14 Etappen, April bis Juli</span></button></li>`+stages.map(s=>`<li><button data-n="${s.n}" aria-current="false"><span class="b">${s.n}</span><span class="t">${esc(s.h)}</span><span class="c" id="c${s.n}"></span><span class="w">${esc(s.when)}</span></button></li>`).join('');
+ function stageCounts(){
+  [0,...stages.map(s=>s.n)].forEach(n=>{const el=document.getElementById('c'+n);if(!el)return;
+   if(!WX.at){el.textContent='';return}
+   const seen=new Set();marks.forEach(o=>{if(o.r===2&&(!n||o.it.st===n))seen.add(o.it)});
+   el.textContent=seen.size?seen.size+' gut':''});
+ }
+ function pick(n){
+  state.st=n||null;
+  sl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.n===(n||0))));
+  const s=stages.find(x=>x.n===n);
+  si.innerHTML=s?`<b>Etappe ${s.n} · ${esc(s.when)}</b>${esc(s.intro)}<br><br><b>Was euch erwartet</b>${esc(s.what)}<br><b style="margin-top:6px">Beste Zeit allgemein</b>${esc(s.best)}`:'';
+  map.closePopup();apply();
+  const b=s?L.latLngBounds(items.filter(i=>i.st===n).flatMap(i=>i.locs.map(l=>[l.la,l.lo]))):allB;
+  map.fitBounds(b.pad(s?0.15:0.02),{...pad(),maxZoom:12});
+ }
+ sl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.n)});
+
+ const q=document.getElementById('q'),hits=document.getElementById('hits');
+ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ q.addEventListener('input',()=>{
+  const v=norm(q.value.trim());
+  if(v.length<2){hits.innerHTML='';return}
+  const r=marks.filter(o=>norm(o.it.name).includes(v)).slice(0,8);
+  hits.innerHTML=r.length?r.map(o=>`<li><button data-i="${marks.indexOf(o)}"><span class="sym">${sym(o.it.k,o.it.cats,true)}</span>${esc(o.it.name)}<small>${o.it.st?'Etappe '+o.it.st:''}</small></button></li>`).join(''):'<li class="note" style="padding:6px">Nichts gefunden.</li>';
+ });
+ hits.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=marks[+b.dataset.i];
+  if(state.st&&o.it.st!==state.st)pick(0);
+  if(o.it.k==='spot')o.it.cats.forEach(c=>state.on[c]=true);else state.on[o.it.k]=true;state.top=false;state.wxonly=false;apply();
+  map.setView([o.loc.la,o.loc.lo],13);setTimeout(()=>o.m.openPopup(),250);
+  if(innerWidth<=700)setPane(false)});
+
+ const daysEl=document.getElementById('days'),wxt=document.getElementById('wxt');
+ function renderDays(){
+  daysEl.innerHTML=WX.dates.map((d,i)=>`<button class="day" data-i="${i}" aria-pressed="${i===state.day}"><b>${esc(dayName(d,i))}</b>${esc(dayDate(d))}</button>`).join('');
+ }
+ daysEl.addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;state.day=+b.dataset.i;renderDays();rateAll();apply();
+  const p=map._popup;if(p&&map.hasLayer(p))p.setContent(p._content);});
+
+ const pane=document.getElementById('pane'),tog=document.getElementById('tog');
+ function setPane(open){pane.classList.toggle('closed',!open);tog.setAttribute('aria-expanded',open);tog.textContent=open?'Karte':'Filter'}
+ tog.addEventListener('click',()=>setPane(pane.classList.contains('closed')));
+ if(innerWidth>700)pane.classList.remove('closed');
+ apply();map.fitBounds(allB.pad(0.02),pad());
+
+ const seen=new Set(),pts=[];
+ marks.forEach(o=>{if(o.it.k!=='spot'||o.it.cats.includes('warn'))return;const k=kOf(o.loc);if(!seen.has(k)){seen.add(k);pts.push(o.loc)}});
+ loadWx(pts).then(()=>{
+  const t=new Date(WX.at);wxt.textContent='Stand '+t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';
+  renderDays();rateAll();apply();
+  const p=map._popup;if(p&&map.hasLayer(p))p.setContent(p._content);
+ }).catch(e=>{WX.err=e.message;wxt.textContent='nicht erreichbar';console.error(e)});
+}).catch(e=>{document.getElementById('load').textContent='Die Kartendaten konnten nicht geladen werden.';console.error(e)});
+}
+</script>
+</body>
+</html>

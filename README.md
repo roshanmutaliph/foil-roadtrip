@@ -1,0 +1,7 @@
+# Foil-Roadtrip Atlantik – Karte
+
+Interaktive Karte für den Roadtrip von Dakhla bis Estaca de Bares: Spots (Prone-Foil, Lange Wellen, Wingfoil, Einsteiger), Stellplätze, Wasserstellen, Downwind-Strecken und alle Surfspots Marokkos mit Koordinaten.
+
+Wind und Dünung für die nächsten 7 Tage kommen live von [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Kartengrundlage: © OpenStreetMap-Mitwirkende, Satellitenbild © Esri.
+
+Die Seite besteht nur aus `index.html` und `data.json` und läuft über GitHub Pages.
