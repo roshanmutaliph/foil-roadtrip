@@ -12,4 +12,6 @@ Ebene „Foil Drive / eFoil“: Orte mit belegtem Angebot vor Ort (Anbieter, Pre
 
 Ebene „Fähren“: Autofähren nach Marokko, Ceuta und Melilla (`ferries` und `ports` in `data.json`). Preise als Gesamtpreis für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 bei GNV und Baleària für April 2027. Linien schematisch.
 
+Ebenen „Sehenswürdigkeiten“, „Märkte“, „Parkplätze Marokko“, „Lokale Guides“ und „Route Fès–Agadir“: `pois` und `tour` in `data.json`, Stand 25.12.2026. Kosten und Bewertungen stammen von park4night, Google und Tripadvisor und sind je Eintrag verlinkt. Telefonnummern nur, wenn der Guide sie selbst im eigenen Profil veröffentlicht; Lizenzen sind nicht geprüft. Die Route ist schematisch.
+
 Bei neuen Daten die Versionsnummer in `fetch(...)` in `index.html` hochsetzen, damit Browser nicht die alte `data.json` verwenden.

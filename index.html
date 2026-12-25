@@ -12,7 +12,7 @@
    Daten: data.json (aus Reisedokument, Prone-Recherche, Tracking-Daten, Tabelle Surfspots Marokko). */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121c22);--ink:light-dark(#10232e,#e7eef1);--mute:light-dark(#566a74,#9db0b8);--line:light-dark(#dfe6e9,#2a3a43);--soft:light-dark(#f2f6f7,#1a2830);--sea:light-dark(#aad3df,#0b1e2b);
---prone:#00897b;--wave:#1462b8;--wing:#f2591d;--learn:#e2a400;--warn:#c8102e;--camp:#6b3fa0;--water:#0496b5;--rate:#16222a;--dw:#f2591d;--fd:#d6247f;--fe:light-dark(#7a4312,#e0a468);--ms:light-dark(#4f6f7d,#86a6b3);--good:#12b76a;--ok:#9be3bf}
+--prone:#00897b;--wave:#1462b8;--wing:#f2591d;--learn:#e2a400;--warn:#c8102e;--camp:#6b3fa0;--water:#0496b5;--rate:#16222a;--dw:#f2591d;--fd:#d6247f;--fe:light-dark(#7a4312,#e0a468);--ms:light-dark(#4f6f7d,#86a6b3);--sg:#9c3d1e;--mkt:#17653a;--pk:#6b3fa0;--gd:#26323a;--rr:light-dark(#9c3d1e,#e58a63);--good:#12b76a;--ok:#9be3bf}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--sea);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
@@ -30,6 +30,19 @@ button,input,select{font:inherit;color:inherit}
 .fel.off{stroke-dasharray:1 7}
 .fel.hi{stroke-width:6}
 .feh{stroke:#000;stroke-opacity:0;stroke-width:18;fill:none;cursor:pointer}
+.rrl{stroke:var(--rr);stroke-width:3.5;stroke-opacity:.85;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dayp{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 6px;border-radius:6px;background:var(--mkt);color:#fff;border:2px solid #fff;font:700 13px/1 "Barlow Condensed",sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0008;cursor:pointer}
+.dayp.now{outline:3px solid var(--good);outline-offset:1px}
+.mkw{display:grid;place-items:center}
+.wk{display:flex;gap:4px;margin:8px 0 2px}
+.wk span{flex:1;text-align:center;font-size:12px;font-weight:600;padding:4px 0;border-radius:6px;background:var(--soft);color:var(--mute)}
+.wk span.y{background:var(--mkt);color:#fff}
+#tour{list-style:none;margin:6px 0 0;padding:0}
+#tour button{width:100%;min-height:44px;display:grid;grid-template-columns:26px 1fr;gap:0 10px;text-align:left;border:0;background:none;padding:7px 6px;border-radius:10px;cursor:pointer;align-items:center;line-height:1.25}
+#tour button:hover{background:var(--soft)}
+#tour i{grid-row:span 2;width:24px;height:24px;border-radius:50%;background:var(--sg);color:#fff;display:grid;place-items:center;font:700 13px/1 "Barlow Condensed",sans-serif}
+#tour b{font-weight:600}
+#tour small{color:var(--mute);font-size:12.5px;grid-column:2}
 .port{width:28px;height:28px;border-radius:8px;background:light-dark(#7a4312,#8f5520);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 1px 4px #0007;cursor:pointer}
 .port svg{width:18px;height:18px;display:block}
 .fp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
@@ -133,7 +146,7 @@ button,input,select{font:inherit;color:inherit}
 <aside id="pane" class="closed">
  <header>
   <h1>Foil-Roadtrip Atlantik</h1>
-  <p>Dakhla → Estaca de Bares + Mittelmeer · Wind und Dünung live</p>
+  <p>Dakhla → Estaca de Bares, Mittelmeer und Marokko-Rundreise · Wind live</p>
   <button id="tog" aria-expanded="false" aria-controls="body">Filter</button>
  </header>
  <div id="body">
@@ -145,7 +158,7 @@ button,input,select{font:inherit;color:inherit}
    <p id="wxs"><span class="dot" style="background:var(--good)"></span>gut · <span class="dot" style="border:2px dashed var(--ok)"></span>möglich. Faustregel je Rubrik, mit der Ausrichtung jedes Spots: Prone/Wellen – Dünung 0,5–2 m ab 8 s und morgens ≤ 8 kn oder ablandig bis 15 kn · Wingfoil nachmittags 16–30 kn, nicht ablandig · Einsteiger nachmittags 12–20 kn, seitlich oder auflandig. In Lagunen zählt nur die Windstärke.</p>
   </div>
   <div class="sec">
-   <input id="q" type="search" placeholder="Spot, Stellplatz oder Ort suchen" autocomplete="off" aria-label="Suchen">
+   <input id="q" type="search" placeholder="Spot, Markt, Guide oder Ort suchen" autocomplete="off" aria-label="Suchen">
    <ul id="hits"></ul>
   </div>
   <div class="sec">
@@ -153,6 +166,13 @@ button,input,select{font:inherit;color:inherit}
    <div class="chips" id="chips"></div>
    <label class="sw"><input type="checkbox" id="top"> Nur Prone-Spots mit ★★★</label>
    <label class="sw"><input type="checkbox" id="fdonly"> Nur Spots mit Foil Drive vor Ort</label>
+   <label class="sw"><input type="checkbox" id="lonly"> Nur Sehenswürdigkeiten abseits der Touristenströme</label>
+   <p class="note" style="margin:4px 0 0">Beim Hineinzoomen erscheinen erst Sehenswürdigkeiten und Märkte, dann Parkplätze und Guides.</p>
+  </div>
+  <div class="sec">
+   <h2>Marokko: Fès bis Agadir</h2>
+   <p class="note" style="margin:0">Station antippen und hineinzoomen. Am Markt-Symbol steht der Wochentag, grün umrandet heißt: heute.</p>
+   <ul id="tour"></ul>
   </div>
   <div class="sec">
    <h2>Fähren nach Marokko</h2>
@@ -176,14 +196,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const LAY=[
  {k:'prone',n:'Prone-Foil',on:true},{k:'wave',n:'Lange Wellen',on:true},{k:'wing',n:'Wingfoil',on:true},{k:'learn',n:'Einsteiger',on:true},
- {k:'fd',n:'Foil Drive / eFoil',on:true},{k:'warn',n:'Warnung',on:false},{k:'camp',n:'Stellplätze',on:true},{k:'water',n:'Wasser',on:false},{k:'dw',n:'Downwind',on:true},{k:'fe',n:'Fähren',on:true},{k:'ms',n:'Alle Spots Marokko',on:false}];
+ {k:'fd',n:'Foil Drive / eFoil',on:true},{k:'warn',n:'Warnung',on:false},{k:'camp',n:'Stellplätze',on:true},{k:'water',n:'Wasser',on:false},{k:'dw',n:'Downwind',on:true},{k:'fe',n:'Fähren',on:true},{k:'ms',n:'Alle Spots Marokko',on:false},
+ {k:'sg',n:'Sehenswürdigkeiten',on:true},{k:'mkt',n:'Märkte',on:true},{k:'pk',n:'Parkplätze Marokko',on:true},{k:'gd',n:'Lokale Guides',on:true},{k:'rr',n:'Route Fès–Agadir',on:true}];
 const CATN={prone:'Prone-Foil',wave:'Lange Wellen',wing:'Wingfoil',learn:'Einsteiger',warn:'Warnung',campsite:'Campingplatz',park:'Parken/Stellplatz',water:'Wasser'};
 const FDN={A:'Foil Drive vor Ort',B:'eFoil vor Ort'};
 const FDLAW={FR:'Zählt seit 7.6.2026 nicht als Motorboard, solange der Motor nur zeitweise hilft. Örtliche Badezonen beachten.',ES:'Führerscheinfrei bei Tag, bis 2 Seemeilen vom Start, ab 18 Jahren. Badezonen meiden, den 200-m-Streifen senkrecht mit höchstens 3 kn queren.',PT:'Motorboards brauchen Führerschein, Registrierung und Haftpflicht. Ob Foil Drive dazuzählt, ist ungeklärt: vorher die Capitania fragen.',MA:'Keine ausdrückliche Regel gefunden: vor Ort fragen.'};
 const COL=k=>css('--'+({campsite:'camp',park:'camp'}[k]||k));
-let state={on:Object.fromEntries(LAY.map(l=>[l.k,l.on])),top:false,fdonly:false,st:null,day:0,wxon:true,wxonly:false};
-try{const s=JSON.parse(localStorage.getItem('foilmap-gh')||'null');if(s&&s.on)state={...state,top:!!s.top,wxon:s.wxon!==false,on:{...state.on,...s.on}}}catch(e){}
-const save=()=>{try{localStorage.setItem('foilmap-gh',JSON.stringify({on:state.on,top:state.top,wxon:state.wxon}))}catch(e){}};
+let state={on:Object.fromEntries(LAY.map(l=>[l.k,l.on])),top:false,fdonly:false,lonly:false,st:null,day:0,wxon:true,wxonly:false};
+try{const s=JSON.parse(localStorage.getItem('foilmap-gh')||'null');if(s&&s.on)state={...state,top:!!s.top,lonly:!!s.lonly,wxon:s.wxon!==false,on:{...state.on,...s.on}}}catch(e){}
+const save=()=>{try{localStorage.setItem('foilmap-gh',JSON.stringify({on:state.on,top:state.top,lonly:state.lonly,wxon:state.wxon}))}catch(e){}};
 
 function sym(k,cats,ex,star,fd){
  const c=COL(cats[0]),c2=cats[1]?COL(cats[1]):null,dash=ex===false?' stroke-dasharray="2.5 2"':'';
@@ -268,7 +289,7 @@ function wxBox(it,loc){
  return `<div class="box wx"><b>Wind und Dünung</b><table><tr><th>Tag</th><th>Morgens kn</th><th>Nachm. kn</th><th>Dünung morgens</th></tr>${rows}</table><div class="apx">Wind Ø/Böen in Knoten (Richtung, aus der er kommt; ↓ ablandig, ↔ seitlich, ↑ auflandig), Dünung Höhe/Periode/Richtung. Open-Meteo, Rasterfeld am Spot.</div></div>`;
 }
 
-Promise.all([fetch('data.json?v=20261225c').then(r=>r.json())]).then(([D])=>{
+Promise.all([fetch('data.json?v=20261225d').then(r=>r.json())]).then(([D])=>{
  document.getElementById('load').remove();
  const map=L.map('map',{minZoom:4,maxZoom:18,zoomSnap:0.25,zoomDelta:0.5});
  map.zoomControl.setPosition('topright');
@@ -285,7 +306,7 @@ Promise.all([fetch('data.json?v=20261225c').then(r=>r.json())]).then(([D])=>{
  // Etappen mit "lab" (M1–M4) gehören zur Zusatzstrecke Mittelmeer und liegen außerhalb des Zeitplans
  const stLab=s=>s.lab?`Mittelmeer ${s.lab}`:`Etappe ${s.n}`;
  const stName=n=>{const s=stages.find(x=>x.n===n);return s?`${stLab(s)} – ${s.h}`:''};
- const groups={dw:L.layerGroup(),ms:L.layerGroup(),fe:L.layerGroup()};
+ const groups={dw:L.layerGroup(),ms:L.layerGroup(),fe:L.layerGroup(),rr:L.layerGroup()};
  const marks=[];
  function popup(it,loc){
   const r=it.rate,w=it.wave,s=stages.find(x=>x.n===it.st);
@@ -357,6 +378,38 @@ Promise.all([fetch('data.json?v=20261225c').then(r=>r.json())]).then(([D])=>{
  document.getElementById('ferries').outerHTML=flist([...FE].sort((x,y)=>(parseInt(x.seat)||9999)-(parseInt(y.seat)||9999))).replace('<ul class="fl">','<ul class="fl" id="ferries">');
  document.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)openFerry(+b.dataset.f)});
 
+ // Marokko-Rundreise: Sehenswürdigkeiten, Märkte, Parkplätze, Guides (pois) und Route (tour)
+ const PO=D.pois||[],WD=['Mo','Di','Mi','Do','Fr','Sa','So'],today=(new Date().getDay()+6)%7+1;
+ const POIN={sg:'Sehenswürdigkeit',mkt:'Markt',pk:'Parkplatz oder Stellplatz',gd:'Lokaler Guide'};
+ const PMIN={sg:6.5,mkt:6.5,pk:9,gd:9};
+ const dayLab=d=>d.length===7?'täglich':d.length>4?WD[d[0]-1]+'–'+WD[d[d.length-1]-1]:d.map(x=>WD[x-1]).join(' ');
+ const psym=k=>{const c=css('--'+k);return `<svg viewBox="0 0 22 22" width="22" height="22">${k==='sg'?`<path d="M2 21V9.5a9 9 0 0 1 18 0V21Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 20v-8a3.5 3.5 0 0 1 7 0v8Z" fill="#fff"/>`
+  :k==='pk'?`<path d="M11 1 20 4v7c0 5-4 8.3-9 10-5-1.7-9-5-9-10V4Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="11" y="15" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="11.5" fill="#fff">P</text>`
+  :`<circle cx="11" cy="11" r="10" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="11" cy="8" r="3" fill="#fff"/><path d="M5.5 17a5.5 5.5 0 0 1 11 0Z" fill="#fff"/>`}</svg>`};
+ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'Quelle'}};
+ function ppop(p){
+  let h=`<div class="pp"><h3>${esc(p.n)}</h3><div class="st">${esc(p.pl)} · ${POIN[p.k]}</div>`;
+  if(p.l&&p.k==='sg')h+=`<div class="tags"><span class="tag" style="background:${css('--sg')}">Abseits der Touristenströme</span></div>`;
+  h+=`<p>${esc(p.t)}</p>`;
+  if(p.d)h+=`<div class="wk" aria-label="Markttage: ${dayLab(p.d)}">${WD.map((w,i)=>`<span class="${p.d.includes(i+1)?'y':''}">${w}</span>`).join('')}</div>`;
+  if(p.w)h+=`<p class="att" style="margin-top:8px">${esc(p.w)}</p>`;
+  const F=[...(p.tel?[['Telefon',`<a href="tel:${p.tel.replace(/ /g,'')}">${esc(p.tel)}</a>`]]:[]),...(p.f||[]).map(x=>[esc(x[0]),esc(x[1])])];
+  if(p.k==='gd')F.push(['Üblicher Preis','300–600 DH pro Halbtag und Gruppe']);
+  if(F.length)h+=`<dl>${F.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`;
+  h+=`<div class="lk">${p.k==='gd'&&p.ap?'':`<a href="${esc(p.g)}" target="_blank" rel="noopener">Google Maps</a>`}${p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.ul||host(p.u))}</a>`:''}</div>`;
+  h+=`<div class="apx">${p.k==='gd'?'Nummer und Lizenz nicht geprüft: Badge zeigen lassen, Preis vorher klären. ':p.k==='mkt'?'Markttage verschieben sich vor Feiertagen: am Vortag fragen. ':''}${p.ap?(p.k==='gd'?'Der Punkt zeigt nur den Ort. ':'Lage ungefähr. '):''}Stand 25.12.2026.</div>`;
+  return h+'</div>';
+ }
+ PO.forEach(p=>{
+  const ic=p.k==='mkt'?L.divIcon({className:'mkw',html:`<div class="dayp${p.d.includes(today)?' now':''}">${dayLab(p.d)}</div>`,iconSize:[60,24],iconAnchor:[30,12]}):L.divIcon({className:'mk',html:psym(p.k),iconSize:[22,22],iconAnchor:[11,11]});
+  p.m=L.marker([p.la,p.lo],{icon:ic,title:p.n,riseOnHover:true}).bindPopup(()=>ppop(p),POPT);
+ });
+ const TR=D.tour;
+ if(TR)groups.rr.addLayer(L.polyline(TR.pts,{className:'rrl'}).bindPopup(`<div class="pp"><h3>${esc(TR.n)}</h3><div class="st">${esc(TR.len)}</div><p>Abstecher zu Schluchten, Dünen und Oasen sind eingezeichnet.</p><div class="apx">Linie schematisch, keine Navigation.</div></div>`,POPT));
+ const pvis=p=>state.on[p.k]&&!(state.wxonly&&WX.at)&&(!state.st||p.st===state.st)&&!(state.lonly&&p.k==='sg'&&!p.l)&&map.getZoom()>=PMIN[p.k];
+ function applyPoi(){PO.forEach(p=>{const v=pvis(p)||p.m.isPopupOpen()&&state.on[p.k];if(v!==map.hasLayer(p.m))v?p.m.addTo(map):map.removeLayer(p.m)})}
+ map.on('zoomend',applyPoi);
+
  const cen={};
  items.forEach(it=>{if(!it.st||it.k==='water'||it.standalone)return;it.locs.forEach(l=>{(cen[it.st]=cen[it.st]||[]).push([l.la,l.lo])})});
  const cpt=n=>{const a=cen[n];return[a.reduce((s,p)=>s+p[0],0)/a.length,a.reduce((s,p)=>s+p[1],0)/a.length]};
@@ -386,26 +439,32 @@ Promise.all([fetch('data.json?v=20261225c').then(r=>r.json())]).then(([D])=>{
  }
  function apply(){
   marks.forEach(o=>{const v=visible(o);if(v&&!map.hasLayer(o.m))o.m.addTo(map);if(!v&&map.hasLayer(o.m))map.removeLayer(o.m)});
-  ['dw','ms','fe'].forEach(k=>{if(state.on[k]&&(k==='fe'||!state.wxonly))groups[k].addTo(map);else map.removeLayer(groups[k])});
+  ['dw','ms','fe','rr'].forEach(k=>{if(state.on[k]&&(k==='fe'||k==='rr'||!state.wxonly))groups[k].addTo(map);else map.removeLayer(groups[k])});
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',state.on[b.dataset.k]));
   document.getElementById('top').checked=state.top;
   document.getElementById('fdonly').checked=state.fdonly;
+  document.getElementById('lonly').checked=state.lonly;
+  applyPoi();
   document.getElementById('wxon').checked=state.wxon;
   document.getElementById('wxonly').checked=state.wxonly;
   paintMarks();stageCounts();save();
  }
  map.on('layeradd',e=>{if(e.layer instanceof L.Marker)requestAnimationFrame(paintMarks)});
 
- const count=k=>k==='fe'?D.ferries.length:k==='dw'?D.lines.length+items.filter(i=>i.line&&i.locs.length>1).length:k==='ms'?D.ms.length:k==='fd'?items.filter(i=>i.fd).length:items.filter(i=>i.k==='spot'?i.cats.includes(k):i.k===k).length;
+ const count=k=>POIN[k]?PO.filter(p=>p.k===k).length:k==='rr'?'':k==='fe'?D.ferries.length:k==='dw'?D.lines.length+items.filter(i=>i.line&&i.locs.length>1).length:k==='ms'?D.ms.length:k==='fd'?items.filter(i=>i.fd).length:items.filter(i=>i.k==='spot'?i.cats.includes(k):i.k===k).length;
  const symFor=k=>({prone:sym('spot',['prone']),wave:sym('spot',['wave']),wing:sym('spot',['wing']),learn:sym('spot',['learn']),warn:sym('spot',['warn']),fd:sym('spot',['fd']),camp:sym('camp',['park']),water:sym('water',['water']),
   dw:`<svg viewBox="0 0 22 22"><path d="M2 16 20 6" stroke="${css('--dw')}" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/></svg>`,
   fe:`<svg viewBox="0 0 22 22"><rect x="1" y="1" width="20" height="20" rx="5" fill="${css('--fe')}"/><g transform="translate(2 2)">${SHIP}</g></svg>`,
-  ms:`<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="5" fill="${msc}" stroke="#fff" stroke-width="1.5"/></svg>`}[k]);
+  ms:`<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="5" fill="${msc}" stroke="#fff" stroke-width="1.5"/></svg>`,
+  sg:psym('sg'),pk:psym('pk'),gd:psym('gd'),
+  mkt:`<svg viewBox="0 0 22 22"><rect x="1" y="4" width="20" height="14" rx="4" fill="${css('--mkt')}"/><text x="11" y="15" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="10" fill="#fff">Di</text></svg>`,
+  rr:`<svg viewBox="0 0 22 22"><path d="M3 18C8 18 6 11 11 11s3-7 8-7" fill="none" stroke="${css('--rr')}" stroke-width="3.5" stroke-linecap="round"/></svg>`}[k]);
  const chips=document.getElementById('chips');
  chips.innerHTML=LAY.map(l=>`<button class="chip" data-k="${l.k}" aria-pressed="${state.on[l.k]}"><span class="sym">${symFor(l.k)}</span>${esc(l.n)} <span class="n">${count(l.k)}</span></button>`).join('');
  chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.on[b.dataset.k]=!state.on[b.dataset.k];apply()});
  document.getElementById('top').addEventListener('change',e=>{state.top=e.target.checked;apply()});
  document.getElementById('fdonly').addEventListener('change',e=>{state.fdonly=e.target.checked;apply()});
+ document.getElementById('lonly').addEventListener('change',e=>{state.lonly=e.target.checked;apply()});
  document.getElementById('wxon').addEventListener('change',e=>{state.wxon=e.target.checked;apply()});
  document.getElementById('wxonly').addEventListener('change',e=>{state.wxonly=e.target.checked;apply()});
 
@@ -430,15 +489,27 @@ Promise.all([fetch('data.json?v=20261225c').then(r=>r.json())]).then(([D])=>{
  }
  sl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.n)});
 
+ const tl=document.getElementById('tour');
+ if(TR){tl.innerHTML=TR.stops.map((x,i)=>`<li><button data-s="${i}"><i>${i+1}</i><b>${esc(x[0])}</b><small>${esc(x[1])}</small></button></li>`).join('');
+ tl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=TR.stops[+b.dataset.s];
+  if(state.st)pick(0);
+  ['sg','mkt','pk','gd','rr'].forEach(k=>state.on[k]=true);state.wxonly=false;state.lonly=false;map.closePopup();
+  if(innerWidth<=700)setPane(false);
+  const z=x[4],o=innerWidth>700?[-195,0]:[0,45];
+  map.setView(map.unproject(map.project([x[2],x[3]],z).add(o),z),z,{animate:false});apply()})}
+
  const q=document.getElementById('q'),hits=document.getElementById('hits');
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
  q.addEventListener('input',()=>{
   const v=norm(q.value.trim());
   if(v.length<2){hits.innerHTML='';return}
-  const r=marks.filter(o=>norm(o.it.name).includes(v)).slice(0,8);
-  hits.innerHTML=r.length?r.map(o=>`<li><button data-i="${marks.indexOf(o)}"><span class="sym">${sym(o.it.k,o.it.cats,true)}</span>${esc(o.it.name)}<small>${o.it.st?stLab(stages.find(s=>s.n===o.it.st)||{n:o.it.st}):''}</small></button></li>`).join(''):'<li class="note" style="padding:6px">Nichts gefunden.</li>';
+  const pr=PO.filter(p=>norm(p.n+' '+p.pl).includes(v)).slice(0,8),r=marks.filter(o=>norm(o.it.name).includes(v)).slice(0,pr.length?6:8);
+  hits.innerHTML=r.length+pr.length?r.map(o=>`<li><button data-i="${marks.indexOf(o)}"><span class="sym">${sym(o.it.k,o.it.cats,true)}</span>${esc(o.it.name)}<small>${o.it.st?stLab(stages.find(s=>s.n===o.it.st)||{n:o.it.st}):''}</small></button></li>`).join('')+pr.map(p=>`<li><button data-p="${PO.indexOf(p)}"><span class="sym">${symFor(p.k)}</span>${esc(p.n)}<small>${esc(p.pl)}</small></button></li>`).join(''):'<li class="note" style="padding:6px">Nichts gefunden.</li>';
  });
- hits.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=marks[+b.dataset.i];
+ hits.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p){const p=PO[+b.dataset.p];if(state.st)pick(0);state.on[p.k]=true;state.wxonly=false;state.lonly=false;
+   map.setView([p.la,p.lo],14,{animate:false});apply();setTimeout(()=>p.m.openPopup(),250);if(innerWidth<=700)setPane(false);return}
+  const o=marks[+b.dataset.i];
   if(state.st&&o.it.st!==state.st)pick(0);
   if(o.it.k==='spot')o.it.cats.forEach(c=>state.on[c]=true);else state.on[o.it.k]=true;state.top=false;state.fdonly=false;state.wxonly=false;apply();
   map.setView([o.loc.la,o.loc.lo],13);setTimeout(()=>o.m.openPopup(),250);
