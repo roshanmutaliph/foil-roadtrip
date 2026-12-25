@@ -176,7 +176,7 @@ button,input,select{font:inherit;color:inherit}
   </div>
   <div class="sec">
    <h2>Fähren nach Marokko</h2>
-   <p class="note" style="margin:0">Gesamtpreis einfache Fahrt mit Sitzplätzen für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, April 2027</p>
+   <p class="note" style="margin:0">Gesamtpreis einfache Fahrt mit Sitzplätzen für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, Überfahrt Mitte April</p>
    <ul class="fl" id="ferries"></ul>
   </div>
   <div class="sec">
@@ -289,7 +289,7 @@ function wxBox(it,loc){
  return `<div class="box wx"><b>Wind und Dünung</b><table><tr><th>Tag</th><th>Morgens kn</th><th>Nachm. kn</th><th>Dünung morgens</th></tr>${rows}</table><div class="apx">Wind Ø/Böen in Knoten (Richtung, aus der er kommt; ↓ ablandig, ↔ seitlich, ↑ auflandig), Dünung Höhe/Periode/Richtung. Open-Meteo, Rasterfeld am Spot.</div></div>`;
 }
 
-Promise.all([fetch('data.json?v=20261225d').then(r=>r.json())]).then(([D])=>{
+Promise.all([fetch('data.json?v=20261225e').then(r=>r.json())]).then(([D])=>{
  document.getElementById('load').remove();
  const map=L.map('map',{minZoom:4,maxZoom:18,zoomSnap:0.25,zoomDelta:0.5});
  map.zoomControl.setPosition('topright');
@@ -303,7 +303,7 @@ Promise.all([fetch('data.json?v=20261225d').then(r=>r.json())]).then(([D])=>{
  map.on('popupopen',()=>map.getContainer().classList.add('pop')).on('popupclose',()=>map.getContainer().classList.remove('pop'));
 
  const items=D.items,stages=D.stages.filter(s=>s.n>0);
- // Etappen mit "lab" (M1–M4) gehören zur Zusatzstrecke Mittelmeer und liegen außerhalb des Zeitplans
+ // Etappen mit "lab" (M1–M4) gehören zur Zusatzstrecke Mittelmeer und sind noch nicht eingeplant
  const stLab=s=>s.lab?`Mittelmeer ${s.lab}`:`Etappe ${s.n}`;
  const stName=n=>{const s=stages.find(x=>x.n===n);return s?`${stLab(s)} – ${s.h}`:''};
  const groups={dw:L.layerGroup(),ms:L.layerGroup(),fe:L.layerGroup(),rr:L.layerGroup()};
@@ -350,7 +350,7 @@ Promise.all([fetch('data.json?v=20261225d').then(r=>r.json())]).then(([D])=>{
   return `<div class="pp"><h3>${esc(ftitle(f))}</h3><div class="st">Autofähre · ${esc(f.op)} · ${esc(f.dur)}</div>`
   +(f.seat?`<div class="fp"><div><b>${esc(f.seat)}</b>mit Sitzplätzen</div><div><b>${esc(f.cab||'–')}</b>${f.cab?'mit Kabine':'keine Kabine'}</div></div><p class="apx">Gesamtpreis einfache Fahrt für 2 Erwachsene, 1 Kind unter 2 und Ford Transit mit Hochdach (6 m). Abgefragt am 25.12.2026 bei der Reederei, Preise ändern sich.</p>`
    :`<p class="att">Für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m liegt noch kein Preis vor.</p>`)
-  +`<dl><dt>April 2027</dt><dd>${esc(f.dep)}</dd>${f.ref?`<dt>Richtwert</dt><dd>${esc(f.ref)}</dd>`:''}<dt>Kind</dt><dd>${esc(f.kid)}</dd><dt>Fahrzeug</dt><dd>Preis nach Länge und Höhe. Ist der Camper als Wohnmobil zugelassen, diese Kategorie wählen.</dd><dt>Gut zu wissen</dt><dd>${esc(f.note)}</dd></dl>`
+  +`<dl><dt>Abfahrten</dt><dd>${esc(f.dep)}</dd>${f.ref?`<dt>Richtwert</dt><dd>${esc(f.ref)}</dd>`:''}<dt>Kind</dt><dd>${esc(f.kid)}</dd><dt>Fahrzeug</dt><dd>Preis nach Länge und Höhe. Ist der Camper als Wohnmobil zugelassen, diese Kategorie wählen.</dd><dt>Gut zu wissen</dt><dd>${esc(f.note)}</dd></dl>`
   +`<div class="lk"><a href="${esc(f.url)}" target="_blank" rel="noopener">${f.op==='GNV'?'Preis bei GNV öffnen':'Bei Baleària suchen'}</a><a href="${esc(a.g)}" target="_blank" rel="noopener">Hafen ${esc(a.n)}</a><a href="${esc(b.g)}" target="_blank" rel="noopener">Hafen ${esc(b.n)}</a></div><div class="apx">Linie schematisch, nicht der echte Kurs. Das genaue Terminal steht auf dem Ticket.</div></div>`;
  }
  const POPT={maxWidth:Math.min(340,innerWidth-56),minWidth:Math.min(250,innerWidth-56),autoPanPadding:[10,20]};
@@ -471,7 +471,7 @@ Promise.all([fetch('data.json?v=20261225d').then(r=>r.json())]).then(([D])=>{
  const allB=L.latLngBounds(items.flatMap(i=>i.locs.map(l=>[l.la,l.lo])));
  const pad=()=>innerWidth>700?{paddingTopLeft:[400,30],paddingBottomRight:[30,30]}:{paddingTopLeft:[20,20],paddingBottomRight:[20,120]};
  const sl=document.getElementById('stages'),si=document.getElementById('sinfo');
- sl.innerHTML=`<li><button data-n="0" aria-current="true"><span class="b">∑</span><span class="t">Ganze Route</span><span class="c" id="c0"></span><span class="w">14 Etappen April bis Juli, dazu Mittelmeer</span></button></li>`+stages.map(s=>`<li><button data-n="${s.n}" aria-current="false"><span class="b">${s.lab||s.n}</span><span class="t">${esc(s.h)}</span><span class="c" id="c${s.n}"></span><span class="w">${esc(s.when)}</span></button></li>`).join('');
+ sl.innerHTML=`<li><button data-n="0" aria-current="true"><span class="b">∑</span><span class="t">Ganze Route</span><span class="c" id="c0"></span><span class="w">14 Etappen, Frühling bis Sommer, dazu Mittelmeer</span></button></li>`+stages.map(s=>`<li><button data-n="${s.n}" aria-current="false"><span class="b">${s.lab||s.n}</span><span class="t">${esc(s.h)}</span><span class="c" id="c${s.n}"></span><span class="w">${esc(s.when)}</span></button></li>`).join('');
  function stageCounts(){
   [0,...stages.map(s=>s.n)].forEach(n=>{const el=document.getElementById('c'+n);if(!el)return;
    if(!WX.at){el.textContent='';return}
