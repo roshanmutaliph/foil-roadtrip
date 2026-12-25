@@ -66,13 +66,17 @@ const ADAPTERS = {
     async load(points) {
       const out = { at: Date.now(), src: 'live', off: 0, t: [], sun: {}, p: {} }, CH = 40;
       const list = j => Array.isArray(j) ? j : [j];
-      const get = async u => { const c = new AbortController(), k = setTimeout(() => c.abort(), 20000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(k); } };
+      const get = async u => { const c = new AbortController(), k = setTimeout(() => c.abort(), 20000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) { const b = await r.json().catch(() => ({})), e = new Error(b.reason || 'HTTP ' + r.status); e.limit = r.status === 429 || /limit/i.test(b.reason || ''); throw e; } return await r.json(); } finally { clearTimeout(k); } };
       for (let i = 0; i < points.length; i += CH) {
         const P = points.slice(i, i + CH), q = `latitude=${P.map(p => p.la.toFixed(3))}&longitude=${P.map(p => p.lo.toFixed(3))}&timezone=auto&forecast_days=7`, sea = P.some(p => p.sea);
-        const [f, m] = await Promise.all([get(`https://api.open-meteo.com/v1/forecast?${q}&hourly=${FC}&daily=sunrise,sunset&wind_speed_unit=kn`),
-          sea ? get(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=${MA}&cell_selection=sea`).catch(() => null) : null]);
-        const fl = list(f), ml = m ? list(m) : [];
-        if (!out.t.length) { out.t = fl[0].hourly.time; out.off = fl[0].utc_offset_seconds || 0; fl[0].daily?.time?.forEach((d, j) => { out.sun[d] = [fl[0].daily.sunrise[j].slice(11, 16), fl[0].daily.sunset[j].slice(11, 16)]; }); }
+        // Wind und Meer kommen von zwei Schnittstellen. Fällt eine aus, bleibt die andere nutzbar (out.part sagt, was fehlt).
+        const [fr, mr] = await Promise.allSettled([get(`https://api.open-meteo.com/v1/forecast?${q}&hourly=${FC}&daily=sunrise,sunset&wind_speed_unit=kn`),
+          sea ? get(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=${MA}&cell_selection=sea`) : null]);
+        const fo = fr.status === 'fulfilled', mo = sea && mr.status === 'fulfilled'; if (!fo && !mo) throw fr.reason;
+        if (!fo) { out.part = 'wind'; out.limit = !!fr.reason.limit; } else if (sea && !mo) { out.part = out.part || 'sea'; out.limit = !!mr.reason.limit; }
+        const fl = fo ? list(fr.value) : [], ml = mo ? list(mr.value) : [], lead = fl[0] || ml[0];
+        if (!out.t.length) { out.t = lead.hourly.time; out.off = lead.utc_offset_seconds || 0; }
+        if (fl[0] && !Object.keys(out.sun).length) fl[0].daily?.time?.forEach((d, j) => { out.sun[d] = [fl[0].daily.sunrise[j].slice(11, 16), fl[0].daily.sunset[j].slice(11, 16)]; });
         P.forEach((p, j) => {
           const a = fl[j]?.hourly || {}, b = ml[j]?.hourly || {}, ia = new Map((a.time || []).map((t, k) => [t, k])), ib = new Map((b.time || []).map((t, k) => [t, k]));
           const pick = (o, ix, key, dg) => out.t.map(t => { const v = o[key]?.[ix.get(t)]; return has(v) ? +v.toFixed(dg) : null; });
@@ -108,12 +112,17 @@ async function loadRegion(r, force) {
   if (!force && WX[r] && WX[r].src === 'live' && Date.now() - WX[r].at < 36e5) return WX[r];
   if (busy[r]) return busy[r];
   return busy[r] = (async () => {
-    const key = 'fs-wx-' + r, c = store.get(key, null), today = new Date().toISOString().slice(0, 10);
+    const key = 'fs-wx-' + r, c = store.get(key, null), today = new Date().toISOString().slice(0, 10), usable = c && c.t?.length && c.t[c.t.length - 1].slice(0, 10) > today;
     try {
       if (!force && c && Date.now() - c.at < 36e5) WX[r] = { ...c, src: 'live' };
-      else { WX[r] = await ADAPTERS.openMeteo.load(pointsOf(r)); if (!store.set(key, WX[r])) { DB.regions.forEach(x => { try { localStorage.removeItem('fs-wx-' + x.id); } catch (e) { } }); store.set(key, WX[r]); } }
+      else {
+        const n = await ADAPTERS.openMeteo.load(pointsOf(r));
+        // Unvollständige Antwort: ein vollständiger Stand von heute ist nützlicher
+        if (n.part && usable && !c.part && Date.now() - c.at < 864e5) WX[r] = { ...c, src: 'cache', limit: n.limit, held: 1 };
+        else WX[r] = n;
+        if (!n.part && !store.set(key, WX[r])) { DB.regions.forEach(x => { try { localStorage.removeItem('fs-wx-' + x.id); } catch (e) { } }); store.set(key, WX[r]); } }
     } catch (e) {
-      WX[r] = c && c.t?.length && c.t[c.t.length - 1].slice(0, 10) > today ? { ...c, src: 'cache' } : { ...(await ADAPTERS.demo.load(pointsOf(r))), err: e.message };
+      WX[r] = usable ? { ...c, src: 'cache', limit: e.limit } : { ...(await ADAPTERS.demo.load(pointsOf(r))), err: e.message, limit: e.limit };
     }
     delete busy[r]; memo.clear(); return trim(WX[r]);
   })();
@@ -226,7 +235,7 @@ function mountTide(el, s, sp, d, start, onRead) {
 }
 function condText(W, s, i) {
   const p = W.p[s.id], a = s.flat || s.shel ? null : angle(p.d[i], s.or), T = tideAt(W, s.id, i), x = topSport(W, s, i), v = score(W, s, x, i);
-  return `<b>${hourOf(W, i)} Uhr${SPORT[x] ? `, ${SPORT[x].n}: ${word(v)}` : ''}.</b> Wind ${n0(p.w[i])} kn (Böen ${n0(p.g[i])}) aus ${dir(p.d[i])}${a != null ? ', ' + relOf(a) : ''}.${has(p.sh[i]) && !s.flat ? ` Dünung ${n1(p.sh[i])} m, ${n0(p.sp[i])} s.` : ''}${T && !T.small && !s.flat ? ` Tide: ${T.s}.` : ''}`;
+  return `<b>${hourOf(W, i)} Uhr${SPORT[x] ? `, ${SPORT[x].n}: ${word(v)}` : ''}.</b> ${has(p.w[i]) ? `Wind ${n0(p.w[i])} kn (Böen ${n0(p.g[i])}) aus ${dir(p.d[i])}${a != null ? ', ' + relOf(a) : ''}.` : 'Windwerte fehlen.'}${has(p.sh[i]) && !s.flat ? ` Dünung ${n1(p.sh[i])} m, ${n0(p.sp[i])} s.` : ''}${T && !T.small && !s.flat ? ` Tide: ${T.s}.` : ''}`;
 }
 /* Kompass: blaue Hälfte = offenes Wasser vor dem Spot, sandfarben = Land */
 function rose(s, w, wd, sd) {
@@ -248,10 +257,14 @@ function togglePlan(k, id, x) {
   toast(had ? 'Aus dem Plan entfernt' : ok ? 'In „Mein Plan“ gemerkt' : 'Gemerkt, aber dieser Browser speichert nichts dauerhaft'); $$(`[data-heart="${CSS.escape(k + '|' + id)}"]`).forEach(b => b.setAttribute('aria-pressed', String(!had)));
   if (S.tab === 'plan') render();
 }
+const LIMIT = 'Open-Meteo hat das Tageslimit für euren Internetanschluss erreicht. Mit einer anderen Verbindung oder morgen geht es wieder.';
+/* Fehlen für die gewählte Sportart Messreihen, gibt es keine Wertung statt eines falschen „Eher nicht“ */
+const blind = W => W.part === 'wind' || (W.part === 'sea' && ['foil', 'wave', 'snork'].includes(S.sport));
 function stateNote() {
   const W = cur(), rn = REG[S.reg].note ? `<div class="note stop state"><span>${esc(REG[S.reg].note)}</span></div>` : ''; if (!W) return rn; const at = new Date(W.at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  if (W.src === 'demo') return `<div class="note stop state" role="status"><div><b>Demo-Daten, keine Vorhersage.</b> Open-Meteo ist gerade nicht erreichbar. Die Werte sind Beispiele und nicht für Entscheidungen auf dem Wasser geeignet.<br><button class="btn" data-act="reload" style="margin-top:8px">Erneut laden</button></div></div>` + rn;
-  if (W.src === 'cache') return `<div class="note state" role="status"><div><b>Gespeicherter Stand von ${dNum(new Date(W.at).toISOString().slice(0, 10))}, ${at} Uhr.</b> Gerade gibt es keine Verbindung.</div></div>` + rn;
+  if (W.src === 'demo') return `<div class="note stop state" role="status"><div><b>Demo-Daten, keine Vorhersage.</b> ${W.limit ? LIMIT : 'Open-Meteo ist gerade nicht erreichbar.'} Die Werte sind Beispiele und nicht für Entscheidungen auf dem Wasser geeignet.<br><button class="btn" data-act="reload" style="margin-top:8px">Erneut laden</button></div></div>` + rn;
+  if (W.src === 'cache') return `<div class="note state" role="status"><div><b>Gespeicherter Stand von ${dNum(new Date(W.at).toISOString().slice(0, 10))}, ${at} Uhr.</b> ${W.limit ? LIMIT : W.held ? 'Die neue Vorhersage ist unvollständig.' : 'Gerade gibt es keine Verbindung.'}</div></div>` + rn;
+  if (W.part) return `<div class="note state" role="status"><div><b>${W.part === 'wind' ? 'Der Wind fehlt.' : 'Wellen und Gezeiten fehlen.'}</b> ${W.limit ? LIMIT : 'Open-Meteo liefert gerade nur einen Teil der Werte.'} ${W.part === 'wind' ? 'Dünung, Tide und Wassertemperatur sind live, eine Wertung gibt es ohne Wind nicht.' : 'Wind und Wetter sind live. Surf-Foil und Wellenreiten bekommen deshalb keine Wertung.'}<br><button class="btn" data-act="reload" style="margin-top:8px">Erneut laden</button></div></div>` + rn;
   return rn;
 }
 const sportChips = (soft = true) => `<div class="chips" role="group" aria-label="Sportart">${Object.entries(SPORT).filter(([k, v]) => k === 'all' || spotsOf(S.reg).some(s => fits(s, k))).filter(([, v]) => soft || !v.soft).map(([k, v]) => `<button class="chip" data-sport="${k}" aria-pressed="${S.sport === k}">${esc(v.n)}</button>`).join('')}</div>`;
@@ -263,7 +276,7 @@ function pickTip(W, d, win, skip) {
   const closed = q => { const n = dLong(d), h = q.h || ''; return new RegExp(`${n} zu|${n}s? zu`, 'i').test(h) || (q.d && !q.d.includes(wdNo)); };
   const pool = L.filter(q => !closed(q)).map(q => { const near = win ? dist(win.s.la, win.s.lo, q.la, q.lo) : 0; return { q, near, v: (rain || storm ? (q.c.includes('r') ? 60 : 0) : (win && hourOf(W, win.b) < 15 ? (q.best === 'nachmittags' || q.best === 'abends' ? 30 : 0) : (q.best === 'vormittags' || q.best === 'früh' ? 24 : q.c.includes('s') ? 16 : 0))) + (q.off ? 14 : 0) + (q.ver ? 8 : 0) - Math.min(70, near * .9) + ((seed * 7 + q.id.charCodeAt(1) * 13 + q.n.length * 5) % 17) }; }).sort((a, b) => b.v - a.v);
   const pickd = skip ? pool.find(x => x.q.hub !== skip) || pool[1] : pool[0]; if (!pickd) return null; const { q, near } = pickd;
-  const why = rain ? 'Es soll regnen, und hier seid ihr im Trockenen.' : !win ? (REG[S.reg].st.length ? 'Auf dem Wasser läuft wenig, also ist Zeit für die Stadt.' : '') : near <= 40 ? `${kmT(near)} Luftlinie von ${win.s.n}: ${hourOf(W, win.b) < 15 ? `erst aufs Wasser, ab ${hourOf(W, win.b) + 1} Uhr hierher.` : `vormittags hierher, ab ${hourOf(W, win.a)} Uhr aufs Wasser.`}` : '';
+  const why = rain ? 'Es soll regnen, und hier seid ihr im Trockenen.' : !win ? (REG[S.reg].st.length && !blind(W) ? 'Auf dem Wasser läuft wenig, also ist Zeit für die Stadt.' : '') : near <= 40 ? `${kmT(near)} Luftlinie von ${win.s.n}: ${hourOf(W, win.b) < 15 ? `erst aufs Wasser, ab ${hourOf(W, win.b) + 1} Uhr hierher.` : `vormittags hierher, ab ${hourOf(W, win.a)} Uhr aufs Wasser.`}` : '';
   return { q, why };
 }
 function vHeute() {
@@ -272,9 +285,10 @@ function vHeute() {
   let next = null; if (sea && !w) for (const x of D.slice(1)) { const b = best(W, S.reg, S.sport, x)[0]; if (b && b.pk >= 60) { next = b; break; } }
   const tip = pickTip(W, d, w), sst = has(p.sst?.[ni]) ? p.sst[ni] : null;
   let hero;
-  if (w) { const s = w.s, q = W.p[s.id], i = w.pi; hero = `<div><h1>${esc(SPORT[w.sp].n)} in <span class="wn">${esc(short(s.n))}</span>, heute ${span(W, w)}</h1><p class="lead">${sig(w.pk)} <span>bei ${n0(q.w[i])} kn aus ${dir(q.d[i])}${has(q.sh[i]) && !s.flat ? ` und ${n1(q.sh[i])} m Dünung` : ''}.${s.warn ? ' ' + esc(s.warn) : ''}</span></p>
+  if (w) { const s = w.s, q = W.p[s.id], i = w.pi; hero = `<div><h1>${W.src === 'demo' ? 'Beispiel: ' : ''}${esc(SPORT[w.sp].n)} in <span class="wn">${esc(short(s.n))}</span>, heute ${span(W, w)}</h1><p class="lead">${sig(w.pk)} <span>bei ${n0(q.w[i])} kn aus ${dir(q.d[i])}${has(q.sh[i]) && !s.flat ? ` und ${n1(q.sh[i])} m Dünung` : ''}.${s.warn ? ' ' + esc(s.warn) : ''}</span></p>
     <div class="acts"><a class="btn main" href="#spot/${s.id}">Spot ansehen</a><button class="btn ${inPlan('win', winId(w)) ? 'on' : ''}" data-win="${winId(w)}">${IC.heart}Zeitfenster merken</button></div></div>
     <div><div class="tide" data-big="1" id="ht"></div><p class="read" id="hr"></p></div>`; }
+  else if (sea && blind(W)) { const s0 = spotsOf(S.reg).find(s => !s.dw && !s.flat && fits(s, S.sport)); hero = `<div><h1>${W.part === 'wind' ? 'Heute ohne Windvorhersage' : 'Heute ohne Wellenvorhersage'}</h1><p class="lead">${W.part === 'wind' ? 'Dünung und Tide seht ihr hier trotzdem. Schaut für den Wind vor Ort aufs Wasser.' : 'Wind und Wetter seht ihr hier trotzdem. Schaut für die Wellen vor Ort aufs Wasser.'}</p><div class="acts"><a class="btn main" href="#spots">Spots ansehen</a></div></div>${s0 ? '<div><div class="tide" data-big="1" id="ht"></div><p class="read" id="hr"></p></div>' : ''}`; }
   else if (sea) { const s0 = next ? next.s : spotsOf(S.reg).find(s => fits(s, S.sport)); hero = `<div><h1>${S.sport === 'all' ? '' : esc(SPORT[S.sport].n) + ': '}Heute kein gutes Fenster mehr</h1><p class="lead">${next ? `Besser wird es ${dayName(W, next.d)}: ${esc(SPORT[next.sp].n)} in <span class="wn">${esc(next.s.n)}</span>, ${span(W, next)}.` : 'Auch in den nächsten Tagen passt nach dem Modell wenig zusammen. Versucht eine andere Sportart oder Region.'}</p>${next ? `<div class="acts"><a class="btn main" href="#spot/${next.s.id}">Spot ansehen</a></div>` : ''}</div>${s0 ? '<div><div class="tide" data-big="1" id="ht"></div><p class="read" id="hr"></p></div>' : ''}`; }
   else hero = `<div><h1>Heute Landtag: ${esc(tip ? tip.q.n : R.n)}</h1><p class="lead">Im Landesinneren gibt es keine Spots. Dafür Lehmburgen, Märkte und Werkstätten zwischen Fès und Tafraoute.</p><div class="acts">${tip ? `<a class="btn main" href="#ort/${tip.q.id}">Ort ansehen</a>` : ''}<a class="btn" href="#tour">Rundreise Fès bis Agadir</a></div></div>`;
   const tip2 = sea || !tip ? tip : pickTip(W, d, w, tip.q.hub);
@@ -283,9 +297,9 @@ function vHeute() {
   M.innerHTML = `${stateNote()}${sea ? sportChips() + softNote() : '<div style="height:14px"></div>'}<div class="hero">${hero}</div>
   <div class="today"><div class="wline">${weather}<div><b>${u[0] ? `${u[0]} und ${u[1]}` : '–'}</b><span>Sonnenaufgang und Sonnenuntergang</span></div></div>
   ${tip2 ? `<section class="tip"><a class="big" href="#ort/${tip2.q.id}"><h2 class="ln">${esc(tip2.q.n)}</h2></a><p class="mute">Stadttipp für heute in ${esc(tip2.q.hub)}</p><p class="why">${esc(tip2.q.why)}</p>${tip2.why ? `<p class="why"><b>${esc(tip2.why)}</b></p>` : ''}<p class="sm mute">Am besten ${esc(tip2.q.best)}, etwa ${durT(tip2.q.dur)}.${tip2.q.h ? ` Offen: ${esc(tip2.q.h)}.` : ''}</p></section>` : ''}
-  ${sea ? `<section><h2>Die nächsten Tage</h2><ul class="week">${D.map(x => { const b = best(W, S.reg, S.sport, x, x === d ? ni : 0)[0]; return `<li><button data-day="${x}"><span class="d"><b>${x === d ? 'Heute' : dShort(x)}</b><small>${dNum(x)}</small></span><span class="s">${b ? `<span class="wn">${esc(b.s.n)}</span><small>${esc(SPORT[b.sp].n)}, ${span(W, b)}</small>` : '<span class="mute">Kein gutes Fenster</span>'}</span>${sig(b ? b.pk : 0)}</button></li>`; }).join('')}</ul></section>` : `<section><h2>Mikro-Route</h2><div class="routes">${DB.routes.filter(r => r.reg === S.reg).map(routeCard).join('')}</div></section>`}</div>
+  ${sea ? `<section><h2>Die nächsten Tage</h2><ul class="week">${D.map(x => { const b = best(W, S.reg, S.sport, x, x === d ? ni : 0)[0]; return `<li><button data-day="${x}"><span class="d"><b>${x === d ? 'Heute' : dShort(x)}</b><small>${dNum(x)}</small></span><span class="s">${b ? `<span class="wn">${esc(b.s.n)}</span><small>${esc(SPORT[b.sp].n)}, ${span(W, b)}</small>` : `<span class="mute">${blind(W) ? 'Werte fehlen' : 'Kein gutes Fenster'}</span>`}</span>${sig(b ? b.pk : blind(W) ? null : 0)}</button></li>`; }).join('')}</ul></section>` : `<section><h2>Mikro-Route</h2><div class="routes">${DB.routes.filter(r => r.reg === S.reg).map(routeCard).join('')}</div></section>`}</div>
   ${foot()}`;
-  const s0 = w ? w.s : next ? next.s : sea ? spotsOf(S.reg).find(s => fits(s, S.sport)) : null, dd = w ? d : next ? next.d : d;
+  const s0 = w ? w.s : next ? next.s : sea ? spotsOf(S.reg).find(s => blind(W) ? !s.dw && !s.flat && fits(s, S.sport) : fits(s, S.sport)) : null, dd = w ? d : next ? next.d : d;
   if (s0) mountTide($('#ht'), s0, w ? w.sp : next ? next.sp : topSport(W, s0, ni), dd, hourOf(W, w ? Math.max(w.a, Math.min(w.pi, w.b)) : next ? next.pi : ni), i => { $('#hr').innerHTML = `${w ? '' : `<span class="wn">${esc(s0.n)}</span>, ${dayName(W, dd)}. `}${condText(W, s0, i)}`; });
 }
 const foot = () => `<p class="sm mute" style="padding:14px 0 30px;border-top:1px solid var(--line)">Der Go-Score ist ein Rechenmodell und ersetzt keine Einschätzung vor Ort. Wetter und Meer: ${ext('https://open-meteo.com/', 'Open-Meteo.com')} (CC BY 4.0), mit Daten von Météo-France, Copernicus, ECMWF, DWD und NOAA${cur()?.src === 'live' ? `, Stand ${new Date(cur().at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr` : ''}. <a href="#methode">Quellen und Methode</a></p>`;
@@ -311,8 +325,8 @@ function spotList() {
   L.sort((a, b) => (a.s.no ? 1 : 0) - (b.s.no ? 1 : 0) || (S.sort === 'near' && c ? a.k - b.k : S.sort === 'geo' ? b.s.la - a.s.la : (b.v ?? -1) - (a.v ?? -1)));
   el.innerHTML = L.length ? L.map(({ s, v, k }) => { const p = W.p[s.id]; if (s.no) return `<li class="sp"><div class="hd"><a class="nm wn" href="#spot/${s.id}">${esc(s.n)}</a><span class="sig stop"><i></i>${/gesperrt|verboten/i.test(s.warn + s.txt) ? 'Gesperrt' : 'Warnung'}</span></div><div class="vals" style="display:block"><span>${esc(s.warn || s.txt)}</span></div></li>`;
     const x = topSport(W, s, i), T = tideAt(W, s.id, i), a = s.flat || s.shel ? null : angle(p.d[i], s.or);
-    return `<li class="sp"><div class="hd"><a class="nm wn" href="#spot/${s.id}">${esc(s.n)}</a>${sig(v, v >= 45 && S.sport === 'all' ? `${word(v)} für ${SPORT[x].n}` : word(v))}${has(k) ? `<span class="sm mute">${kmT(k)} entfernt</span>` : ''}</div>${heart('spot', s.id, s.n)}
-    <div class="vals"><div><b>${n0(p.w[i])} kn ${arrow(p.d[i], 'Wind aus ' + dir(p.d[i]))}</b><span>${a != null ? relOf(a) : 'aus ' + dir(p.d[i])}, Böen ${n0(p.g[i])}</span></div><div><b>${s.flat ? 'Flach' : has(p.sh[i]) ? n1(p.sh[i]) + ' m' : '–'}</b><span>${s.flat ? 'geschützt' : `Dünung, ${n0(p.sp[i])} s`}</span></div><div><b>${s.flat || !T || T.small ? (has(p.sst[i]) ? n1(p.sst[i]) + ' °C' : '–') : T.s[0].toUpperCase() + T.s.slice(1)}</b><span>${s.flat || !T || T.small ? 'Wasser' : 'Tide'}</span></div></div></li>`; }).join('')
+    return `<li class="sp"><div class="hd"><a class="nm wn" href="#spot/${s.id}">${esc(s.n)}</a>${sig(v, v != null && v >= 45 && S.sport === 'all' ? `${word(v)} für ${SPORT[x].n}` : word(v))}${has(k) ? `<span class="sm mute">${kmT(k)} entfernt</span>` : ''}</div>${heart('spot', s.id, s.n)}
+    <div class="vals"><div>${has(p.w[i]) ? `<b>${n0(p.w[i])} kn ${arrow(p.d[i], 'Wind aus ' + dir(p.d[i]))}</b><span>${a != null ? relOf(a) : 'aus ' + dir(p.d[i])}, Böen ${n0(p.g[i])}</span>` : '<b>–</b><span>Wind fehlt</span>'}</div><div><b>${s.flat ? 'Flach' : has(p.sh[i]) ? n1(p.sh[i]) + ' m' : '–'}</b><span>${s.flat ? 'geschützt' : `Dünung, ${n0(p.sp[i])} s`}</span></div><div><b>${s.flat || !T || T.small ? (has(p.sst[i]) ? n1(p.sst[i]) + ' °C' : '–') : T.s[0].toUpperCase() + T.s.slice(1)}</b><span>${s.flat || !T || T.small ? 'Wasser' : 'Tide'}</span></div></div></li>`; }).join('')
     : `<li class="empty"><h3>Nichts gefunden</h3><p class="mute">Zu dieser Stunde passt kein Spot zu euren Filtern. Verschiebt den Zeitregler oder nehmt einen Filter heraus.</p></li>`;
   $('#cnt').textContent = `${L.length} von ${N} Spots`;
 }
@@ -396,9 +410,9 @@ function shSpot(id) {
    <section><h3>Stunde für Stunde</h3><div class="tbl" id="tb"></div></section>${facts}${season}${city}${rules}${srcBlock(s)}`, 'wn', head);
   const draw = h => {
     const x = sp || (best1 => best1 ? best1.sp : topSport(W, s, S.h, 'all'))(s.sp.flatMap(k => windows(W, s, k, d)).sort((a, b) => b.val - a.val)[0]); $$('[data-ssp]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ssp === x)));
-    $$('[data-sd]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.sd === d)); const m = Math.max(0, ...W.t.map((t, i) => t.slice(0, 10) === b.dataset.sd ? score(W, s, x, i) ?? 0 : 0)); $('small', b).textContent = word(m); });
+    $$('[data-sd]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.sd === d)); const m = Math.max(0, ...W.t.map((t, i) => t.slice(0, 10) === b.dataset.sd ? score(W, s, x, i) ?? 0 : 0)); $('small', b).textContent = word(blind(W) ? null : m); });
     const ws = windows(W, s, x, d), w = ws.slice().sort((a, b) => b.val - a.val)[0], i0 = W.t.findIndex(t => t.slice(0, 10) === d), start = h ?? (w ? hourOf(W, w.pi) : d === D[0] ? hourOf(W, nowIdx(W)) : 13);
-    $('#sum').innerHTML = w ? `<p style="font-size:18px">${sig(w.pk)} <b>für ${esc(SPORT[x].n)} ${dayName(W, d)} ${ws.map(q => span(W, q)).join(' und ')}</b></p><button class="btn ${inPlan('win', winId(w)) ? 'on' : ''}" data-win="${winId(w)}" style="margin-top:10px">${IC.heart}Zeitfenster merken</button>` : `<p style="font-size:18px">${sig(0)} <b>${esc(SPORT[x].n)} ${dayName(W, d)}</b></p>`;
+    $('#sum').innerHTML = w ? `<p style="font-size:18px">${sig(w.pk)} <b>für ${esc(SPORT[x].n)} ${dayName(W, d)} ${ws.map(q => span(W, q)).join(' und ')}</b></p><button class="btn ${inPlan('win', winId(w)) ? 'on' : ''}" data-win="${winId(w)}" style="margin-top:10px">${IC.heart}Zeitfenster merken</button>` : `<p style="font-size:18px">${sig(blind(W) ? null : 0)} <b>${esc(SPORT[x].n)} ${dayName(W, d)}</b></p>`;
     mountTide($('#st'), s, x, d, start, i => { const p = W.p[id], a = s.flat || s.shel ? null : angle(p.d[i], s.or), T = tideAt(W, id, i), v = score(W, s, x, i); $('#cond').innerHTML = `${rose(s, p.w[i], p.d[i], s.flat ? null : p.sd[i])}<dl class="kv"><dt>${hourOf(W, i)} Uhr</dt><dd>${sig(v)} <span class="mute sm">${v ?? '–'} von 100</span></dd><dt>Wind</dt><dd>${n0(p.w[i])} kn aus ${dir(p.d[i])}${a != null ? ', ' + relOf(a) : ''}</dd><dt>Böen</dt><dd>${n0(p.g[i])} kn</dd>${s.flat ? '' : `<dt>Dünung</dt><dd>${n1(p.sh[i])} m, ${n0(p.sp[i])} s aus ${dir(p.sd[i])}</dd><dt>Wellen</dt><dd>${n1(p.wh[i])} m</dd><dt>Tide</dt><dd>${T ? T.small ? 'kaum Gezeiten' : T.s + (s.td && s.td !== 'a' ? tideOk(s.td, T) === 1 ? ', passt' : ', passt nicht' : '') : '–'}</dd>`}</dl>`; });
     $('#tn').textContent = (s.flat || s.shel ? 'Geschütztes Wasser: Die Kurve gilt für die offene Küste davor, in der Lagune kommt die Tide später. ' : '') + 'Grün: gutes Fenster. Dunkel: Nacht. Gezeiten sind Modellwerte im 8-km-Raster und nicht zur Navigation geeignet.';
     $('#tb').innerHTML = `<table><thead><tr><th>Uhr</th><th>Score</th><th>Wind, Böen</th><th>Dünung</th><th>Tide</th><th>Luft</th></tr></thead><tbody>${W.t.map((t, i) => i).filter(i => i >= i0 && i < i0 + 24 && isDay(W, i)).map(i => { const p = W.p[id], T = tideAt(W, id, i), v = score(W, s, x, i); return `<tr><td>${hourOf(W, i)}</td><td>${sig(v, v == null ? '–' : String(v))}</td><td>${n0(p.w[i])}, ${n0(p.g[i])} kn ${dir(p.d[i])}</td><td>${has(p.sh[i]) ? `${n1(p.sh[i])} m, ${n0(p.sp[i])} s` : '–'}</td><td>${T && !T.small ? T.s : '–'}</td><td>${n0(p.T[i])} °C ${wmo(p.c[i])}</td></tr>`; }).join('')}</tbody></table>`;
@@ -493,7 +507,7 @@ function vKarte(focus) {
 const TABS = [['heute', 'Heute', 'heute'], ['spots', 'Spots', 'spots'], ['stadt', 'Stadt', 'stadt'], ['karte', 'Karte', 'karte'], ['plan', 'Mein Plan', 'plan']];
 const regUi = r => { $('#reg').value = r; $('#rn').textContent = REG[r].n; };
 const VIEW = { heute: vHeute, spots: vSpots, stadt: vStadt, plan: vPlan, karte: vKarte };
-function nav() { $('#nav').innerHTML = TABS.map(([k, n, i]) => `<a href="#${k}" data-t="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${IC[i]}<span>${n}</span></a>`).join(''); }
+function nav() { $('#nav').innerHTML = TABS.map(([k, n, i]) => `<a href="#${k}" data-t="${k}" aria-label="${n}" ${S.tab === k ? 'aria-current="page"' : ''}>${IC[i]}<span>${n}</span></a>`).join(''); }
 function render(arg) { if (map) { map.remove(); map = null; } VIEW[S.tab](arg); nav(); }
 async function route(first) {
   const [k, id] = decodeURIComponent(location.hash.slice(1)).split('/'), SH = { spot: shSpot, ort: shPoi, route: shRoute, tour: shTour, methode: shMethode, suche: shFind };
@@ -527,6 +541,8 @@ document.addEventListener('keydown', e => { const s = $('.sheet'); if (!s) retur
 $('#reg').innerHTML = DB.regions.map(r => `<option value="${r.id}">${esc(r.n)}</option>`).join(''); regUi(S.reg); $('#reg').onchange = e => setReg(e.target.value);
 $('#bs').innerHTML = IC.find; $('#bs').onclick = () => { location.hash = 'suche'; }; $('#bt').onclick = () => { S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme]; keep(); theme(); toast({ auto: 'Darstellung wie im System', light: 'Helle Darstellung', dark: 'Dunkle Darstellung' }[S.theme]); };
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme); addEventListener('hashchange', () => route());
+/* Breite ohne Bildlaufleiste, sonst ragen die randlosen Flächen am Rechner ein paar Pixel hinaus */
+const setVw = () => document.documentElement.style.setProperty('--vw', document.documentElement.clientWidth + 'px'); setVw(); new ResizeObserver(setVw).observe(document.documentElement);
 let rz, lw = innerWidth; addEventListener('resize', () => { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(rz); rz = setTimeout(() => { if (S.tab !== 'karte' && !$('.sheet')) render(); }, 180); });
 theme(); { const h = location.hash.slice(1).split('/')[0]; if (VIEW[h]) S.tab = h; const id = location.hash.split('/')[1]; if (h === 'spot' && SPOT[id]) S.reg = SPOT[id].reg; regUi(S.reg); } route(true); refresh();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

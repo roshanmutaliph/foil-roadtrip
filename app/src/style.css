@@ -1,5 +1,6 @@
 /* Farbsystem: moderne Seekarte. Blau = Wasser, Magenta = Stadt, Sand = Land und Hinweise */
 :root{
+ --vw:100vw;
  --bg:#F6FAFB;--panel:#FFFFFF;--ink:#0E2A3B;--mute:#4C6675;--line:#D3E0E6;--soft:#E7F0F4;
  --sea:#0F6A99;--sea-ink:#0B557B;--city:#B0256E;--city-ink:#9A1D5F;--sand:#EFE3BF;--sand-ink:#4F4215;
  --go:#1D7A5F;--ok:#8A6400;--no:#5E7480;--stop:#B3261E;
@@ -208,7 +209,7 @@ main{outline:none}
  .cond{grid-template-columns:148px 1fr;gap:18px}.cond svg.rose{width:148px;height:148px}.cond .kv{font-size:15.5px}
  .nav a{flex:none;flex-direction:row;gap:8px;font-size:16px;padding:10px 14px}.nav svg{width:20px;height:20px}
  .nav a[aria-current=page]{background:var(--soft)}
- .hero{margin:0 calc(50% - 50vw);padding:46px calc(50vw - 50%) 26px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 54px;align-items:end}
+ .hero{margin:0 calc(50% - var(--vw)/2);padding:46px calc(var(--vw)/2 - 50%) 26px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 54px;align-items:end}
  .hero .tide{margin-top:0}
  .today{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:54px;padding:36px 0 60px}
  .wline{grid-column:1/-1;gap:8px 54px}
@@ -222,7 +223,7 @@ main{outline:none}
  .sheet{left:auto;top:0;bottom:0;width:min(520px,46vw);max-height:none;border-radius:0;padding:0 28px 40px;animation-name:side}
  @keyframes side{from{transform:translateX(50px);opacity:.4}}
  .sheet header{margin:0 -28px;padding:20px 18px 12px 28px}.tide.lt{margin:8px -28px 0;padding:16px 28px 10px}.tbl,.days{margin:0 -28px;padding-left:28px;padding-right:28px}
- #mapv{margin:0 calc(50% - 50vw)}#map{height:calc(100dvh - 66px)}
+ #mapv{margin:0 calc(50% - var(--vw)/2)}#map{height:calc(100dvh - 66px)}
  .lay{flex-wrap:wrap;right:70px;padding:14px 32px}
  .toast{bottom:30px}
 }
