@@ -1,21 +1,28 @@
-# Foil-Roadtrip Atlantik – Karte
+# Foil und Stadt – Karte und App für Marokko bis Galicien
 
-Interaktive Karte für den Roadtrip von Dakhla bis Estaca de Bares: Spots (Prone-Foil, Lange Wellen, Wingfoil, Einsteiger), Stellplätze, Wasserstellen, Downwind-Strecken und alle Surfspots Marokkos mit Koordinaten.
+**https://roshanmutaliph.github.io/foil-roadtrip/**
 
-Zusatzstrecke Mittelmeer (Montpellier bis Marbella, M1–M4): 40 Spots mit Koordinaten und Ausrichtung. Die Ausrichtung stammt dort aus der GSHHG-Küstenlinie (Wessel & Smith) und ist auf etwa ±10° genau, einzelne Werte sind gröber.
+Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher Forecast für 148 Spots, 60 Aktivitäten und 126 Orte in den Städten, sieben Spaziergänge und eine Merkliste. Bis Dezember 2026 waren Karte und App zwei Seiten. Der alte Link mit `/app/` leitet weiter.
 
-Wind und Dünung für die nächsten 7 Tage kommen live von [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Kartengrundlage: © OpenStreetMap-Mitwirkende, Satellitenbild © Esri.
+## Aufbau
 
-Umschalter „Karte | Satellit“ oben rechts (in der App unten links): Satellitenbild von Esri mit Straßen und Ortsnamen. Die Auswahl merkt sich der Browser. Wo die feinste Zoomstufe fehlt, erscheint das nächstgröbere Bild vergrößert.
+- `index.html`: die fertige Seite in einer Datei (Schriften, Leaflet, Daten und Code sind enthalten). **Nicht von Hand ändern**, sie wird erzeugt.
+- `sw.js`: hält die Seite für den Start ohne Netz bereit, ebenfalls erzeugt.
+- `data.json`: Ausgangsdaten der Karte (Spots, Stellplätze, Wasser, Fähren, Märkte, Parkplätze, Guides, Rundreise). Hier weiter pflegen.
+- `app/src/`: Quelltext, `app/README.md` erklärt den Bau. `app/index.html` ist nur die Weiterleitung.
 
-Die Seite besteht nur aus `index.html` und `data.json` und läuft über GitHub Pages.
+## Karte
 
-Ebene „Foil Drive / eFoil“: Orte mit belegtem Angebot vor Ort (Anbieter, Preis, Regel je Land, Stand 25.12.2026). Reine Vermutungen sind nicht eingetragen.
+- Umschalter „Karte | Satellit“ unten links: Satellitenbild von Esri mit Straßen und Ortsnamen. Wo die feinste Zoomstufe fehlt, erscheint das nächstgröbere Bild vergrößert.
+- Bedienfeld (am Handy hinter „Ebenen und Route“): Spots nach Sportart, mit Foil-Drive-Angebot oder nach Bedingungen je Tag, 13 Ebenen, Etappen, Rundreise Fès bis Agadir, Fähren nach Preis.
+- Mittelmeer (M1 bis M4): 40 Spots als Zusatzstrecke. Die Ausrichtung stammt dort aus der GSHHG-Küstenlinie (Wessel & Smith) und ist auf etwa ±10° genau, einzelne Werte sind gröber.
+- Fähren: Gesamtpreis für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 bei GNV und Baleària für eine Überfahrt Mitte April. Linien schematisch.
+- Parkplätze und Guides: Kosten und Bewertungen stammen von park4night, Google und Tripadvisor und sind je Eintrag verlinkt. Telefonnummern nur, wenn der Guide sie selbst im eigenen Profil veröffentlicht. Lizenzen sind nicht geprüft.
 
-Ebene „Fähren“: Autofähren nach Marokko, Ceuta und Melilla (`ferries` und `ports` in `data.json`). Preise als Gesamtpreis für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 bei GNV und Baleària für eine Überfahrt Mitte April. Linien schematisch.
+## Direkte Links
 
-Ebenen „Sehenswürdigkeiten“, „Märkte“, „Parkplätze Marokko“, „Lokale Guides“ und „Route Fès–Agadir“: `pois` und `tour` in `data.json`, Stand 25.12.2026. Kosten und Bewertungen stammen von park4night, Google und Tripadvisor und sind je Eintrag verlinkt. Telefonnummern nur, wenn der Guide sie selbst im eigenen Profil veröffentlicht; Lizenzen sind nicht geprüft. Die Route ist schematisch.
+`#karte/s12` (Spot), `#karte/a5` (Aktivität), `#karte/p3` oder `#karte/n4` (Ort), `#karte/e10` (Etappe), `#karte/f0` (Fähre), `#karte/t4` (Station der Rundreise), `#karte/h-Porto` (Stadt), `#stadt/Porto` (Stadtseite), `#spot/s12`, `#ort/a5`.
 
-Bei neuen Daten die Versionsnummer in `fetch(...)` in `index.html` hochsetzen, damit Browser nicht die alte `data.json` verwenden.
+## Quellen
 
-Neue App „Foil und Stadt“ mit stündlichem Forecast, Gezeiten, Stadterkundungen und Merkliste: Ordner `app/` (siehe `app/README.md`).
+Wetter und Meer: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Kartengrundlage: © OpenStreetMap-Mitwirkende, Satellitenbild © Esri. Alle Quellen je Eintrag stehen auf der Seite selbst.

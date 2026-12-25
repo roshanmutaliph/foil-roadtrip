@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Baut app/src/data.json aus ../../data.json (Bestandskarte) und den hier gepflegten Recherche-Ergänzungen.
 Aufruf:  python3 app/src/build_data.py   (danach build.py)"""
-import json, math, re, pathlib
+import json, math, re, pathlib, sys
+from urllib.parse import quote
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).parent
 D = json.load(open(HERE.parent.parent / 'data.json', encoding='utf8'))
 CHK = '2026-12-25'
@@ -16,7 +18,7 @@ def dom(u): return re.sub(r'^https?://(www\.)?([^/]+).*', r'\2', u) if u else ''
 
 # ---------------------------------------------------------------- Regionen (dynamisch wählbar)
 REG = [
- dict(id='ma-i', n='Marokko, Landesinneres', s='Marokko innen', st=[], when='Frühling', c='MA', hubs=[['Fès',34.0642,-4.9728],['Merzouga',31.0802,-4.0134],['Tinghir',31.5188,-5.5279],['Taroudant',30.4693,-8.8828]]),
+ dict(id='ma-i', n='Marokko, Inland', s='Marokko innen', st=[], when='Frühling', c='MA', hubs=[['Fès',34.0642,-4.9728],['Merzouga',31.0802,-4.0134],['Tinghir',31.5188,-5.5279],['Taroudant',30.4693,-8.8828]]),
  dict(id='ma-s', n='Marokko, Südküste', s='Marokko Süd', st=[2], when='Später Frühling', c='MA'),
  dict(id='ma-n', n='Marokko, Nordküste', s='Marokko Nord', st=[3,4], when='Später Frühling', c='MA'),
  dict(id='ma-d', n='Dakhla, Westsahara', s='Dakhla', st=[1], when='Zusatz', c='MA', note='Das Auswärtige Amt rät von Reisen in die Westsahara dringend ab. Abseits befestigter Straßen besteht Minengefahr.'),
@@ -241,6 +243,26 @@ P('Meninas von Canido','Ferrol','ga',43.4821536,-8.2416728,'ChIJ7b6CueV3Lg0RtmGA
 P('Markthalle A Magdalena','Ferrol','ga',43.4815946,-8.2358751,'ChIJi2WMBBF2Lg0RSNC9vnmSc80','f','Fischhalle im schachbrettartigen Stadtviertel A Magdalena.','vormittags',40,'Viele Stände schließen laut Besuchern schon am frühen Nachmittag.','Mo–Fr 8–15, Sa 8–16 Uhr')
 P('Castelo de San Felipe','Ferrol','ga',43.4647344,-8.2816554,'ChIJbag6J6d3Lg0R7KfzztKQsjs','gs','Küstenfestung aus dem 16. Jahrhundert an der engsten Stelle der Ría.','nachmittags',90,'Mit dem Transit außen herum anfahren, die Gassen im Dorf sind zu schmal.','täglich 10–18 Uhr laut Google','frei',['https://planomato.com/es/ferrol/p/visitas-guiadas-castillo-san-felipe','https://elespanol.com/quincemil/ferrolterra/20250423/bng-ferrol-comun-piden-convertir-castillo-san-felipe-espacio-memoria-historica/1003743727069_0.html'],conflict='Es laufen Sanierungsarbeiten: Ein Besucher stand vor verschlossenem Tor, 2026 gab es aber Führungen.')
 
+# ---------------------------------------------------------------- Aktivitäten und Stadtinfos (aktivitaeten.py)
+from aktivitaeten import A as ACT, C as CITY, KIDS, MORE
+for i, a in enumerate(ACT):
+    link = g(a['la'], a['lo'], a['pid']) if a['pid'] else 'https://www.google.com/maps/search/?api=1&query=' + quote(a['n'] + ' ' + a['hub'])
+    src = [{'t': 'Google Maps', 'u': link}] + [{'t': dom(x), 'u': x} if x.startswith('http') else {'t': x} for x in a.get('u', [])]
+    o = dict(id=f'a{i}', act=1, n=a['n'], hub=a['hub'], reg=a['reg'], la=round(a['la'], 5), lo=round(a['lo'], 5), g=link, c='a' + a['c'], why=a['why'], best=a['best'], dur=a['dur'], kid=list(a['kid']), src=src, ver=len(src) > 1, chk=CHK)
+    for k in ('how', 'pr', 'buy', 'h', 'tip', 'conflict', 'dq', 'ap'):
+        if a.get(k): o[k] = a[k]
+    pois.append(o)
+for p in pois:
+    if p['n'] in KIDS: p['kid'] = list(KIDS[p['n']]); p['c'] += '' if 'k' in p['c'] else 'k'
+    m = MORE.get(p['n'])
+    if m:
+        for k in ('tip', 'conflict'):
+            if m.get(k): p[k] = m[k]
+        p['src'] += [{'t': dom(x), 'u': x} for x in m.get('u', [])]; p['ver'] = len(p['src']) > 1
+HUBS = {p['hub'] for p in pois}
+assert not set(CITY) - HUBS, set(CITY) - HUBS
+assert not {n for n in list(KIDS) + list(MORE)} - {p['n'] for p in pois}
+
 # ---------------------------------------------------------------- Mikro-Routen
 by = {}
 for p in pois: by.setdefault(p['n'], p['id'])
@@ -278,8 +300,8 @@ RULES = {
 camps = [dict(n=i['name'], reg=ST2REG[i['st']], la=i['locs'][0]['la'], lo=i['locs'][0]['lo'], k='c' if i['cats'][0]=='campsite' else 'p', kt=i.get('kindtxt',''), t=i['txt'], w=i.get('warn') or '', u=i.get('src'), g=i['locs'][0]['g'], ex=bool(i['locs'][0].get('ex'))) for i in D['items'] if i['k']=='camp']
 water = [dict(n=i['name'], reg=ST2REG[i['st']], la=i['locs'][0]['la'], lo=i['locs'][0]['lo'], t=i['txt'], w=i.get('warn') or '', u=i.get('src'), g=i['locs'][0]['g']) for i in D['items'] if i['k']=='water']
 def svc(k): return [dict(n=p['n'], hub=p['pl'], la=p['la'], lo=p['lo'], t=p['t'], w=p.get('w',''), f=p.get('f',[]), u=p.get('u'), ul=p.get('ul'), g=p['g'], tel=p.get('tel'), ap=p.get('ap')) for p in D['pois'] if p['k']==k]
-stages = [dict(n=s['n'], lab=s.get('lab') or str(s['n']), t=s['t'], what=s['what'], best=s['best'], intro=s['intro'], reg=ST2REG[s['n']], sw=seas(SEAS[s['n']][0]), sv=seas(SEAS[s['n']][1]), tref=ST2T.get(s['n'])) for s in D['stages'] if s['n'] > 0]
-out = dict(meta=dict(version='1.0.0', built=CHK, lastChecked=CHK), regions=REG, stages=stages, temps=TEMP, spots=spots, pois=pois, routes=routes, rules=RULES,
+stages = [dict(n=s['n'], lab=s.get('lab') or str(s['n']), t=s['t'], h=s['h'], when=s['when'], what=s['what'], best=s['best'], intro=s['intro'], reg=ST2REG[s['n']], sw=seas(SEAS[s['n']][0]), sv=seas(SEAS[s['n']][1]), tref=ST2T.get(s['n'])) for s in D['stages'] if s['n'] > 0]
+out = dict(meta=dict(version='2.0.0', built=CHK, lastChecked=CHK), regions=REG, stages=stages, cities=CITY, temps=TEMP, spots=spots, pois=pois, routes=routes, rules=RULES,
            camps=camps, water=water, parking=svc('pk'), guides=svc('gd'), ferries=D['ferries'], ports=D['ports'], lines=D['lines'], tour=D['tour'],
            ms=[[m['n'], m['la'], m['lo'], m.get('dir',''), m.get('typ',''), m.get('len',''), m.get('lvl','')] for m in D['ms']])
 json.dump(out, open(HERE / 'data.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))

@@ -1,11 +1,10 @@
 # Foil und Stadt
 
-Reise-App für Marokko bis Galicien: stündlicher Forecast für 148 Spots, dazu 126 Orte abseits der Top-10-Listen und sieben fertige Spaziergänge.
+Reise-App für Marokko bis Galicien: stündlicher Forecast für 148 Spots, dazu 60 Aktivitäten, 126 Orte und sieben fertige Spaziergänge. Die fertige Seite liegt im Hauptordner.
 
-- `index.html`: die fertige App in einer Datei (Schriften, Leaflet, Daten und Code sind enthalten). Sie läuft auch direkt vom Datenträger.
+- `index.html`: Weiterleitung vom alten Link auf die gemeinsame Seite im Hauptordner.
 - `schema.json`: Datenmodell. `ver` = verified, `chk` = lastChecked.
-- `sw.js`: hält nur die App-Hülle für den Start ohne Netz bereit.
-- `src/`: Quelltext. `build_data.py` erzeugt die Daten aus `../../data.json` und den Ergänzungen, `build.py` setzt die Datei zusammen.
+- `src/`: Quelltext. `build_data.py` erzeugt die Daten aus `../../data.json` und den Ergänzungen, `aktivitaeten.py` enthält Aktivitäten und Stadtinfos mit Quellen, `build.py` setzt `index.html` und `sw.js` im Hauptordner zusammen.
 
 ## Neu bauen
 

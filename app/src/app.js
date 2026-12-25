@@ -17,7 +17,7 @@ const kmT = k => k < 1 ? `${Math.max(50, Math.round(k * 20) * 50)} m` : `${k < 1
 const dt = d => new Date(d + 'T12:00:00');
 const dLong = d => dt(d).toLocaleDateString('de-DE', { weekday: 'long' }), dShort = d => dt(d).toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
 const dNum = d => dt(d).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' });
-const durT = m => m < 60 ? `${m} Minuten` : m === 60 ? 'eine Stunde' : `${m % 60 ? n1(m / 60) : m / 60} Stunden`;
+const durT = m => m < 60 ? `${m} Minuten` : m === 60 ? 'eine Stunde' : m === 90 ? 'eineinhalb Stunden' : m % 60 === 0 ? `${m / 60} Stunden` : m % 60 === 30 ? `${n1(m / 60)} Stunden` : `${Math.floor(m / 60)} Std. ${m % 60} Min.`;
 const short = n => n.replace(/\s*\(.*?\)/g, '').replace(/ mit Freewing Morocco| als Wellenspot/, '');
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
 const ext = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
@@ -34,6 +34,7 @@ const IC = {
   sun: I('<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>'),
   moon: I('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>'), auto: I('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/>'),
   prev: I('<path d="m14.5 5-7 7 7 7"/>'), next: I('<path d="m9.5 5 7 7-7 7"/>'),
+  filter: I('<path d="M4 6h16M7 12h10M10 18h4"/>'),
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4M5.5 10 12 3.5l6.5 6.5"/></svg>',
 };
 const arrow = (d, t) => has(d) ? `<span style="display:inline-grid;transform:rotate(${Math.round(d + 180)}deg)" title="${esc(t || '')}">${IC.up}</span>` : '';
@@ -43,15 +44,16 @@ const SPORT = {
   all: { n: 'Alle Sportarten' }, foil: { n: 'Surf-Foil', i: 'Prone-Foil und Foil Drive' }, wave: { n: 'Wellenreiten' }, wing: { n: 'Wingfoil' }, kite: { n: 'Kitesurfen' },
   learn: { n: 'Einsteiger', i: 'Wing oder Kite lernen' }, pump: { n: 'Pumpfoil', soft: 1 }, snork: { n: 'Schnorcheln', soft: 1 },
 };
-const CATS = { g: 'Architektur und Verstecktes', f: 'Essen und Märkte', s: 'Sonnenuntergang', w: 'Viertel und Kultur', r: 'Bei Regen oder Flaute' };
+const KID = ['Eher ohne Kleinkind', 'Mit Kleinkind machbar', 'Gut mit Kleinkind'];
+const CATS = { a: 'Aktivitäten', k: 'Mit kleinen Kindern', g: 'Architektur und Verstecktes', f: 'Essen und Märkte', s: 'Sonnenuntergang', w: 'Viertel und Kultur', r: 'Bei Regen oder Flaute' };
 const LVL = { e: 'Einsteiger', m: 'Mittel', x: 'Erfahrene' };
 const REG = Object.fromEntries(DB.regions.map(r => [r.id, r])), SPOT = Object.fromEntries(DB.spots.map(s => [s.id, s])), POI = Object.fromEntries(DB.pois.map(p => [p.id, p])),
   ROUTE = Object.fromEntries(DB.routes.map(r => [r.id, r])), STAGE = Object.fromEntries(DB.stages.map(s => [s.n, s]));
 const spotsOf = r => DB.spots.filter(s => s.reg === r), poisOf = r => DB.pois.filter(p => p.reg === r);
 const country = st => st <= 4 ? 'MA' : st <= 6 ? 'ES' : st <= 11 ? 'PT' : st <= 14 ? 'ES' : st === 15 ? 'FR' : 'ES';
 const saved = store.get('fs-app', {});
-const S = { tab: 'heute', reg: REG[saved.reg] ? saved.reg : 'ma-s', sport: SPORT[saved.sport] ? saved.sport : 'all', h: 0, days: saved.days || 3, theme: saved.theme || 'auto',
-  good: false, lvl: '', rel: '', near: '', km: 50, sort: 'score', me: null, cat: '', hub: '', off: false, ver: false, plan: store.get('fs-plan', []), base: saved.base === 'sat' ? 'sat' : 'osm', lay: { spot: true, poi: true, ...(saved.lay || {}) } };
+const S = { tab: 'karte', reg: REG[saved.reg] ? saved.reg : 'ma-s', sport: SPORT[saved.sport] ? saved.sport : 'all', h: 0, days: saved.days || 3, theme: saved.theme || 'auto',
+  good: false, lvl: '', rel: '', near: '', km: 50, sort: 'score', me: null, cat: '', hub: '', off: false, ver: false, plan: store.get('fs-plan', []), base: (saved.base ?? store.get('foilmap-gh', {}).base) === 'sat' ? 'sat' : 'osm', mf: 'all', mgood: false, mkid: false, md: 0, lay: { spot: true, act: true, poi: true, mkt: true, stage: true, ...(saved.lay || {}) } };
 const keep = () => store.set('fs-app', { reg: S.reg, sport: S.sport, days: S.days, theme: S.theme, lay: S.lay, base: S.base });
 const say = t => { $('#live').textContent = t; };
 let toastT; const toast = t => { $('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.append(e); say(t); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 2600); };
@@ -351,18 +353,34 @@ function vSpots() {
 const routeLen = r => { let k = 0; for (let i = 1; i < r.pts.length; i++) { const a = POI[r.pts[i - 1]], b = POI[r.pts[i]]; k += dist(a.la, a.lo, b.la, b.lo); } return k * 1.3; };
 const routeCard = r => `<a class="route" href="#route/${r.id}"><h3 class="ln">${esc(r.n)}</h3><p class="sm mute">${esc(r.intro)}</p><p class="sm"><b>${durT(r.min)}</b>, rund ${kmT(routeLen(r))} zu Fuß, ${r.pts.length} Stationen</p></a>`;
 const mday = d => d && (d.length === 7 ? 'Markt täglich' : 'Markt ' + d.map(x => ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][x - 1]).join(', '));
-const poiRow = p => `<li class="poi"><div><a class="nm ln" href="#ort/${p.id}">${esc(p.n)}</a><p>${esc(p.why)}</p><div class="m"><span>Am besten ${esc(p.best)}</span><span>${durT(p.dur)}</span>${p.d ? `<span>${mday(p.d)}</span>` : ''}${p.off ? '<span style="color:var(--city-ink)">Abseits der Touristenströme</span>' : ''}</div></div>${heart('poi', p.id, p.n)}</li>`;
+const poiRow = p => `<li class="poi${p.act ? ' act' : ''}"><div><a class="nm ln" href="#ort/${p.id}">${esc(p.n)}</a><p>${esc(p.why)}</p><div class="m"><span>${p.dq ? '' : 'etwa '}${durT(p.dur)}</span>${p.act && p.pr && p.pr.length < 34 && !/erfragen/.test(p.pr) ? `<span>${esc(p.pr)}</span>` : ''}<span>am besten ${esc(p.best)}</span>${p.d ? `<span>${mday(p.d)}</span>` : ''}${p.kid && p.kid[0] === 2 ? `<span class="kd">${KID[2]}</span>` : ''}${p.off ? '<span style="color:var(--city-ink)">Abseits der Touristenströme</span>' : ''}</div></div>${heart('poi', p.id, p.n)}</li>`;
+const num = (n, one, many) => n === 1 ? one : `${n} ${many}`;
+const cityN = l => { const a = l.filter(p => p.act).length, o = l.length - a; return [a && num(a, 'eine Aktivität', 'Aktivitäten'), o && num(o, 'ein Ort', 'Orte')].filter(Boolean).join(', '); };
+/* Kopf einer Stadt: Eindruck, Wissenswertes, Feste, Parken und Guides */
+function cityHead(h, all) {
+  const C = DB.cities[h] || {}, l = all.filter(p => p.hub === h), pk = DB.parking.map((x, i) => [x, 'k' + i]).filter(([x]) => x.hub === h), gd = DB.guides.map((x, i) => [x, 'g' + i]).filter(([x]) => x.hub === h);
+  return `<section class="cityh"><h2 class="ln">${esc(h)}</h2>${C.t ? `<p class="lead">${esc(C.t)}</p>` : ''}
+  ${C.f ? C.f.map(x => `<div class="fest"><b>${esc(x[0])}</b><span>${esc(x[1])}</span><p>${esc(x[2])} ${ext(x[3], 'Quelle')}</p></div>`).join('') : ''}
+  ${C.i ? `<ul class="hint">${C.i.map(x => `<li>${esc(x[0])}${x[1] ? ' ' + ext(x[1], 'Quelle') : ''}</li>`).join('')}</ul>` : ''}
+  ${pk.length ? `<p class="lnk"><b>Parken:</b> ${pk.map(([x, i]) => `<a href="#karte/${i}">${esc(x.n)}</a>`).join(', ')}</p>` : ''}${gd.length ? `<p class="lnk"><b>Lokale Guides:</b> ${gd.map(([x, i]) => `<a href="#karte/${i}">${esc(x.n)}</a>`).join(', ')}</p>` : ''}
+  <div class="acts" style="margin-top:14px"><a class="btn" href="#karte/h-${encodeURIComponent(h)}">${esc(h)} auf der Karte</a></div></section>`;
+}
 function vStadt() {
-  const all = poisOf(S.reg), hubs = [...new Set(all.map(p => p.hub))], RT = DB.routes.filter(r => r.reg === S.reg);
+  const all = poisOf(S.reg), acts = all.filter(p => p.act).length, RT = DB.routes.filter(r => r.reg === S.reg);
+  const of = h => all.filter(p => p.hub === h), rank = h => of(h).filter(p => p.act).length * 10 + of(h).length + (DB.cities[h] ? 3 : 0), hubs = [...new Set(all.map(p => p.hub))].sort((a, b) => rank(b) - rank(a) || a.localeCompare(b, 'de'));
   if (S.hub && !hubs.includes(S.hub)) S.hub = '';
-  const L = all.filter(p => (!S.cat || p.c.includes(S.cat)) && (!S.hub || p.hub === S.hub) && (!S.off || p.off) && (!S.ver || p.ver)), by = hubs.map(h => [h, L.filter(p => p.hub === h)]).filter(x => x[1].length);
-  M.innerHTML = `<div class="pg city"><h1>${esc(REG[S.reg].n)} zu Fuß</h1><p class="sub">${all.length ? `${all.length} Orte, die meisten abseits der bekannten Listen.` : ''}</p>
-  ${!all.length ? `<div class="empty"><h3>Hier fehlen noch Stadttipps</h3><p class="mute">Für das Mittelmeer sind bisher nur Spots recherchiert. Wählt oben eine andere Region.</p></div>` : `
-  ${RT.length || S.reg === 'ma-i' ? `<h2 style="margin-top:24px;font-size:22px">Fertige Spaziergänge</h2><div class="routes">${RT.map(routeCard).join('')}${S.reg === 'ma-i' ? `<a class="route" href="#tour"><h3 class="ln">Rundreise Fès bis Agadir</h3><p class="sm mute">17 Stationen über Atlas, Wüste und Oasen mit allen Markttagen.</p><p class="sm"><b>Rund 1.700 km</b> mit Abstechern, geschätzt</p></a>` : ''}</div>` : ''}
+  const L = all.filter(p => (!S.cat || p.c.includes(S.cat)) && (!S.hub || p.hub === S.hub) && (!S.off || p.off) && (!S.ver || p.ver)), by = hubs.map(h => [h, L.filter(p => p.hub === h)]).filter(x => x[1].length), big = hubs.filter(h => DB.cities[h]);
+  const group = (h, l) => { const A = l.filter(p => p.act), O = l.filter(p => !p.act), two = A.length && O.length; return `${S.hub ? '' : `<div class="hubh"><h2 class="ln">${esc(h)}</h2><span class="mute">${cityN(l)}</span>${DB.cities[h] ? `<button class="more" data-f="hub" data-v="${esc(h)}">Mehr zur Stadt</button>` : ''}</div>`}${two || (S.hub && A.length) ? '<h3 class="grp">Unternehmen</h3>' : ''}<ul class="list">${A.map(poiRow).join('')}</ul>${two || (S.hub && O.length) ? '<h3 class="grp">Ansehen</h3>' : ''}<ul class="list">${O.map(poiRow).join('')}</ul>`; };
+  M.innerHTML = `<div class="pg city"><h1>${S.reg === 'ma-i' ? 'Städte im Landesinneren' : 'Städte: ' + esc(REG[S.reg].n)}</h1><p class="sub">${all.length ? `${acts} Aktivitäten zum Mitmachen und ${all.length - acts} Orte zum Ansehen.` : ''}</p>
+  ${!all.length ? `<div class="empty"><h3>Hier fehlen noch Stadttipps</h3><p class="mute">Für diese Gegend sind bisher nur Spots recherchiert. Wählt oben eine andere Region.</p></div>` : `
+  <div class="cities" role="group" aria-label="Stadt wählen"><button data-f="hub" data-v="" aria-pressed="${!S.hub}"><b>Alle</b><span>${num(hubs.length, 'ein Ort', 'Städte und Dörfer')}</span></button>${big.map(h => `<button data-f="hub" data-v="${esc(h)}" aria-pressed="${S.hub === h}"><b class="ln">${esc(h)}</b><span>${cityN(of(h))}</span></button>`).join('')}</div>
+  ${S.hub ? cityHead(S.hub, all) : ''}
   <div class="two"><aside><div class="chips" role="group" aria-label="Kategorie" style="margin-top:4px"><button class="chip" data-f="cat" data-v="" aria-pressed="${!S.cat}">Alles</button>${Object.entries(CATS).filter(([k]) => all.some(p => p.c.includes(k))).map(([k, v]) => `<button class="chip" data-f="cat" data-v="${k}" aria-pressed="${S.cat === k}">${v}</button>`).join('')}</div>
-  <div class="acts" style="align-items:center"><select class="sel" id="fh" aria-label="Stadt"><option value="">Alle Orte</option>${hubs.map(h => `<option ${S.hub === h ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select><button class="chip" data-tog="off" aria-pressed="${S.off}">Nur Abseitiges</button><button class="chip" data-tog="ver" aria-pressed="${S.ver}">Nur doppelt belegt</button></div></aside>
-  <div>${by.length ? by.map(([h, l]) => `<div class="hubh"><h2 class="ln">${esc(h)}</h2><span class="mute">${l.length === 1 ? 'ein Ort' : l.length + ' Orte'}</span></div><ul class="list">${l.map(poiRow).join('')}</ul>`).join('') : '<div class="empty"><h3>Nichts gefunden</h3><p class="mute">Nehmt einen Filter heraus, dann erscheinen wieder Orte.</p></div>'}</div></div>`}
-  <p class="sm mute" style="padding:24px 0">Öffnungszeiten aus Google Maps, Stand 25.12.2026. Dauer und beste Tageszeit sind geschätzt. <a href="#methode">Quellen und Methode</a></p></div>`;
+  <div class="acts" style="align-items:center"><select class="sel" id="fh" aria-label="Stadt oder Dorf"><option value="">Alle Städte und Dörfer</option>${[...hubs].sort((a, b) => a.localeCompare(b, 'de')).map(h => `<option ${S.hub === h ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select><button class="chip" data-tog="off" aria-pressed="${S.off}">Nur Abseitiges</button><button class="chip" data-tog="ver" aria-pressed="${S.ver}">Nur doppelt belegt</button></div></aside>
+  <div>${by.length ? by.map(([h, l]) => group(h, l)).join('') : '<div class="empty"><h3>Nichts gefunden</h3><p class="mute">Nehmt einen Filter heraus, dann erscheinen wieder Orte.</p></div>'}
+  ${(S.hub ? RT.filter(r => r.hub === S.hub).length : RT.length || S.reg === 'ma-i') ? `<h2 style="margin-top:34px;font-size:24px">Fertige Spaziergänge</h2><div class="routes">${RT.filter(r => !S.hub || r.hub === S.hub).map(routeCard).join('')}${S.reg === 'ma-i' && !S.hub ? `<a class="route" href="#tour"><h3 class="ln">Rundreise Fès bis Agadir</h3><p class="sm mute">17 Stationen über Atlas, Wüste und Oasen mit allen Markttagen.</p><p class="sm"><b>Rund 1.700 km</b> mit Abstechern, geschätzt</p></a>` : ''}</div>` : ''}</div></div>`}
+  <p class="sm mute" style="padding:24px 0">Öffnungszeiten aus Google Maps und Preise aus den genannten Quellen, Stand 25.12.2026. Rund um Feiertage und in der Nebensaison gelten oft andere Zeiten: vorher nachsehen. <a href="#methode">Quellen und Methode</a></p></div>`;
+  const on = $('.cities [aria-pressed=true]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 18;
   if ($('#fh')) $('#fh').onchange = e => { S.hub = e.target.value; render(); };
 }
 
@@ -398,7 +416,7 @@ function shSpot(id) {
    <dt>Untergrund</dt><dd>${s.ground ? esc(s.ground.join(', ')) + ' <span class="mute sm">(aus Beschreibung)</span>' : 'nicht belegt'}</dd><dt>Passende Tide</dt><dd>${s.td ? TD[s.td] : 'nicht belegt'}</dd>
    <dt>Blickrichtung</dt><dd>${has(s.or) ? `${dir(s.or)} (${s.or}°)${s.oru ? ', unsicher' : ''}` : 'nicht bestimmt'}</dd>${rate ? `<dt>Eignung</dt><dd>Prone ${rate[0]}, Foil Drive ${rate[1]} <span class="mute sm">(Einschätzung)</span></dd>` : ''}
    <dt>Koordinaten</dt><dd>${s.la.toFixed(4)}, ${s.lo.toFixed(4)}${s.ex ? '' : ' <span class="mute sm">(aus dem Ortsnamen geschätzt, 1–2 km)</span>'}</dd></dl>
-   ${s.fd ? `<p style="margin-top:12px"><b>${s.fd.lvl === 'A' ? 'Foil Drive' : 'eFoil'} vor Ort:</b> ${esc(s.fd.who || '')}${s.fd.price ? ', ' + esc(s.fd.price) : ''}. ${esc(s.fd.note || '')}</p>` : ''}<div class="acts" style="margin-top:14px"><a class="btn" href="${esc(s.g)}" target="_blank" rel="noopener">In Google Maps öffnen</a><a class="btn" href="#karte/${id}">Auf der Karte zeigen</a></div>${s.more ? `<p class="sm" style="margin-top:10px">Weitere Stellen: ${s.more.map(m => ext(m.g, m.lab)).join(', ')}</p>` : ''}</section>`;
+   ${s.fd ? `<p style="margin-top:12px"><b>${s.fd.lvl === 'A' ? 'Foil Drive' : 'eFoil'} vor Ort:</b> ${esc(s.fd.who || '')}${s.fd.price ? ', ' + esc(s.fd.price) : ''}. ${esc(s.fd.note || '')}</p>` : ''}<div class="acts" style="margin-top:14px"><a class="btn" href="${esc(s.g)}" target="_blank" rel="noopener">In Google Maps öffnen</a><a class="btn" href="#karte/${id}">Auf der Karte zeigen</a><a class="btn" href="https://www.windy.com/${s.la.toFixed(3)}/${s.lo.toFixed(3)}?${s.la.toFixed(3)},${s.lo.toFixed(3)},11" target="_blank" rel="noopener">Windy</a></div>${s.more ? `<p class="sm" style="margin-top:10px">Weitere Stellen: ${s.more.map(m => ext(m.g, m.lab)).join(', ')}</p>` : ''}</section>`;
   const season = `<section><h3>Saison und Wassertemperatur</h3>${st.sw || st.sv ? `<div class="mat" role="img" aria-label="Saison-Score je Monat">${`<span class="r"></span>${ml.map(m => `<span>${m}</span>`).join('')}`}${mrow('Wellen', st.sw)}${mrow('Wind', st.sv)}</div><p class="sm mute" style="margin-top:8px">3 beste Zeit, 2 Übergang, 1 außerhalb. Modell nach der Saisonangabe: ${esc(st.best)}.</p>` : '<p class="mute">Keine Saisonangabe.</p>'}
    <p style="margin-top:12px">${W?.p[id] && has(W.p[id].sst[S.h]) ? `Aktuell rund <b>${n1(W.p[id].sst[nowIdx(W)])} °C</b>${W.src === 'demo' ? ' (Demo)' : ' laut Modell'}. ` : ''}${tm ? `Üblich in diesem Monat: <b>${n1(tm.t[mon])} °C</b> in ${esc(tm.n)}, dem nächsten Referenzort (${ext(tm.u, tm.b)}). Übers Jahr ${n1(Math.min(...tm.t))} bis ${n1(Math.max(...tm.t))} °C.` : 'Einen geprüften Monatswert gibt es für diese Gegend nicht.'}</p></section>`;
   const near = (s.near || []).map(([p, k]) => [POI[p], k]), city = near.length ? `<section class="city"><h3>Danach in die Stadt</h3><ul class="list">${near.slice(0, 3).map(([p, k]) => `<li class="poi"><div><a class="nm ln" href="#ort/${p.id}">${esc(p.n)}</a><p>${esc(p.hub)}, ${kmT(k)} Luftlinie. Am besten ${esc(p.best)}, etwa ${durT(p.dur)}.</p></div>${heart('poi', p.id, p.n)}</li>`).join('')}</ul></section>` : '';
@@ -422,8 +440,8 @@ function shSpot(id) {
 }
 function shPoi(id) {
   const p = POI[id]; if (!p) return closeSheet(); const nb = (p.near || []).map(([s, k]) => [SPOT[s], k]), rt = DB.routes.filter(r => r.pts.includes(id));
-  sheet(esc(p.n), esc(p.hub), `<section style="border:0;padding-top:4px" class="city"><p style="font-size:18px">${esc(p.why)}</p>${p.tip ? `<p class="note" style="margin-top:14px"><span><b>Tipp vor Ort:</b> ${esc(p.tip)}</span></p>` : ''}
-   <dl class="kv" style="margin-top:16px"><dt>Beste Zeit</dt><dd>${esc(p.best)} <span class="mute sm">(Einschätzung)</span></dd><dt>Dauer</dt><dd>etwa ${durT(p.dur)} <span class="mute sm">(geschätzt)</span></dd>${p.d ? `<dt>Markttag</dt><dd>${mday(p.d).replace('Markt ', '')}</dd>` : ''}<dt>Offen</dt><dd>${esc(p.h || 'keine Angabe')}</dd>${p.pr ? `<dt>Eintritt</dt><dd>${esc(p.pr)}</dd>` : ''}${p.x ? `<dt>Sonst</dt><dd>${esc(p.x)}</dd>` : ''}${p.tel ? `<dt>Telefon</dt><dd><a href="tel:${p.tel.replace(/ /g, '')}">${esc(p.tel)}</a></dd>` : ''}<dt>Gut für</dt><dd>${[...p.c].map(c => CATS[c]).join(', ')}</dd></dl>
+  sheet(esc(p.n), esc(p.hub), `<section style="border:0;padding-top:4px" class="city"><p style="font-size:18px">${esc(p.why)}</p>${p.how ? `<h3 style="margin-top:18px">So läuft es ab</h3><p>${esc(p.how)}</p>` : ''}${p.kid ? `<p class="kidb k${p.kid[0]}"><b>${KID[p.kid[0]]}.</b> ${esc(p.kid[1])}</p>` : ''}${p.tip ? `<p class="note" style="margin-top:14px"><span><b>Tipp vor Ort:</b> ${esc(p.tip)}</span></p>` : ''}
+   <dl class="kv" style="margin-top:16px"><dt>Beste Zeit</dt><dd>${esc(p.best)} <span class="mute sm">(Einschätzung)</span></dd><dt>Dauer</dt><dd>${p.dq ? durT(p.dur) : `etwa ${durT(p.dur)} <span class="mute sm">(geschätzt)</span>`}</dd>${p.d ? `<dt>Markttag</dt><dd>${mday(p.d).replace('Markt ', '')}</dd>` : ''}<dt>Offen</dt><dd>${esc(p.h || 'keine Angabe')}</dd>${p.pr ? `<dt>${p.act ? 'Preis' : 'Eintritt'}</dt><dd>${esc(p.pr)}</dd>` : ''}${p.ap ? '<dt>Lage</dt><dd>ungefähr, Treffpunkt beim Anbieter erfragen</dd>' : ''}${p.buy ? `<dt>Buchen</dt><dd>${esc(p.buy)}</dd>` : ''}${p.x ? `<dt>Sonst</dt><dd>${esc(p.x)}</dd>` : ''}${p.tel ? `<dt>Telefon</dt><dd><a href="tel:${p.tel.replace(/ /g, '')}">${esc(p.tel)}</a></dd>` : ''}${[...p.c].some(c => c !== 'a') ? `<dt>Gut für</dt><dd>${[...p.c].filter(c => c !== 'a').map(c => CATS[c]).join(', ')}</dd>` : ''}</dl>
    <div class="acts" style="margin-top:16px"><a class="btn" href="${esc(p.g)}" target="_blank" rel="noopener">In Google Maps öffnen</a><a class="btn" href="#karte/${id}">Auf der Karte zeigen</a></div>${p.ap ? '<p class="sm mute" style="margin-top:8px">Die Kartenposition ist ungefähr.</p>' : ''}</section>
    ${nb.length ? `<section><h3>Mit einer Session verbinden</h3><ul class="list">${nb.map(([s, k]) => `<li class="poi"><div><a class="nm wn" href="#spot/${s.id}">${esc(s.n)}</a><p>${combo(s, k)} ${/nach$/.test(combo(s, k)) ? esc(s.n) + '. ' : ''}${kmT(k)} Luftlinie.${s.td && s.td !== 'a' ? ` Der Spot läuft am besten: ${TD[s.td]}.` : ''}</p></div>${heart('spot', s.id, s.n)}</li>`).join('')}</ul></section>` : ''}
    ${rt.length ? `<section><h3>Teil eines Spaziergangs</h3>${rt.map(r => `<p><a href="#route/${r.id}">${esc(r.n)}</a></p>`).join('')}</section>` : ''}${srcBlock(p)}`, 'ln', `<button class="ic heart" data-heart="poi|${id}" aria-pressed="${inPlan('poi', id)}" aria-label="${esc(p.n)} merken">${IC.heart}</button>`);
@@ -437,7 +455,7 @@ function shTour() {
 }
 function shMethode() {
   const v = DB.spots.filter(s => s.ver).length, q = DB.pois.filter(p => p.ver).length;
-  sheet('Quellen und Methode', 'Stand 25.12.2026', `<section style="border:0;padding-top:4px"><h3>Was ist geprüft, was gerechnet?</h3><p>Mehrfach belegt sind ${v} von ${DB.spots.length} Spots und ${q} von ${DB.pois.length} Orten, also durch mindestens zwei unabhängige Quellen. Alle anderen stützen sich auf eine Quelle und sind so gekennzeichnet. Dauer, beste Tageszeit und Können sind Einschätzungen.</p></section>
+  sheet('Quellen und Methode', 'Stand 25.12.2026', `<section style="border:0;padding-top:4px"><h3>Was ist geprüft, was gerechnet?</h3><p>Mehrfach belegt sind ${v} von ${DB.spots.length} Spots und ${q} von ${DB.pois.length} Orten und Aktivitäten, also durch mindestens zwei unabhängige Quellen. Alle anderen stützen sich auf eine Quelle und sind so gekennzeichnet. Dauer, beste Tageszeit und Können sind Einschätzungen.</p><p style="margin-top:10px">Aktivitäten: Niemand hat sie vor Ort getestet. Preise und Abläufe stammen aus Anbieterseiten, Buchungsportalen, Zeitungen und Google-Rezensionen („laut Besuchern“). Der Hinweis für Kleinkinder ist eine Einschätzung.</p></section>
   <section><h3>Go-Score</h3><p>Ein Rechenmodell von 0 bis 100: ab 70 „Top“, ab 45 „Geht“. Nachtstunden zählen nicht.</p><ul style="padding-left:20px;margin:10px 0 0"><li>Surf-Foil: Dünung 0,5 bis 2 m ab 8 s, wenig oder ablandiger Wind</li><li>Geschützte Buchten zählen erst mit großer Dünung: ab dem Wert aus der Quelle, sonst ab 1,5 m (Annahme)</li><li>Wellenreiten: Größe nach dem Fenster des Spots, sonst 0,8 bis 2,5 m ab 9 s</li><li>Wingfoil: 16 bis 28 kn, nicht ablandig. Kitesurfen: 15 bis 28 kn</li><li>Einsteiger: 12 bis 19 kn, seitlich oder auflandig, Wellen unter 1 m</li><li>Pumpfoil und Schnorcheln: fast kein Wind, ruhiges Wasser</li><li>Die Tide zählt nur bei den ${DB.spots.filter(s => s.td).length} Spots, für die eine Quelle sie nennt</li></ul></section>
   <section><h3>Wetter, Wellen, Gezeiten</h3><p>${ext('https://open-meteo.com/en/docs/marine-weather-api', 'Open-Meteo')} liefert Modellwerte im Raster von rund 8 km (CC BY 4.0). Der Wasserstand bezieht sich auf den mittleren Meeresspiegel, nicht auf Seekartennull. Er eignet sich nicht zur Navigation und ist in Lagunen unzuverlässig.</p></section>
   <section><h3>Regeln je Land</h3>${Object.values(DB.rules).map(r => `<p style="margin-top:10px"><b>${esc(r.n)}</b></p><ul style="padding-left:20px;margin:4px 0">${r.p.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="sm mute">Quelle: ${esc(r.q)}${(r.u || []).map(u => ', ' + ext(u, host(u))).join('')}</p>`).join('')}</section>
@@ -446,27 +464,31 @@ function shMethode() {
   <section><h3>Karte und Technik</h3><p>Kartendaten © ${ext('https://www.openstreetmap.org/copyright', 'OpenStreetMap-Mitwirkende')}, Satellitenbild © Esri, Karte mit ${ext('https://leafletjs.com', 'Leaflet')}. Schriften: Besley und Schibsted Grotesk (SIL Open Font License). Merkliste und Einstellungen bleiben im Browser. Beim Laden erhalten Open-Meteo und die Kartendienste eure IP-Adresse.</p></section>`);
 }
 function shFind() {
-  sheet('Suchen', '', `<section style="border:0;padding-top:4px"><input class="srch" id="q" type="search" placeholder="Spot, Ort oder Stadt" aria-label="Suchbegriff" autocomplete="off"><ul class="list" id="hits" style="margin-top:8px"></ul></section>`);
+  sheet('Suchen', '', `<section style="border:0;padding-top:4px"><input class="srch" id="q" type="search" placeholder="Spot, Stadt, Aktivität, Stellplatz" aria-label="Suchbegriff" autocomplete="off"><ul class="list" id="hits" style="margin-top:8px"></ul></section>`);
   const nm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), q = $('#q'), run = () => { const v = nm(q.value.trim()); if (v.length < 2) return $('#hits').innerHTML = '';
-    const a = DB.spots.filter(s => nm(s.n + ' ' + STAGE[s.st].t).includes(v)).slice(0, 12), b = DB.pois.filter(p => nm(p.n + ' ' + p.hub).includes(v)).slice(0, 14);
-    $('#hits').innerHTML = [...a.map(s => `<li class="poi"><div><a class="nm wn" href="#spot/${s.id}">${esc(s.n)}</a><p>${esc(REG[s.reg].n)}</p></div></li>`), ...b.map(p => `<li class="poi"><div><a class="nm ln" href="#ort/${p.id}">${esc(p.n)}</a><p>${esc(p.hub)}</p></div></li>`)].join('') || '<li class="empty"><h3>Nichts gefunden</h3><p class="mute">Versucht einen kürzeren Begriff oder den Namen der Stadt.</p></li>'; };
+    const a = DB.spots.filter(s => nm(s.n + ' ' + STAGE[s.st].t).includes(v)).slice(0, 12), b = DB.pois.filter(p => nm(p.n + ' ' + p.hub).includes(v)).slice(0, 24), h = Object.keys(DB.cities).filter(x => nm(x).includes(v)).slice(0, 4), more = [['c', DB.camps, 'Stellplatz'], ['k', DB.parking, 'Parkplatz'], ['g', DB.guides, 'Lokaler Guide'], ['w', DB.water, 'Wasserstelle']].flatMap(([k, l, x]) => l.map((q, i) => [q, k + i, x])).filter(([q]) => nm(q.n + ' ' + (q.hub || '')).includes(v)).slice(0, 10);
+    $('#hits').innerHTML = [...h.map(x => `<li class="poi"><div><a class="nm ln" href="#stadt/${encodeURIComponent(x)}">${esc(x)}</a><p>Stadt, ${cityN(DB.pois.filter(p => p.hub === x))}</p></div></li>`), ...a.map(s => `<li class="poi"><div><a class="nm wn" href="#spot/${s.id}">${esc(s.n)}</a><p>${esc(REG[s.reg].n)}</p></div></li>`), ...b.map(p => `<li class="poi"><div><a class="nm ln" href="#ort/${p.id}">${esc(p.n)}</a><p>${p.act ? 'Aktivität in ' : ''}${esc(p.hub)}</p></div></li>`), ...more.map(([q, id, x]) => `<li class="poi"><div><a class="nm ln" href="#karte/${id}">${esc(q.n)}</a><p>${x}${q.hub ? ' in ' + esc(q.hub) : ''}</p></div></li>`)].join('') || '<li class="empty"><h3>Nichts gefunden</h3><p class="mute">Versucht einen kürzeren Begriff oder den Namen der Stadt.</p></li>'; };
   q.addEventListener('input', run); setTimeout(() => q.focus(), 60);
 }
 function csv(kind) {
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, src = o => o.src.map(s => s.u || s.t).join(' | ');
   const rows = kind === 's' ? [['Name', 'Region', 'Breite', 'Länge', 'Koordinate', 'Blickrichtung', 'Sportarten', 'Läuft bei', 'Tide', 'Untergrund', 'Beschreibung', 'Hinweis', 'Belegt', 'Geprüft', 'Quellen'], ...DB.spots.map(s => [s.n, REG[s.reg].n, s.la, s.lo, s.ex ? 'genau' : 'geschätzt', s.or, s.sp.map(k => SPORT[k].n).join(', '), s.wave?.runs, TD[s.td] || '', (s.ground || []).join(', '), s.txt, s.warn, s.ver ? 'ja' : 'nein', s.chk, src(s)])]
-    : [['Name', 'Stadt', 'Region', 'Breite', 'Länge', 'Warum', 'Tipp', 'Offen', 'Eintritt', 'Beste Zeit', 'Dauer (Min.)', 'Widerspruch', 'Belegt', 'Geprüft', 'Quellen'], ...DB.pois.map(p => [p.n, p.hub, REG[p.reg].n, p.la, p.lo, p.why, p.tip, p.h, p.pr, p.best, p.dur, p.conflict, p.ver ? 'ja' : 'nein', p.chk, src(p)])];
+    : [['Art', 'Name', 'Stadt', 'Region', 'Breite', 'Länge', 'Warum', 'Ablauf', 'Mit Kleinkind', 'Buchen', 'Tipp', 'Offen', 'Preis', 'Beste Zeit', 'Dauer (Min.)', 'Widerspruch', 'Belegt', 'Geprüft', 'Quellen'], ...DB.pois.map(p => [p.act ? 'Aktivität' : 'Ort', p.n, p.hub, REG[p.reg].n, p.la, p.lo, p.why, p.how, p.kid ? KID[p.kid[0]] + '. ' + p.kid[1] : '', p.buy, p.tip, p.h, p.pr, p.best, p.dur, p.conflict, p.ver ? 'ja' : 'nein', p.chk, src(p)])];
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv' })); a.download = kind === 's' ? 'spots.csv' : 'orte.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
 }
 
 /* ================= 8 Karte ================= */
-const LAY = { spot: 'Spots', poi: 'Stadt', camp: 'Stellplätze', park: 'Parkplätze Marokko', guide: 'Lokale Guides', water: 'Wasser', ferry: 'Fähren', down: 'Downwind', tour: 'Route Fès–Agadir', ms: 'Alle Surfspots Marokko' };
+const LAY = { spot: 'Spots', act: 'Aktivitäten', poi: 'Sehenswertes', mkt: 'Märkte', camp: 'Stellplätze', park: 'Parkplätze Marokko', guide: 'Lokale Guides', water: 'Wasser', ferry: 'Fähren', down: 'Downwind', stage: 'Etappen', tour: 'Route Fès–Agadir', ms: 'Alle Surfspots Marokko' };
+const LZ = { poi: 6.5, act: 6.5, mkt: 6.5, park: 8, guide: 8, camp: 6, water: 7 }; // Ebene erscheint ab dieser Zoomstufe
 const isDark = () => S.theme === 'dark' || (S.theme === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches);
 const hex = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const MS = { // Form und Farbe je Ebene
   spot: v => `<circle cx="13" cy="13" r="11" fill="#0F6A99" stroke="${v >= 70 ? '#5BD0A3' : v >= 45 ? '#F2C14E' : '#fff'}" stroke-width="${v >= 45 ? 4 : 2}"/><path d="M6 15c2.3-3 4.7-3 7 0s4.7 3 7 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
   no: () => '<path d="M13 2 24 13 13 24 2 13Z" fill="#B3261E" stroke="#fff" stroke-width="2"/><path d="M8.5 13h9" stroke="#fff" stroke-width="3"/>',
   poi: () => '<path d="M3 24V11a10 10 0 0 1 20 0v13Z" fill="#B0256E" stroke="#fff" stroke-width="2"/><path d="M9.5 23v-8.5a3.5 3.5 0 0 1 7 0V23Z" fill="#fff"/>',
+  act: () => '<circle cx="13" cy="13" r="11" fill="#E2662B" stroke="#fff" stroke-width="2"/><path d="m13 6.2 2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5Z" fill="#fff"/>',
+  mkt: () => '<rect x="1.5" y="6" width="23" height="14" rx="4" fill="#17653A" stroke="#fff" stroke-width="1.6"/><text x="13" y="17" text-anchor="middle" font-size="10" font-weight="700" font-family="sans-serif" fill="#fff">Mo</text>',
+  stage: () => '<circle cx="13" cy="13" r="10" fill="#0E2A3B" stroke="#fff" stroke-width="2"/><text x="13" y="17.5" text-anchor="middle" font-size="12.5" font-weight="700" font-family="sans-serif" fill="#fff">1</text>',
   camp: () => '<rect x="3" y="3" width="20" height="20" rx="4" fill="#4F4B8C" stroke="#fff" stroke-width="2"/><path d="M7 19 13 8l6 11Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
   park: () => '<rect x="3" y="3" width="20" height="20" rx="4" fill="#4F4B8C" stroke="#fff" stroke-width="2"/><text x="13" y="18" text-anchor="middle" font-size="14" font-weight="700" font-family="sans-serif" fill="#fff">P</text>',
   guide: () => '<circle cx="13" cy="13" r="11" fill="#26323A" stroke="#fff" stroke-width="2"/><circle cx="13" cy="10" r="3.3" fill="#fff"/><path d="M7 19.5a6 6 0 0 1 12 0Z" fill="#fff"/>',
@@ -475,7 +497,7 @@ const MS = { // Form und Farbe je Ebene
   tour: () => '<path d="M3 21C9 21 7 13 13 13s4-8 10-8" fill="none" stroke="#B0256E" stroke-width="4" stroke-linecap="round"/>', down: () => '<path d="M4 21 21 5m-9 0h9v9" fill="none" stroke="#0F6A99" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>', ms: () => '<circle cx="13" cy="13" r="6" fill="#5E7480" stroke="#fff" stroke-width="2"/>',
 };
 const msv = (k, v, z = 26) => `<svg viewBox="0 0 26 26" width="${z}" height="${z}" aria-hidden="true">${MS[k](v)}</svg>`;
-let map, G, mk = {};
+let map, G, mk = {}, mv = null;
 // Satellit: Esri-Bilder mit Straßen und Ortsnamen. Wo die feinste Zoomstufe fehlt (Server antwortet durch blankTile=false mit 404), zeigt die Karte das nächstgröbere Bild vergrößert.
 function satLayer(map){
  const E='https://server.arcgisonline.com/ArcGIS/rest/services/',T='/MapServer/tile/{z}/{y}/{x}?blankTile=false',PX='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -493,33 +515,78 @@ function baseSwitch(map,layers,start,position,onChange){
  C.onAdd=()=>{box=L.DomUtil.create('div','bsw');box.setAttribute('role','group');box.setAttribute('aria-label','Kartenansicht');box.innerHTML=Object.entries(layers).map(([k,v])=>`<button type="button" data-base="${k}">${v[0]}</button>`).join('');L.DomEvent.disableClickPropagation(box);box.onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.base)};return box};
  C.addTo(map);set(layers[start]?start:'osm');return C;
 }
+/* Welche Spots die Karte zeigt: nach Sportart, mit Foil-Drive-Angebot oder nur die besten Prone-Spots */
+const MF = { all: 'Alle', foil: 'Surf-Foil', wave: 'Wellenreiten', wing: 'Wingfoil', kite: 'Kitesurfen', learn: 'Einsteiger', fd: 'Foil Drive oder eFoil vor Ort', top: 'Prone mit ★★★' };
+const mfit = s => S.mf === 'all' || (S.mf === 'fd' ? !!s.fd : S.mf === 'top' ? /^★★★/.test(s.rate?.[0] || '') : !s.no && s.sp.includes(S.mf));
+/* Bester Wert eines Spots am gewählten Tag */
+function mbest(s) {
+  const W = cur(); if (!W || !W.p[s.id] || s.no) return null; const D = daysOf(W), d = D[Math.min(S.md, D.length - 1)], from = S.md ? 0 : nowIdx(W), sp = SPORT[S.mf] && fits(s, S.mf) ? S.mf : 'all'; let r = null;
+  for (let i = from; i < W.t.length; i++) { if (dayOf(W, i) !== d) continue; const v = score(W, s, sp, i); if (v != null && (!r || v > r.v)) r = { v, i }; } return r;
+}
+const icon = (k, v, z = 26) => L.divIcon({ className: 'mk', html: msv(k, v, z), iconSize: [z, z], iconAnchor: [z / 2, z / 2] });
+const wideMap = () => innerWidth >= 860;
+const stageMid = n => { const a = DB.spots.filter(s => s.st === n); return [a.reduce((x, s) => x + s.la, 0) / a.length, a.reduce((x, s) => x + s.lo, 0) / a.length]; };
+const eur = f => parseInt(f.seat) || 9999;
+/* Bedienfeld: am Rechner links neben der Karte, am Handy als Blatt */
+function panel() {
+  const W = cur(), n = { spot: DB.spots.length, act: DB.pois.filter(p => p.act).length, mkt: DB.pois.filter(p => p.d).length, poi: DB.pois.filter(p => !p.act && !p.d).length, camp: DB.camps.length, park: DB.parking.length, guide: DB.guides.length, water: DB.water.length, ferry: DB.ferries.length, down: DB.lines.length, stage: DB.stages.length, ms: DB.ms.length };
+  const good = st => W && REG[S.reg].st.includes(st) ? DB.spots.filter(s => s.st === st && (mbest(s)?.v ?? 0) >= 45).length : 0;
+  return `<section><h3>Welche Spots?</h3><div class="chips wrapc">${Object.entries(MF).map(([k, v]) => `<button class="chip" data-mf="${k}" aria-pressed="${S.mf === k}">${v}</button>`).join('')}</div>
+   ${W && REG[S.reg].st.length ? `<p class="sm" style="margin-top:8px"><b>Bedingungen in ${esc(REG[S.reg].n)}</b></p>${W.src === 'demo' ? '<p class="sm" style="color:var(--stop)">Beispielwerte, keine Vorhersage: Open-Meteo ist gerade nicht erreichbar.</p>' : ''}<div class="days" role="group" aria-label="Tag">${daysOf(W).map((d, i) => `<button data-md="${i}" aria-pressed="${S.md === i}">${i ? dShort(d) : 'Heute'}<small>${dNum(d)}</small></button>`).join('')}</div><p class="sm mute">Grüner Rand: Top. Gelber Rand: Geht.</p><label class="tg"><input type="checkbox" data-mt="mgood" ${S.mgood ? 'checked' : ''}>Nur Spots, die an dem Tag gehen</label>` : ''}</section>
+  <section><h3>Ebenen</h3><div class="chips wrapc">${Object.entries(LAY).map(([k, v]) => `<button class="chip ly" data-lay="${k}" aria-pressed="${!!S.lay[k]}">${msv(k, 0, 18)}${v}${n[k] ? ` <span class="ct">${n[k]}</span>` : ''}</button>`).join('')}</div>
+   <label class="tg"><input type="checkbox" data-mt="mkid" ${S.mkid ? 'checked' : ''}>In den Städten nur, was gut mit kleinen Kindern geht</label><label class="tg"><input type="checkbox" data-mt="off" ${S.off ? 'checked' : ''}>In den Städten nur Abseitiges</label><p class="sm mute">Städte, Stellplätze und Guides erscheinen beim Hineinzoomen.</p></section>
+  <section><h3>Etappen</h3><ul class="stl">${DB.stages.map(s => `<li><a href="#karte/e${s.n}"><i>${s.lab}</i><span><b>${esc(s.h)}</b><small>${esc(s.when)}</small></span>${good(s.n) ? `<em>${good(s.n)} gut</em>` : ''}</a></li>`).join('')}</ul></section>
+  <section><details><summary>Rundreise Fès bis Agadir</summary><ul class="stl">${DB.tour.stops.map((x, i) => `<li><a href="#karte/t${i}"><i>${i + 1}</i><span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span></a></li>`).join('')}</ul></details></section>
+  <section><details><summary>Fähren nach Marokko</summary><p class="sm mute">Einfache Fahrt mit Sitzplätzen für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, Überfahrt Mitte April. Abgefragt am 25.12.2026.</p><ul class="stl fr">${DB.ferries.map((f, i) => [f, i]).sort((a, b) => eur(a[0]) - eur(b[0])).map(([f, i]) => `<li><a href="#karte/f${i}"><span><b>${esc(DB.ports[f.a].n)} nach ${esc(DB.ports[f.b].n)}</b><small>${esc(f.op)}, ${esc(f.dur)}</small></span><em class="p">${esc(f.seat || 'Preis offen')}</em></a></li>`).join('')}</ul></details></section>`;
+}
 function vKarte(focus) {
-  M.innerHTML = `<div id="mapv"><h1 class="vh">Karte</h1><div class="chips lay" role="group" aria-label="Ebenen">${Object.entries(LAY).map(([k, v]) => `<button class="chip" data-lay="${k}" aria-pressed="${!!S.lay[k]}">${msv(k)}${v}</button>`).join('')}</div><div id="map"></div></div>`;
+  M.innerHTML = `<div id="mapv"><h1 class="vh">Karte</h1><aside id="mp" aria-label="Ebenen und Route">${panel()}</aside><div class="lay chips" role="group" aria-label="Ebenen"><button class="chip main" data-act="panel">${IC.filter}Ebenen und Route</button>${['spot', 'act', 'poi', 'camp', 'park', 'ferry'].map(k => `<button class="chip" data-lay="${k}" aria-pressed="${!!S.lay[k]}">${msv(k)}${LAY[k]}</button>`).join('')}</div><div id="map"></div></div>`;
   map = L.map('map', { zoomControl: false, zoomSnap: .5 }); L.control.zoom({ position: 'bottomright' }).addTo(map);
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
-  const dk = () => { $('#map')?.classList.toggle('dk', isDark()); }; dk();
+  $('#map').classList.toggle('dk', isDark());
   baseSwitch(map, { osm: ['Karte', osm], sat: ['Satellit', satLayer(map)] }, S.base, 'bottomleft', k => { S.base = k; keep(); }); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Wetter: <a href="https://open-meteo.com/">Open-Meteo</a>');
-  const W = cur(), PO = { maxWidth: Math.min(310, innerWidth - 60), autoPanPaddingTopLeft: [10, 74], autoPanPaddingBottomRight: [10, 20] }, ic = (k, v, z = 26) => L.divIcon({ className: 'mk', html: msv(k, v, z), iconSize: [z, z], iconAnchor: [z / 2, z / 2] }), add = (g, k, la, lo, pop, t, v, z) => { const m = L.marker([la, lo], { icon: ic(k, v, z), title: t, alt: t, riseOnHover: true }).bindPopup(pop, PO); m.addTo(G[g]); return m; };
+  const PO = { maxWidth: Math.min(310, innerWidth - 60), autoPanPaddingTopLeft: wideMap() ? [366, 20] : [10, 74], autoPanPaddingBottomRight: [10, 20] };
   G = Object.fromEntries(Object.keys(LAY).map(k => [k, L.layerGroup()])); mk = {};
+  const add = (g, k, la, lo, pop, t, id, z) => { const m = L.marker([la, lo], { icon: icon(k, 0, z), title: t, alt: t, riseOnHover: true }).bindPopup(pop, PO); m.lay = g; if (g !== 'spot' && g !== 'act' && g !== 'poi' && g !== 'mkt') m.addTo(G[g]); mk[id] = m; return m; };
   const lk = (u, t) => u ? ` ${ext(u, t || host(u))}` : '', h3 = (t, c = '') => `<h3 class="${c}">${esc(t)}</h3>`;
-  DB.spots.forEach(s => { const i = W && W.p[s.id] ? (S.tab === 'karte' && S.h ? S.h : nowIdx(W)) : null, v = i != null ? score(W, s, S.sport === 'all' || fits(s, S.sport) ? S.sport : 'all', i) : 0; mk[s.id] = add('spot', s.no ? 'no' : 'spot', s.la, s.lo, () => `${h3(s.n, 'wn')}${s.no ? `<p class="sig stop"><i></i>${/gesperrt|verboten/i.test(s.warn + s.txt) ? 'Gesperrt' : 'Warnung'}</p>` : i != null ? `<p>${condText(W, s, i)}</p>` : ''}<p>${esc(s.txt)}</p>${s.ex ? '' : '<p class="mute sm">Lage geschätzt, 1–2 km.</p>'}<p><a href="#spot/${s.id}">${s.no ? 'Details' : 'Forecast und Details'}</a>${lk(s.g, 'Google Maps')}</p>`, s.n, v); });
-  DB.pois.forEach(p => { mk[p.id] = add('poi', 'poi', p.la, p.lo, () => `${h3(p.n, 'ln')}<p>${esc(p.why)}</p><p><a href="#ort/${p.id}">Details</a>${lk(p.g, 'Google Maps')}</p>`, p.n, 0, 24); });
-  DB.camps.forEach(c => add('camp', 'camp', c.la, c.lo, `${h3(c.n)}<p><b>${esc(c.kt)}</b></p><p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}<p>${lk(c.g, 'Google Maps')}${lk(c.u)}</p>`, c.n, 0, 22));
-  DB.water.forEach(c => add('water', 'water', c.la, c.lo, `${h3(c.n)}<p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}<p>${lk(c.g, 'Google Maps')}${lk(c.u)}</p>`, c.n, 0, 22));
-  [['park', DB.parking], ['guide', DB.guides]].forEach(([k, l]) => l.forEach(c => add(k, k, c.la, c.lo, `${h3(c.n, 'ln')}<p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}${c.tel ? `<p><a href="tel:${c.tel.replace(/ /g, '')}">${esc(c.tel)}</a></p>` : ''}${c.f.map(f => `<p class="sm"><b>${esc(f[0])}:</b> ${esc(f[1])}</p>`).join('')}<p>${c.ap && k === 'guide' ? '' : lk(c.g, 'Google Maps')}${lk(c.u, c.ul)}</p>${k === 'guide' ? '<p class="mute sm">Nummer und Lizenz nicht geprüft. Preis vorher klären.</p>' : ''}`, c.n, 0, 22)));
-  DB.ferries.forEach(f => { const a = DB.ports[f.a], b = DB.ports[f.b]; const pop = `${h3(`${a.n} nach ${b.n}`)}<p>${esc(f.op)}, ${esc(f.dur)}, ${esc(f.dep)}</p><p><b>${esc(f.seat || 'Preis offen')}</b>${f.cab ? `, mit Kabine ${esc(f.cab)}` : ''}</p><p class="sm">Einfache Fahrt für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 für Mitte April.</p><p>${esc(f.note)}</p><p>${lk(f.url, f.op)}</p>`; L.polyline(f.pts, { className: 'lfe', color: '#7A4B12', weight: 3, opacity: .8 }).bindPopup(pop, PO).addTo(G.ferry); const c = f.pts[Math.floor(f.pts.length / 2)]; add('ferry', 'ferry', c[0], c[1], pop, `${a.n} nach ${b.n}`, 0, 24); });
+  DB.spots.forEach(s => add('spot', s.no ? 'no' : 'spot', s.la, s.lo, () => { const b = mbest(s), W = cur(); return `${h3(s.n, 'wn')}${s.no ? `<p class="sig stop"><i></i>${/gesperrt|verboten/i.test(s.warn + s.txt) ? 'Gesperrt' : 'Warnung'}</p>` : b ? `<p>${S.md ? dayName(W, dayOf(W, b.i)) + ' am besten: ' : ''}${condText(W, s, b.i)}</p>` : ''}<p>${esc(s.txt)}</p>${s.no && s.warn ? `<p>${esc(s.warn)}</p>` : ''}${s.fd ? `<p class="sm"><b>${s.fd.lvl === 'A' ? 'Foil Drive' : 'eFoil'} vor Ort:</b> ${esc(s.fd.who || '')}</p>` : ''}${s.ex ? '' : '<p class="mute sm">Lage geschätzt, 1–2 km.</p>'}<p><a href="#spot/${s.id}">${s.no ? 'Details' : 'Forecast und Details'}</a>${lk(s.g, 'Google Maps')}</p>`; }, s.n, s.id));
+  const today = (new Date().getDay() + 6) % 7 + 1, WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], dl = d => d.length === 7 ? 'täglich' : d.length > 4 ? `${WD[d[0] - 1]}–${WD[d[d.length - 1] - 1]}` : d.map(x => WD[x - 1]).join(' ');
+  DB.pois.forEach(p => { const g = p.act ? 'act' : p.d ? 'mkt' : 'poi', m = add(g, g, p.la, p.lo, () => `${h3(p.n, 'ln')}<p>${esc(p.why)}</p>${p.act ? `<p class="sm"><b>${p.dq ? '' : 'Etwa '}${durT(p.dur)}.</b>${p.pr ? ' Preis: ' + esc(p.pr) : ''}</p>` : ''}${p.d ? `<p class="sm"><b>${mday(p.d)}</b></p>` : ''}${p.kid && p.kid[0] === 2 ? `<p class="sm kd">${KID[2]}</p>` : ''}<p><a href="#ort/${p.id}">Details</a>${lk(p.g, 'Google Maps')}</p>`, p.n, p.id, 24); if (p.d) m.setIcon(L.divIcon({ className: 'mkw', html: `<div class="dayp${p.d.includes(today) ? ' now' : ''}">${dl(p.d)}</div>`, iconSize: [60, 24], iconAnchor: [30, 12] })); });
+  DB.camps.forEach((c, i) => add('camp', 'camp', c.la, c.lo, `${h3(c.n)}<p><b>${esc(c.kt)}</b></p><p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}<p>${lk(c.g, 'Google Maps')}${lk(c.u)}</p>`, c.n, 'c' + i, 22));
+  DB.water.forEach((c, i) => add('water', 'water', c.la, c.lo, `${h3(c.n)}<p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}<p>${lk(c.g, 'Google Maps')}${lk(c.u)}</p>`, c.n, 'w' + i, 22));
+  [['park', DB.parking, 'k'], ['guide', DB.guides, 'g']].forEach(([k, l, x]) => l.forEach((c, i) => add(k, k, c.la, c.lo, `${h3(c.n, 'ln')}<p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}${c.tel ? `<p><a href="tel:${c.tel.replace(/ /g, '')}">${esc(c.tel)}</a></p>` : ''}${c.f.map(f => `<p class="sm"><b>${esc(f[0])}:</b> ${esc(f[1])}</p>`).join('')}<p>${c.ap && k === 'guide' ? '' : lk(c.g, 'Google Maps')}${lk(c.u, c.ul)}</p>${k === 'guide' ? '<p class="mute sm">Nummer und Lizenz nicht geprüft. Üblich sind 300 bis 600 DH pro Halbtag und Gruppe, Preis vorher klären.</p>' : ''}`, c.n, x + i, 22)));
+  DB.ferries.forEach((f, i) => { const a = DB.ports[f.a], b = DB.ports[f.b]; const pop = `${h3(`${a.n} nach ${b.n}`)}<p>${esc(f.op)}, ${esc(f.dur)}, ${esc(f.dep)}</p><p><b>${esc(f.seat || 'Preis offen')}</b>${f.cab ? `, mit Kabine ${esc(f.cab)}` : ''}</p>${f.seat ? '<p class="sm">Einfache Fahrt für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 für Mitte April.</p>' : ''}${f.kid ? `<p class="sm">${esc(f.kid)}</p>` : ''}<p>${esc(f.note)}</p><p>${lk(f.url, f.op)}${lk(a.g, 'Hafen ' + a.n)}${lk(b.g, 'Hafen ' + b.n)}</p>`; L.polyline(f.pts, { className: 'lfe', color: '#7A4B12', weight: 3, opacity: .8 }).bindPopup(pop, PO).addTo(G.ferry); const c = f.pts[Math.floor(f.pts.length / 2)]; add('ferry', 'ferry', c[0], c[1], pop, `${a.n} nach ${b.n}`, 'f' + i, 24); });
   DB.lines.forEach(l => L.polyline(l.pts, { className: 'ldw', color: '#0F6A99', weight: 4, dashArray: '2 8', lineCap: 'round' }).bindPopup(`${h3(l.n, 'wn')}<p>${esc(l.len)}</p><p>${esc(l.note || '')}</p><p class="mute sm">Linie schematisch.</p>`, PO).addTo(G.down));
   L.polyline(DB.tour.pts, { className: 'ltr', color: '#B0256E', weight: 4, opacity: .8 }).bindPopup(`${h3('Rundreise Fès bis Agadir', 'ln')}<p>Rund 1.700 km mit Abstechern. Die Linie ist schematisch, keine Navigation.</p><p><a href="#tour">Alle Stationen</a></p>`, PO).addTo(G.tour);
-  DB.ms.forEach(m => L.circleMarker([m[1], m[2]], { radius: 4.5, color: '#fff', weight: 1.5, fillColor: '#5E7480', fillOpacity: 1 }).bindPopup(`${h3(m[0], 'wn')}<p>${[m[4], m[5], m[6], m[3] && 'Richtung ' + m[3]].filter(Boolean).map(esc).join(', ')}</p>`, PO).addTo(G.ms));
-  const vis = () => { const z = map.getZoom(); Object.keys(LAY).forEach(k => { const on = S.lay[k] && (z >= ({ poi: 6.5, park: 8, guide: 8, camp: 6, water: 7 }[k] || 0)); on ? G[k].addTo(map) : map.removeLayer(G[k]); }); }; map.on('zoomend', vis); map._vis = vis;
-  const R = REG[S.reg], pts = R.st.length ? spotsOf(S.reg).map(s => [s.la, s.lo]) : DB.tour.pts, wide = innerWidth > 860, fit = { paddingTopLeft: [24, 80], paddingBottomRight: [24, 30] };
-  const o = focus && (SPOT[focus] || POI[focus]);
-  if (o) { S.lay[SPOT[focus] ? 'spot' : 'poi'] = true; map.setView([o.la, o.lo], 14); vis(); setTimeout(() => mk[focus]?.openPopup(), 200); }
-  else if (focus && ROUTE[focus]) { const P = ROUTE[focus].pts.map(x => [POI[x].la, POI[x].lo]); S.lay.poi = true; map.fitBounds(P, { ...fit, maxZoom: 16 }); L.polyline(P, { className: 'ltr', color: '#B0256E', weight: 4, dashArray: '6 7' }).addTo(map); }
-  else if (focus && /^t\d+$/.test(focus)) { const t = DB.tour.stops[+focus.slice(1)]; S.lay.tour = S.lay.poi = true; map.setView([t[2], t[3]], t[4]); }
-  else map.fitBounds(pts, fit);
-  vis(); $$('[data-lay]').forEach(b => b.setAttribute('aria-pressed', String(!!S.lay[b.dataset.lay])));
+  DB.ms.forEach(m => L.circleMarker([m[1], m[2]], { radius: 4.5, color: '#fff', weight: 1.5, fillColor: '#5E7480', fillOpacity: 1 }).bindPopup(`${h3(m[0], 'wn')}<p>${[m[4], m[5], m[6], m[3] && 'Richtung ' + m[3]].filter(Boolean).map(esc).join(', ')}</p><p>${ext(`https://www.google.com/maps/search/?api=1&query=${m[1]},${m[2]}`, 'Google Maps')}</p>`, PO).addTo(G.ms));
+  const mid = Object.fromEntries(DB.stages.map(s => [s.n, stageMid(s.n)])), ln = p => L.polyline(p, { className: 'lst', color: '#0E2A3B', weight: 2, opacity: .55, dashArray: '2 7', lineCap: 'round', interactive: false }).addTo(G.stage);
+  ln(DB.stages.filter(s => s.n < 15).map(s => mid[s.n])); ln([...DB.stages.filter(s => s.n > 14).map(s => mid[s.n]), mid[5]]);
+  DB.stages.forEach(s => { const p = mid[s.n], at = s.n === 18 ? [p[0] + .6, p[1]] : s.n <= 4 ? [p[0], p[1] + .9] : [p[0], p[1] - 1.1]; mk['e' + s.n] = L.marker(at, { icon: L.divIcon({ className: '', html: `<div class="stn">${s.lab}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: `Etappe ${s.lab}: ${s.h}` }).bindPopup(`${h3(`${s.n > 14 ? 'Mittelmeer' : 'Etappe'} ${s.lab}: ${s.h}`)}<p><b>${esc(s.when)}</b></p><p>${esc(s.intro)}</p><p class="sm">${esc(s.what)}. Beste Zeit: ${esc(s.best)}.</p><p><a href="#karte/e${s.n}">Hineinzoomen</a></p>`, PO).addTo(G.stage); });
+  const put = (m, on) => { const g = G[m.lay]; on ? g.hasLayer(m) || g.addLayer(m) : g.hasLayer(m) && g.removeLayer(m); };
+  map._paint = () => { // Filter und Bedingungen auf die Marker anwenden, ohne die Karte neu aufzubauen
+    DB.spots.forEach(s => { const m = mk[s.id], v = mbest(s)?.v ?? 0; if (!s.no && m._v !== v) { m._v = v; m.setIcon(icon('spot', v)); } put(m, mfit(s) && (!S.mgood || v >= 45)); });
+    DB.pois.forEach(p => put(mk[p.id], (!S.mkid || p.c.includes('k')) && (!S.off || p.off))); };
+  map._vis = () => { const z = map.getZoom(); Object.keys(LAY).forEach(k => { const on = S.lay[k] && z >= (LZ[k] || 0); on ? G[k].addTo(map) : map.removeLayer(G[k]); }); $$('[data-lay]').forEach(b => b.setAttribute('aria-pressed', String(!!S.lay[b.dataset.lay]))); };
+  map._paint(); map.on('zoomend', map._vis); map.on('moveend', () => { mv = { reg: S.reg, c: map.getCenter(), z: map.getZoom() }; });
+  if (focus) showOn(focus, true); else if (mv && mv.reg === S.reg) map.setView(mv.c, mv.z, { animate: false }); else fitReg();
+  map._vis();
 }
+const pads = () => wideMap() ? { paddingTopLeft: [374, 40], paddingBottomRight: [40, 40] } : { paddingTopLeft: [24, 80], paddingBottomRight: [24, 60] };
+const fitReg = () => map.fitBounds(REG[S.reg].st.length ? spotsOf(S.reg).map(s => [s.la, s.lo]) : DB.tour.pts, { ...pads(), animate: false });
+/* Springt auf der Karte zu einem Eintrag: Spot, Ort, Stadt, Etappe, Station, Fähre, Stellplatz, Parkplatz, Guide oder Wasserstelle */
+function showOn(id, now) {
+  const go = (la, lo, z) => { const p = map.project([la, lo], z).subtract([wideMap() ? 175 : 0, 0]); map.setView(map.unproject(p, z), z, { animate: false }); }, box = (p, o) => map.fitBounds(p, { ...pads(), animate: false, maxZoom: 14, ...o }), pop = m => setTimeout(() => m && map && m.openPopup(), now ? 220 : 60);
+  if (ROUTE[id]) { const P = ROUTE[id].pts.map(x => [POI[x].la, POI[x].lo]); S.lay.poi = true; box(P, { maxZoom: 16 }); if (map._rt) map.removeLayer(map._rt); map._rt = L.polyline(P, { className: 'ltr', color: '#B0256E', weight: 4, dashArray: '6 7' }).addTo(map); }
+  else if (/^t\d+$/.test(id)) { const x = DB.tour.stops[+id.slice(1)]; S.lay.tour = S.lay.poi = S.lay.act = S.lay.mkt = true; go(x[2], x[3], x[4]); }
+  else if (/^h-/.test(id)) { const P = DB.pois.filter(p => p.hub === id.slice(2)); S.lay.poi = S.lay.act = true; if (P.length) box(P.map(p => [p.la, p.lo]), { maxZoom: 15 }); }
+  else if (/^e\d+$/.test(id)) { const l = DB.spots.filter(s => s.st === +id.slice(1)); S.lay.spot = S.lay.stage = true; box(l.map(s => [s.la, s.lo]), { maxZoom: 12 }); }
+  else if (/^f\d+$/.test(id)) { S.lay.ferry = true; box(DB.ferries[+id.slice(1)].pts, { maxZoom: 10 }); map._vis(); pop(mk[id]); }
+  else if (mk[id]) { const m = mk[id], p = m.getLatLng(); S.lay[m.lay] = true; if (SPOT[id] && (!mfit(SPOT[id]) || S.mgood)) { S.mf = 'all'; S.mgood = false; } if (POI[id]) { S.mkid = false; S.off = S.off && !!POI[id].off; } map._paint(); go(p.lat, p.lng, m.lay === 'spot' || m.lay === 'camp' ? 14 : 15); map._vis(); pop(m); }
+  else fitReg();
+  map._vis(); syncPanel();
+}
+function syncPanel() { const el = $('#mp'); if (!el) return; const y = el.scrollTop, open = $$('details', el).map(d => d.open); el.innerHTML = panel(); $$('details', el).forEach((d, i) => { d.open = open[i]; }); el.scrollTop = y; const sh = $('.sheet .mpb'); if (sh) { const o = $$('details', sh).map(d => d.open); sh.innerHTML = panel(); $$('details', sh).forEach((d, i) => { d.open = o[i]; }); } }
+const shPanel = () => { sheet('Ebenen und Route', '', `<div class="mpb">${panel()}</div>`, ''); };
 
 /* ================= 9 Navigation ================= */
 const TABS = [['heute', 'Heute', 'heute'], ['spots', 'Spots', 'spots'], ['stadt', 'Stadt', 'stadt'], ['karte', 'Karte', 'karte'], ['plan', 'Mein Plan', 'plan']];
@@ -530,13 +597,23 @@ function render(arg) { if (map) { map.remove(); map = null; } VIEW[S.tab](arg); 
 async function route(first) {
   const [k, id] = decodeURIComponent(location.hash.slice(1)).split('/'), SH = { spot: shSpot, ort: shPoi, route: shRoute, tour: shTour, methode: shMethode, suche: shFind };
   if (SH[k]) { if (first) render(); const need = k === 'spot' && SPOT[id] ? SPOT[id].reg : k === 'ort' && POI[id] ? POI[id].reg : S.reg; if (k === 'ort' && need !== S.reg && first) { S.reg = need; regUi(need); render(); } SH[k](id); return; }
-  closeSheet(false); const t = VIEW[k] ? k : 'heute', ch = t !== S.tab; S.tab = t; render(id); if (ch) { scrollTo(0, 0); }
+  closeSheet(false); const t = VIEW[k] ? k : 'karte', ch = t !== S.tab, rid = regOfId(t, id); if (rid && rid !== S.reg) { S.reg = rid; S.hub = ''; S.md = 0; regUi(rid); keep(); }
+  if (t === 'stadt' && id) S.hub = DB.pois.some(p => p.hub === id) ? id : '';
+  if (t === 'karte' && !ch && map && !first) { if (id) showOn(id); nav(); } else { S.tab = t; render(id); }
+  if (ch || t === 'stadt' && id) scrollTo(0, 0); if (rid && !WX[rid] && !first) refresh();
 }
-async function refresh(force) { const r = S.reg; if (!WX[r] || force) { if (S.tab !== 'stadt' && S.tab !== 'plan' && S.tab !== 'karte') render(); await loadRegion(r, force); if (r !== S.reg) return; if (S.tab !== 'stadt' && S.tab !== 'plan') { S.h = nowIdx(WX[r]); if (!$('.sheet')) render(); else if (S.tab !== 'karte') { const o = $('#over').innerHTML && location.hash; VIEW[S.tab](); if (o) route(); } } } }
-function setReg(r) { S.reg = r; S.hub = ''; S.near = ''; S.h = 0; if (S.sport !== 'all' && !spotsOf(r).some(s => fits(s, S.sport))) S.sport = 'all'; regUi(r); keep(); if (WX[r]) S.h = nowIdx(WX[r]); render(); refresh(); scrollTo(0, 0); }
+/* Region, zu der ein Ziel in der Adresse gehört */
+function regOfId(t, id) {
+  if (!id) return null; const hub = t === 'stadt' ? id : /^h-/.test(id) ? id.slice(2) : null; if (hub) return DB.pois.find(p => p.hub === hub)?.reg;
+  if (t !== 'karte') return null; if (/^e\d+$/.test(id)) return DB.stages.find(s => s.n === +id.slice(1))?.reg; if (/^c\d+$/.test(id)) return DB.camps[+id.slice(1)]?.reg; if (/^t\d+$/.test(id)) return 'ma-i';
+  return (SPOT[id] || POI[id] || ROUTE[id])?.reg;
+}
+async function refresh(force) { const r = S.reg; if (!WX[r] || force) { if (S.tab !== 'stadt' && S.tab !== 'plan' && S.tab !== 'karte') render(); await loadRegion(r, force); if (r !== S.reg) return; if (S.tab !== 'stadt' && S.tab !== 'plan') { S.h = nowIdx(WX[r]); if (S.tab === 'karte') { if (map) { map._paint(); map._vis(); syncPanel(); } } else if (!$('.sheet')) render(); else { const o = $('#over').innerHTML && location.hash; VIEW[S.tab](); if (o) route(); } } } }
+function setReg(r) { S.reg = r; S.hub = ''; S.near = ''; S.h = 0; S.md = 0; mv = null; if (S.sport !== 'all' && !spotsOf(r).some(s => fits(s, S.sport))) S.sport = 'all'; regUi(r); keep(); if (WX[r]) S.h = nowIdx(WX[r]); render(); refresh(); scrollTo(0, 0); }
 function theme() { document.documentElement.dataset.theme = S.theme; if (S.theme === 'auto') delete document.documentElement.dataset.theme; const n = { auto: 'automatisch', light: 'hell', dark: 'dunkel' }[S.theme]; $('#bt').innerHTML = IC[{ auto: 'auto', light: 'sun', dark: 'moon' }[S.theme]]; $('#bt').setAttribute('aria-label', `Darstellung: ${n}. Wechseln`); $('meta[name=theme-color]').content = isDark() ? '#0A1C27' : '#F6FAFB'; $('#map')?.classList.toggle('dk', isDark()); }
 
 document.addEventListener('click', e => {
+  const same = e.target.closest('a[href^="#karte/"]'); if (same && same.getAttribute('href') === location.hash && map) { closeSheet(false); showOn(decodeURIComponent(location.hash.split('/')[1])); return; }
   const c = s => e.target.closest(s); let b;
   if (c('[data-close]')) return closeSheet();
   if (b = c('[data-heart]')) { const [k, id] = b.dataset.heart.split('|'); return togglePlan(k, id); }
@@ -547,14 +624,18 @@ document.addEventListener('click', e => {
   if (b = c('[data-step]')) return setH(S.h + +b.dataset.step);
   if (b = c('[data-day]')) { const W = cur(), i = W.t.findIndex(t => t.slice(0, 10) === b.dataset.day), w = best(W, S.reg, S.sport, b.dataset.day)[0]; S.h = w ? w.pi : i + 12; if (S.h >= 72) S.days = 7; location.hash = 'spots'; return; }
   if (b = c('[data-goreg]')) return setReg(b.dataset.goreg);
-  if (b = c('[data-lay]')) { const k = b.dataset.lay; S.lay[k] = !S.lay[k]; b.setAttribute('aria-pressed', String(S.lay[k])); keep(); map._vis(); const z = { park: 8, guide: 8, poi: 6.5, water: 7, camp: 6 }[k]; if (S.lay[k] && z && map.getZoom() < z) toast('Weiter hineinzoomen, dann erscheint die Ebene'); return; }
+  if (b = c('[data-lay]')) { const k = b.dataset.lay; S.lay[k] = !S.lay[k]; keep(); map._vis(); if (S.lay[k] && LZ[k] && map.getZoom() < LZ[k]) toast('Weiter hineinzoomen, dann erscheint die Ebene'); return; }
+  if (b = c('[data-mf]')) { S.mf = b.dataset.mf; S.lay.spot = true; map._paint(); map._vis(); syncPanel(); return; }
+  if (b = c('[data-md]')) { S.md = +b.dataset.md; map._paint(); map._vis(); syncPanel(); return; }
   if (b = c('[data-act]')) { const a = b.dataset.act;
+    if (a === 'panel') shPanel();
     if (a === 'reload') { delete WX[S.reg]; refresh(true); }
     if (a === 'span') { S.days = S.days === 3 ? 7 : 3; keep(); if (S.h >= S.days * 24) S.h = nowIdx(cur()); render(); }
     if (a === 'copy') (navigator.clipboard?.writeText(planText()) ?? Promise.reject()).then(() => toast('Plan kopiert'), () => toast('Kopieren hat dieser Browser nicht erlaubt'));
     if (a === 'clear' && b.dataset.sure) { S.plan = []; store.set('fs-plan', []); render(); toast('Plan geleert'); } else if (a === 'clear') { b.dataset.sure = 1; b.textContent = 'Wirklich alles löschen?'; }
     if (a === 'csvs') csv('s'); if (a === 'csvp') csv('p'); }
 });
+document.addEventListener('change', e => { const k = e.target.dataset?.mt; if (!k || !map) return; S[k] = e.target.checked; map._paint(); map._vis(); syncPanel(); });
 document.addEventListener('keydown', e => { const s = $('.sheet'); if (!s) return; if (e.key === 'Escape') closeSheet(); if (e.key === 'Tab') { const f = $$('a[href],button,input,select', s).filter(x => x.offsetParent); if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } });
 $('#reg').innerHTML = DB.regions.map(r => `<option value="${r.id}">${esc(r.n)}</option>`).join(''); regUi(S.reg); $('#reg').onchange = e => setReg(e.target.value);
 $('#bs').innerHTML = IC.find; $('#bs').onclick = () => { location.hash = 'suche'; }; $('#bt').onclick = () => { S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme]; keep(); theme(); toast({ auto: 'Darstellung wie im System', light: 'Helle Darstellung', dark: 'Dunkle Darstellung' }[S.theme]); };
@@ -562,5 +643,5 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme); add
 /* Breite ohne Bildlaufleiste, sonst ragen die randlosen Flächen am Rechner ein paar Pixel hinaus */
 const setVw = () => document.documentElement.style.setProperty('--vw', document.documentElement.clientWidth + 'px'); setVw(); new ResizeObserver(setVw).observe(document.documentElement);
 let rz, lw = innerWidth; addEventListener('resize', () => { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(rz); rz = setTimeout(() => { if (S.tab !== 'karte' && !$('.sheet')) render(); }, 180); });
-theme(); { const h = location.hash.slice(1).split('/')[0]; if (VIEW[h]) S.tab = h; const id = location.hash.split('/')[1]; if (h === 'spot' && SPOT[id]) S.reg = SPOT[id].reg; regUi(S.reg); } route(true); refresh();
+theme(); { const h = location.hash.slice(1).split('/')[0]; S.tab = VIEW[h] ? h : { spot: 'spots', ort: 'stadt', route: 'stadt', tour: 'stadt' }[h] || 'karte'; const id = location.hash.split('/')[1]; if (h === 'spot' && SPOT[id]) S.reg = SPOT[id].reg; const rid = regOfId(h, decodeURIComponent(id || '')); if (rid) S.reg = rid; regUi(S.reg); } route(true); refresh();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

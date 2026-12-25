@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Setzt app/index.html als eine einzige Datei zusammen: Schriften, Leaflet, Stil, Daten und Code.
+"""Setzt die Seite (index.html im Hauptordner) als eine einzige Datei zusammen: Schriften, Leaflet, Stil, Daten und Code.
 Aufruf:  python3 app/src/build.py [Ordner mit node_modules]"""
 import base64, pathlib, re, sys
 H = pathlib.Path(__file__).parent
@@ -20,6 +20,7 @@ for k, v in (('/*FONTS*/', fonts), ('/*LEAFLETCSS*/', lcss), ('/*CSS*/', rd('sty
              ('/*LEAFLETJS*/', re.sub(r'//# sourceMappingURL.*', '', (L / 'leaflet.js').read_text())), ('/*APP*/', rd('app.js'))):
     assert h.count(k) == 1, k
     h = h.replace(k, v)
-(H.parent / 'index.html').write_text(h, encoding='utf8')
-(H.parent / 'sw.js').write_text(rd('sw.js'), encoding='utf8')
-print('app/index.html', len(h.encode()) // 1024, 'KB')
+ROOT = H.parent.parent
+(ROOT / 'index.html').write_text(h, encoding='utf8')
+(ROOT / 'sw.js').write_text(rd('sw.js'), encoding='utf8')
+print('index.html', len(h.encode()) // 1024, 'KB')
