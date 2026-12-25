@@ -12,7 +12,7 @@
    Daten: data.json (aus Reisedokument, Prone-Recherche, Tracking-Daten, Tabelle Surfspots Marokko). */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121c22);--ink:light-dark(#10232e,#e7eef1);--mute:light-dark(#566a74,#9db0b8);--line:light-dark(#dfe6e9,#2a3a43);--soft:light-dark(#f2f6f7,#1a2830);--sea:light-dark(#aad3df,#0b1e2b);
---prone:#00897b;--wave:#1462b8;--wing:#f2591d;--learn:#e2a400;--warn:#c8102e;--camp:#6b3fa0;--water:#0496b5;--rate:#16222a;--dw:#f2591d;--fd:#d6247f;--ms:light-dark(#4f6f7d,#86a6b3);--good:#12b76a;--ok:#9be3bf}
+--prone:#00897b;--wave:#1462b8;--wing:#f2591d;--learn:#e2a400;--warn:#c8102e;--camp:#6b3fa0;--water:#0496b5;--rate:#16222a;--dw:#f2591d;--fd:#d6247f;--fe:light-dark(#7a4312,#e0a468);--ms:light-dark(#4f6f7d,#86a6b3);--good:#12b76a;--ok:#9be3bf}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--sea);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
@@ -26,6 +26,21 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-color-scheme:dark){.osm .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
 .route{stroke:#10232e;stroke-opacity:.45;stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round;fill:none}
 .dwl{stroke:var(--dw);stroke-width:3.5;stroke-dasharray:9 6;fill:none;stroke-linecap:round}
+.fel{stroke:var(--fe);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.fel.off{stroke-dasharray:1 7}
+.fel.hi{stroke-width:6}
+.feh{stroke:#000;stroke-opacity:0;stroke-width:18;fill:none;cursor:pointer}
+.port{width:28px;height:28px;border-radius:8px;background:light-dark(#7a4312,#8f5520);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 1px 4px #0007;cursor:pointer}
+.port svg{width:18px;height:18px;display:block}
+.fp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.fp div{background:var(--soft);border-radius:8px;padding:7px 10px;font-size:12.5px;color:var(--mute);line-height:1.3}
+.fp b{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.fl{list-style:none;margin:4px 0 0;padding:0}
+.fl button{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:6px;border-radius:8px;cursor:pointer;line-height:1.25}
+.fl button:hover{background:var(--soft)}
+.fl b{font-weight:600}
+.fl small{display:block;color:var(--mute);font-size:12.5px}
+.fl span:last-child{margin-left:auto;font-weight:600;white-space:nowrap}
 .stn{width:26px;height:26px;border-radius:50%;background:#10232e;color:#fff;display:grid;place-items:center;font:700 14px/1 "Barlow Condensed",sans-serif;box-shadow:0 1px 4px #0006;cursor:pointer}
 .mk{filter:drop-shadow(0 1px 1.5px #0008);cursor:pointer}
 .mk svg{display:block;overflow:visible}
@@ -112,6 +127,7 @@ button,input,select{font:inherit;color:inherit}
  #pane header p{font-size:13px}
  #tog{display:block}
  .leaflet-bottom.leaflet-right{bottom:96px}
+ .pop .leaflet-top.leaflet-right{visibility:hidden}
 }
 </style>
 <aside id="pane" class="closed">
@@ -139,6 +155,11 @@ button,input,select{font:inherit;color:inherit}
    <label class="sw"><input type="checkbox" id="fdonly"> Nur Spots mit Foil Drive vor Ort</label>
   </div>
   <div class="sec">
+   <h2>Fähren nach Marokko</h2>
+   <p class="note" style="margin:0">Gesamtpreis einfache Fahrt mit Sitzplätzen für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, April 2027</p>
+   <ul class="fl" id="ferries"></ul>
+  </div>
+  <div class="sec">
    <h2>Etappen</h2>
    <ul id="stages"></ul>
    <div id="sinfo"></div>
@@ -155,7 +176,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const LAY=[
  {k:'prone',n:'Prone-Foil',on:true},{k:'wave',n:'Lange Wellen',on:true},{k:'wing',n:'Wingfoil',on:true},{k:'learn',n:'Einsteiger',on:true},
- {k:'fd',n:'Foil Drive / eFoil',on:true},{k:'warn',n:'Warnung',on:false},{k:'camp',n:'Stellplätze',on:true},{k:'water',n:'Wasser',on:false},{k:'dw',n:'Downwind',on:true},{k:'ms',n:'Alle Spots Marokko',on:false}];
+ {k:'fd',n:'Foil Drive / eFoil',on:true},{k:'warn',n:'Warnung',on:false},{k:'camp',n:'Stellplätze',on:true},{k:'water',n:'Wasser',on:false},{k:'dw',n:'Downwind',on:true},{k:'fe',n:'Fähren',on:true},{k:'ms',n:'Alle Spots Marokko',on:false}];
 const CATN={prone:'Prone-Foil',wave:'Lange Wellen',wing:'Wingfoil',learn:'Einsteiger',warn:'Warnung',campsite:'Campingplatz',park:'Parken/Stellplatz',water:'Wasser'};
 const FDN={A:'Foil Drive vor Ort',B:'eFoil vor Ort'};
 const FDLAW={FR:'Zählt seit 7.6.2026 nicht als Motorboard, solange der Motor nur zeitweise hilft. Örtliche Badezonen beachten.',ES:'Führerscheinfrei bei Tag, bis 2 Seemeilen vom Start, ab 18 Jahren. Badezonen meiden, den 200-m-Streifen senkrecht mit höchstens 3 kn queren.',PT:'Motorboards brauchen Führerschein, Registrierung und Haftpflicht. Ob Foil Drive dazuzählt, ist ungeklärt: vorher die Capitania fragen.',MA:'Keine ausdrückliche Regel gefunden: vor Ort fragen.'};
@@ -247,7 +268,7 @@ function wxBox(it,loc){
  return `<div class="box wx"><b>Wind und Dünung</b><table><tr><th>Tag</th><th>Morgens kn</th><th>Nachm. kn</th><th>Dünung morgens</th></tr>${rows}</table><div class="apx">Wind Ø/Böen in Knoten (Richtung, aus der er kommt; ↓ ablandig, ↔ seitlich, ↑ auflandig), Dünung Höhe/Periode/Richtung. Open-Meteo, Rasterfeld am Spot.</div></div>`;
 }
 
-Promise.all([fetch('data.json?v=20261225b').then(r=>r.json())]).then(([D])=>{
+Promise.all([fetch('data.json?v=20261225c').then(r=>r.json())]).then(([D])=>{
  document.getElementById('load').remove();
  const map=L.map('map',{minZoom:4,maxZoom:18,zoomSnap:0.25,zoomDelta:0.5});
  map.zoomControl.setPosition('topright');
@@ -258,11 +279,13 @@ Promise.all([fetch('data.json?v=20261225b').then(r=>r.json())]).then(([D])=>{
  map.on('baselayerchange',e=>document.getElementById('map').classList.toggle('osm',e.layer===osm));
  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Wetter: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)');
 
+ map.on('popupopen',()=>map.getContainer().classList.add('pop')).on('popupclose',()=>map.getContainer().classList.remove('pop'));
+
  const items=D.items,stages=D.stages.filter(s=>s.n>0);
  // Etappen mit "lab" (M1–M4) gehören zur Zusatzstrecke Mittelmeer und liegen außerhalb des Zeitplans
  const stLab=s=>s.lab?`Mittelmeer ${s.lab}`:`Etappe ${s.n}`;
  const stName=n=>{const s=stages.find(x=>x.n===n);return s?`${stLab(s)} – ${s.h}`:''};
- const groups={dw:L.layerGroup(),ms:L.layerGroup()};
+ const groups={dw:L.layerGroup(),ms:L.layerGroup(),fe:L.layerGroup()};
  const marks=[];
  function popup(it,loc){
   const r=it.rate,w=it.wave,s=stages.find(x=>x.n===it.st);
@@ -297,6 +320,43 @@ Promise.all([fetch('data.json?v=20261225b').then(r=>r.json())]).then(([D])=>{
  const msc=css('--ms');
  D.ms.forEach(s=>groups.ms.addLayer(L.circleMarker([s.la,s.lo],{radius:4,color:'#fff',weight:1,fillColor:msc,fillOpacity:.9}).bindPopup(`<div class="pp"><h3>${esc(s.n)}</h3><div class="st">${esc(s.r)} · Tabelle Surfspots Marokko</div><dl>${[['Ausrichtung',s.or!=null?s.or+'° ('+dirTxt(s.or)+')'+(s.oru?', unsicher':''):''],['Richtung',s.dir],['Typ',s.typ],['Wellenlänge',s.len],['Niveau',s.lvl]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${s.la},${s.lo}" target="_blank" rel="noopener">Google Maps</a></div></div>`)));
 
+ // Fähren: sichtbare Linie, darüber breite unsichtbare Klickfläche, dazu Hafen-Symbole
+ const SHIP='<svg viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 10.5h13l-2 4h-9ZM5 10.5V6h8v4.5M9 6V3"/></svg>';
+ const PT=D.ports,FE=D.ferries,ftitle=f=>`${PT[f.a].n} → ${PT[f.b].n}`;
+ const flist=(L2,to)=>`<ul class="fl">${L2.map(f=>`<li><button data-f="${FE.indexOf(f)}"><span><b>${esc(to?to(f):ftitle(f))}</b><small>${esc(f.op)} · ${esc(f.dur)}</small></span><span>${esc(f.seat||'Preis offen')}</span></button></li>`).join('')}</ul>`;
+ function fpop(f){
+  const a=PT[f.a],b=PT[f.b];
+  return `<div class="pp"><h3>${esc(ftitle(f))}</h3><div class="st">Autofähre · ${esc(f.op)} · ${esc(f.dur)}</div>`
+  +(f.seat?`<div class="fp"><div><b>${esc(f.seat)}</b>mit Sitzplätzen</div><div><b>${esc(f.cab||'–')}</b>${f.cab?'mit Kabine':'keine Kabine'}</div></div><p class="apx">Gesamtpreis einfache Fahrt für 2 Erwachsene, 1 Kind unter 2 und Ford Transit mit Hochdach (6 m). Abgefragt am 25.12.2026 bei der Reederei, Preise ändern sich.</p>`
+   :`<p class="att">Für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m liegt noch kein Preis vor.</p>`)
+  +`<dl><dt>April 2027</dt><dd>${esc(f.dep)}</dd>${f.ref?`<dt>Richtwert</dt><dd>${esc(f.ref)}</dd>`:''}<dt>Kind</dt><dd>${esc(f.kid)}</dd><dt>Fahrzeug</dt><dd>Preis nach Länge und Höhe. Ist der Camper als Wohnmobil zugelassen, diese Kategorie wählen.</dd><dt>Gut zu wissen</dt><dd>${esc(f.note)}</dd></dl>`
+  +`<div class="lk"><a href="${esc(f.url)}" target="_blank" rel="noopener">${f.op==='GNV'?'Preis bei GNV öffnen':'Bei Baleària suchen'}</a><a href="${esc(a.g)}" target="_blank" rel="noopener">Hafen ${esc(a.n)}</a><a href="${esc(b.g)}" target="_blank" rel="noopener">Hafen ${esc(b.n)}</a></div><div class="apx">Linie schematisch, nicht der echte Kurs. Das genaue Terminal steht auf dem Ticket.</div></div>`;
+ }
+ const POPT={maxWidth:Math.min(340,innerWidth-56),minWidth:Math.min(250,innerWidth-56),autoPanPadding:[10,20]};
+ FE.forEach(f=>{
+  f.vis=L.polyline(f.pts,{className:'fel'+(f.seat?'':' off'),interactive:false});
+  f.hit=L.polyline(f.pts,{className:'feh'}).bindPopup(()=>fpop(f),POPT).bindTooltip(`${ftitle(f)}${f.seat?' · '+f.seat:''}`,{sticky:true});
+  const hi=v=>{const e=f.vis.getElement();if(e)e.classList.toggle('hi',v)};
+  f.hit.on('mouseover popupopen',()=>hi(true)).on('mouseout',()=>{if(!f.hit.isPopupOpen())hi(false)}).on('popupclose',()=>hi(false));
+  groups.fe.addLayer(f.vis);
+ });
+ // kurze Strecken zuletzt, damit sie an den gemeinsamen Häfen anklickbar bleiben
+ [...FE].sort((x,y)=>y.pts.length-x.pts.length).forEach(f=>groups.fe.addLayer(f.hit));
+ Object.entries(PT).forEach(([k,p])=>{
+  const go=FE.filter(f=>f.a===k),co=FE.filter(f=>f.b===k);
+  groups.fe.addLayer(L.marker([p.la,p.lo],{icon:L.divIcon({className:'',html:`<div class="port">${SHIP}</div>`,iconSize:[28,28],iconAnchor:[14,14]}),title:'Fährhafen '+p.n,zIndexOffset:500})
+   .bindPopup(`<div class="pp"><h3>Fährhafen ${esc(p.n)}</h3><div class="st">${esc(p.c)} · Strecke antippen für Details</div>${go.length?flist(go,f=>'nach '+PT[f.b].n):flist(co,f=>'ab '+PT[f.a].n)}<div class="lk"><a href="${esc(p.g)}" target="_blank" rel="noopener">Google Maps</a></div></div>`,POPT));
+ });
+ function openFerry(i){
+  const f=FE[i],m=f.pts[f.pts.length>>1];
+  state.on.fe=true;map.closePopup();apply();
+  map.fitBounds(L.latLngBounds(f.pts).pad(.1),{...pad(),maxZoom:10,animate:false});
+  if(innerWidth<=700)setPane(false);
+  f.hit.openPopup(m);
+ }
+ document.getElementById('ferries').outerHTML=flist([...FE].sort((x,y)=>(parseInt(x.seat)||9999)-(parseInt(y.seat)||9999))).replace('<ul class="fl">','<ul class="fl" id="ferries">');
+ document.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)openFerry(+b.dataset.f)});
+
  const cen={};
  items.forEach(it=>{if(!it.st||it.k==='water'||it.standalone)return;it.locs.forEach(l=>{(cen[it.st]=cen[it.st]||[]).push([l.la,l.lo])})});
  const cpt=n=>{const a=cen[n];return[a.reduce((s,p)=>s+p[0],0)/a.length,a.reduce((s,p)=>s+p[1],0)/a.length]};
@@ -326,7 +386,7 @@ Promise.all([fetch('data.json?v=20261225b').then(r=>r.json())]).then(([D])=>{
  }
  function apply(){
   marks.forEach(o=>{const v=visible(o);if(v&&!map.hasLayer(o.m))o.m.addTo(map);if(!v&&map.hasLayer(o.m))map.removeLayer(o.m)});
-  ['dw','ms'].forEach(k=>{if(state.on[k]&&!state.wxonly)groups[k].addTo(map);else map.removeLayer(groups[k])});
+  ['dw','ms','fe'].forEach(k=>{if(state.on[k]&&(k==='fe'||!state.wxonly))groups[k].addTo(map);else map.removeLayer(groups[k])});
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',state.on[b.dataset.k]));
   document.getElementById('top').checked=state.top;
   document.getElementById('fdonly').checked=state.fdonly;
@@ -336,9 +396,10 @@ Promise.all([fetch('data.json?v=20261225b').then(r=>r.json())]).then(([D])=>{
  }
  map.on('layeradd',e=>{if(e.layer instanceof L.Marker)requestAnimationFrame(paintMarks)});
 
- const count=k=>k==='dw'?D.lines.length+items.filter(i=>i.line&&i.locs.length>1).length:k==='ms'?D.ms.length:k==='fd'?items.filter(i=>i.fd).length:items.filter(i=>i.k==='spot'?i.cats.includes(k):i.k===k).length;
+ const count=k=>k==='fe'?D.ferries.length:k==='dw'?D.lines.length+items.filter(i=>i.line&&i.locs.length>1).length:k==='ms'?D.ms.length:k==='fd'?items.filter(i=>i.fd).length:items.filter(i=>i.k==='spot'?i.cats.includes(k):i.k===k).length;
  const symFor=k=>({prone:sym('spot',['prone']),wave:sym('spot',['wave']),wing:sym('spot',['wing']),learn:sym('spot',['learn']),warn:sym('spot',['warn']),fd:sym('spot',['fd']),camp:sym('camp',['park']),water:sym('water',['water']),
   dw:`<svg viewBox="0 0 22 22"><path d="M2 16 20 6" stroke="${css('--dw')}" stroke-width="3.5" stroke-dasharray="6 4" stroke-linecap="round"/></svg>`,
+  fe:`<svg viewBox="0 0 22 22"><rect x="1" y="1" width="20" height="20" rx="5" fill="${css('--fe')}"/><g transform="translate(2 2)">${SHIP}</g></svg>`,
   ms:`<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="5" fill="${msc}" stroke="#fff" stroke-width="1.5"/></svg>`}[k]);
  const chips=document.getElementById('chips');
  chips.innerHTML=LAY.map(l=>`<button class="chip" data-k="${l.k}" aria-pressed="${state.on[l.k]}"><span class="sym">${symFor(l.k)}</span>${esc(l.n)} <span class="n">${count(l.k)}</span></button>`).join('');

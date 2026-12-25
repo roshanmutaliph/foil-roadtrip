@@ -10,4 +10,6 @@ Die Seite besteht nur aus `index.html` und `data.json` und läuft über GitHub P
 
 Ebene „Foil Drive / eFoil“: Orte mit belegtem Angebot vor Ort (Anbieter, Preis, Regel je Land, Stand 25.12.2026). Reine Vermutungen sind nicht eingetragen.
 
+Ebene „Fähren“: Autofähren nach Marokko, Ceuta und Melilla (`ferries` und `ports` in `data.json`). Preise als Gesamtpreis für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 bei GNV und Baleària für April 2027. Linien schematisch.
+
 Bei neuen Daten die Versionsnummer in `fetch(...)` in `index.html` hochsetzen, damit Browser nicht die alte `data.json` verwenden.
