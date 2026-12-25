@@ -862,11 +862,18 @@ td{padding:6px 10px 6px 0;border-top:1px solid var(--line);white-space:nowrap}
 .leaflet-popup-content-wrapper{border-radius:8px!important}.leaflet-popup-content{margin:14px 16px!important;font:400 15px/1.45 var(--ui)!important}
 .leaflet-popup-content h3{margin:0 16px 4px 0}.leaflet-popup-content p{margin:6px 0!important}
 .leaflet-container a{color:var(--sea-ink)}.leaflet-bar a{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
-.leaflet-control-layers-toggle{background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234C8CAB' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m12 3 9 5-9 5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5'/%3E%3C/svg%3E") center/24px no-repeat!important;width:44px!important;height:44px!important;border-radius:4px}
 .leaflet-control-attribution{font-size:11.5px!important;background:var(--glass)!important;color:var(--mute)}
-.leaflet-control-layers{background:var(--panel)!important;color:var(--ink)}
 .mk{background:none;border:0}.mk svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
-.dk .leaflet-tile-pane.osm{filter:invert(1) hue-rotate(185deg) brightness(.92) contrast(.88) saturate(.7)}
+.bsw{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px rgba(12,48,73,.2)}
+.bsw button{min-height:42px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--ink);font:600 15px var(--ui);cursor:pointer}
+.bsw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:860px){.leaflet-bottom .bsw{margin-bottom:46px}}
+#mapv:has(.sat) .lay .chip[aria-pressed=false]{opacity:.9}
+/* Auf dem Satellitenbild hellere Linien, sonst gehen sie in Meer und Wüste unter */
+#map.sat{background:#0b2233}
+.sat .lfe{stroke:#FFC27A}.sat .ldw{stroke:#7FD6FF}.sat .ltr{stroke:#FF8CC6}
+.sat .lfe,.sat .ldw,.sat .ltr{filter:drop-shadow(0 0 2px rgba(0,0,0,.7))}
+.dk.osm .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightness(.92) contrast(.88) saturate(.7)}
 /* Suche */
 .srch{width:100%;border:0;border-bottom:2px solid var(--sea);background:none;padding:10px 0;font-size:20px;font-family:var(--disp);outline-offset:6px}
 .toast{position:fixed;z-index:990;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:8px;font-weight:550;width:max-content;max-width:88vw}
@@ -976,8 +983,8 @@ const spotsOf = r => DB.spots.filter(s => s.reg === r), poisOf = r => DB.pois.fi
 const country = st => st <= 4 ? 'MA' : st <= 6 ? 'ES' : st <= 11 ? 'PT' : st <= 14 ? 'ES' : st === 15 ? 'FR' : 'ES';
 const saved = store.get('fs-app', {});
 const S = { tab: 'heute', reg: REG[saved.reg] ? saved.reg : 'ma-s', sport: SPORT[saved.sport] ? saved.sport : 'all', h: 0, days: saved.days || 3, theme: saved.theme || 'auto',
-  good: false, lvl: '', rel: '', near: '', km: 50, sort: 'score', me: null, cat: '', hub: '', off: false, ver: false, plan: store.get('fs-plan', []), lay: { spot: true, poi: true, ...(saved.lay || {}) } };
-const keep = () => store.set('fs-app', { reg: S.reg, sport: S.sport, days: S.days, theme: S.theme, lay: S.lay });
+  good: false, lvl: '', rel: '', near: '', km: 50, sort: 'score', me: null, cat: '', hub: '', off: false, ver: false, plan: store.get('fs-plan', []), base: saved.base === 'sat' ? 'sat' : 'osm', lay: { spot: true, poi: true, ...(saved.lay || {}) } };
+const keep = () => store.set('fs-app', { reg: S.reg, sport: S.sport, days: S.days, theme: S.theme, lay: S.lay, base: S.base });
 const say = t => { $('#live').textContent = t; };
 let toastT; const toast = t => { $('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.append(e); say(t); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 2600); };
 
@@ -1401,11 +1408,29 @@ const MS = { // Form und Farbe je Ebene
 };
 const msv = (k, v, z = 26) => `<svg viewBox="0 0 26 26" width="${z}" height="${z}" aria-hidden="true">${MS[k](v)}</svg>`;
 let map, G, mk = {};
+// Satellit: Esri-Bilder mit Straßen und Ortsnamen. Wo die feinste Zoomstufe fehlt (Server antwortet durch blankTile=false mit 404), zeigt die Karte das nächstgröbere Bild vergrößert.
+function satLayer(map){
+ const E='https://server.arcgisonline.com/ArcGIS/rest/services/',T='/MapServer/tile/{z}/{y}/{x}?blankTile=false',PX='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+ const p=map.createPane('namen');p.style.zIndex=250;p.style.pointerEvents='none';
+ const img=L.tileLayer(E+'World_Imagery'+T,{maxZoom:19,errorTileUrl:PX,attribution:'Satellitenbild: <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics · Namen: Esri, HERE, Garmin, © OpenStreetMap'});
+ img.on('tileerror',({tile,coords:c})=>{const up=n=>{if(n>6||c.z<=n||!navigator.onLine)return;const k=2**n,u=`${E}World_Imagery/MapServer/tile/${c.z-n}/${c.y>>n}/${c.x>>n}?blankTile=false`,i=new Image();
+  i.onload=()=>{tile.style.background=`url("${u}") ${(c.x%k)/(k-1)*100}% ${(c.y%k)/(k-1)*100}% / ${k*100}% ${k*100}%`};i.onerror=()=>up(n+1);i.src=u};up(1)});
+ const ref=(n,o)=>L.tileLayer(E+'Reference/'+n+T,{pane:'namen',maxZoom:19,errorTileUrl:PX,...o});
+ return L.layerGroup([img,ref('World_Transportation',{minZoom:10,opacity:.75}),ref('World_Boundaries_and_Places')]);
+}
+// Umschalter Karte | Satellit
+function baseSwitch(map,layers,start,position,onChange){
+ const C=new L.Control({position});let box,cur;
+ const set=k=>{if(k===cur)return;if(cur)map.removeLayer(layers[cur][1]);cur=k;layers[k][1].addTo(map);const el=map.getContainer();el.classList.toggle('sat',k==='sat');el.classList.toggle('osm',k!=='sat');box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.base===k)));onChange(k)};
+ C.onAdd=()=>{box=L.DomUtil.create('div','bsw');box.setAttribute('role','group');box.setAttribute('aria-label','Kartenansicht');box.innerHTML=Object.entries(layers).map(([k,v])=>`<button type="button" data-base="${k}">${v[0]}</button>`).join('');L.DomEvent.disableClickPropagation(box);box.onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.base)};return box};
+ C.addTo(map);set(layers[start]?start:'osm');return C;
+}
 function vKarte(focus) {
   M.innerHTML = `<div id="mapv"><h1 class="vh">Karte</h1><div class="chips lay" role="group" aria-label="Ebenen">${Object.entries(LAY).map(([k, v]) => `<button class="chip" data-lay="${k}" aria-pressed="${!!S.lay[k]}">${msv(k)}${v}</button>`).join('')}</div><div id="map"></div></div>`;
   map = L.map('map', { zoomControl: false, zoomSnap: .5 }); L.control.zoom({ position: 'bottomright' }).addTo(map);
-  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }), sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Bilder © Esri, Maxar, Earthstar Geographics' });
-  osm.addTo(map); L.control.layers({ Karte: osm, Satellit: sat }, null, { position: 'bottomright' }).addTo(map); const dk = () => { $('#map')?.classList.toggle('dk', isDark()); map.getPane('tilePane').classList.toggle('osm', map.hasLayer(osm)); }; dk(); map.on('baselayerchange', dk); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Wetter: <a href="https://open-meteo.com/">Open-Meteo</a>');
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+  const dk = () => { $('#map')?.classList.toggle('dk', isDark()); }; dk();
+  baseSwitch(map, { osm: ['Karte', osm], sat: ['Satellit', satLayer(map)] }, S.base, 'bottomleft', k => { S.base = k; keep(); }); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Wetter: <a href="https://open-meteo.com/">Open-Meteo</a>');
   const W = cur(), PO = { maxWidth: Math.min(310, innerWidth - 60), autoPanPaddingTopLeft: [10, 74], autoPanPaddingBottomRight: [10, 20] }, ic = (k, v, z = 26) => L.divIcon({ className: 'mk', html: msv(k, v, z), iconSize: [z, z], iconAnchor: [z / 2, z / 2] }), add = (g, k, la, lo, pop, t, v, z) => { const m = L.marker([la, lo], { icon: ic(k, v, z), title: t, alt: t, riseOnHover: true }).bindPopup(pop, PO); m.addTo(G[g]); return m; };
   G = Object.fromEntries(Object.keys(LAY).map(k => [k, L.layerGroup()])); mk = {};
   const lk = (u, t) => u ? ` ${ext(u, t || host(u))}` : '', h3 = (t, c = '') => `<h3 class="${c}">${esc(t)}</h3>`;
@@ -1414,15 +1439,15 @@ function vKarte(focus) {
   DB.camps.forEach(c => add('camp', 'camp', c.la, c.lo, `${h3(c.n)}<p><b>${esc(c.kt)}</b></p><p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}<p>${lk(c.g, 'Google Maps')}${lk(c.u)}</p>`, c.n, 0, 22));
   DB.water.forEach(c => add('water', 'water', c.la, c.lo, `${h3(c.n)}<p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}<p>${lk(c.g, 'Google Maps')}${lk(c.u)}</p>`, c.n, 0, 22));
   [['park', DB.parking], ['guide', DB.guides]].forEach(([k, l]) => l.forEach(c => add(k, k, c.la, c.lo, `${h3(c.n, 'ln')}<p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}${c.tel ? `<p><a href="tel:${c.tel.replace(/ /g, '')}">${esc(c.tel)}</a></p>` : ''}${c.f.map(f => `<p class="sm"><b>${esc(f[0])}:</b> ${esc(f[1])}</p>`).join('')}<p>${c.ap && k === 'guide' ? '' : lk(c.g, 'Google Maps')}${lk(c.u, c.ul)}</p>${k === 'guide' ? '<p class="mute sm">Nummer und Lizenz nicht geprüft. Preis vorher klären.</p>' : ''}`, c.n, 0, 22)));
-  DB.ferries.forEach(f => { const a = DB.ports[f.a], b = DB.ports[f.b]; const pop = `${h3(`${a.n} nach ${b.n}`)}<p>${esc(f.op)}, ${esc(f.dur)}, ${esc(f.dep)}</p><p><b>${esc(f.seat || 'Preis offen')}</b>${f.cab ? `, mit Kabine ${esc(f.cab)}` : ''}</p><p class="sm">Einfache Fahrt für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 für Mitte April.</p><p>${esc(f.note)}</p><p>${lk(f.url, f.op)}</p>`; L.polyline(f.pts, { color: '#7A4B12', weight: 3, opacity: .8 }).bindPopup(pop, PO).addTo(G.ferry); const c = f.pts[Math.floor(f.pts.length / 2)]; add('ferry', 'ferry', c[0], c[1], pop, `${a.n} nach ${b.n}`, 0, 24); });
-  DB.lines.forEach(l => L.polyline(l.pts, { color: '#0F6A99', weight: 4, dashArray: '2 8', lineCap: 'round' }).bindPopup(`${h3(l.n, 'wn')}<p>${esc(l.len)}</p><p>${esc(l.note || '')}</p><p class="mute sm">Linie schematisch.</p>`, PO).addTo(G.down));
-  L.polyline(DB.tour.pts, { color: '#B0256E', weight: 4, opacity: .8 }).bindPopup(`${h3('Rundreise Fès bis Agadir', 'ln')}<p>Rund 1.700 km mit Abstechern. Die Linie ist schematisch, keine Navigation.</p><p><a href="#tour">Alle Stationen</a></p>`, PO).addTo(G.tour);
+  DB.ferries.forEach(f => { const a = DB.ports[f.a], b = DB.ports[f.b]; const pop = `${h3(`${a.n} nach ${b.n}`)}<p>${esc(f.op)}, ${esc(f.dur)}, ${esc(f.dep)}</p><p><b>${esc(f.seat || 'Preis offen')}</b>${f.cab ? `, mit Kabine ${esc(f.cab)}` : ''}</p><p class="sm">Einfache Fahrt für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 für Mitte April.</p><p>${esc(f.note)}</p><p>${lk(f.url, f.op)}</p>`; L.polyline(f.pts, { className: 'lfe', color: '#7A4B12', weight: 3, opacity: .8 }).bindPopup(pop, PO).addTo(G.ferry); const c = f.pts[Math.floor(f.pts.length / 2)]; add('ferry', 'ferry', c[0], c[1], pop, `${a.n} nach ${b.n}`, 0, 24); });
+  DB.lines.forEach(l => L.polyline(l.pts, { className: 'ldw', color: '#0F6A99', weight: 4, dashArray: '2 8', lineCap: 'round' }).bindPopup(`${h3(l.n, 'wn')}<p>${esc(l.len)}</p><p>${esc(l.note || '')}</p><p class="mute sm">Linie schematisch.</p>`, PO).addTo(G.down));
+  L.polyline(DB.tour.pts, { className: 'ltr', color: '#B0256E', weight: 4, opacity: .8 }).bindPopup(`${h3('Rundreise Fès bis Agadir', 'ln')}<p>Rund 1.700 km mit Abstechern. Die Linie ist schematisch, keine Navigation.</p><p><a href="#tour">Alle Stationen</a></p>`, PO).addTo(G.tour);
   DB.ms.forEach(m => L.circleMarker([m[1], m[2]], { radius: 4.5, color: '#fff', weight: 1.5, fillColor: '#5E7480', fillOpacity: 1 }).bindPopup(`${h3(m[0], 'wn')}<p>${[m[4], m[5], m[6], m[3] && 'Richtung ' + m[3]].filter(Boolean).map(esc).join(', ')}</p>`, PO).addTo(G.ms));
   const vis = () => { const z = map.getZoom(); Object.keys(LAY).forEach(k => { const on = S.lay[k] && (z >= ({ poi: 6.5, park: 8, guide: 8, camp: 6, water: 7 }[k] || 0)); on ? G[k].addTo(map) : map.removeLayer(G[k]); }); }; map.on('zoomend', vis); map._vis = vis;
   const R = REG[S.reg], pts = R.st.length ? spotsOf(S.reg).map(s => [s.la, s.lo]) : DB.tour.pts, wide = innerWidth > 860, fit = { paddingTopLeft: [24, 80], paddingBottomRight: [24, 30] };
   const o = focus && (SPOT[focus] || POI[focus]);
   if (o) { S.lay[SPOT[focus] ? 'spot' : 'poi'] = true; map.setView([o.la, o.lo], 14); vis(); setTimeout(() => mk[focus]?.openPopup(), 200); }
-  else if (focus && ROUTE[focus]) { const P = ROUTE[focus].pts.map(x => [POI[x].la, POI[x].lo]); S.lay.poi = true; map.fitBounds(P, { ...fit, maxZoom: 16 }); L.polyline(P, { color: '#B0256E', weight: 4, dashArray: '6 7' }).addTo(map); }
+  else if (focus && ROUTE[focus]) { const P = ROUTE[focus].pts.map(x => [POI[x].la, POI[x].lo]); S.lay.poi = true; map.fitBounds(P, { ...fit, maxZoom: 16 }); L.polyline(P, { className: 'ltr', color: '#B0256E', weight: 4, dashArray: '6 7' }).addTo(map); }
   else if (focus && /^t\d+$/.test(focus)) { const t = DB.tour.stops[+focus.slice(1)]; S.lay.tour = S.lay.poi = true; map.setView([t[2], t[3]], t[4]); }
   else map.fitBounds(pts, fit);
   vis(); $$('[data-lay]').forEach(b => b.setAttribute('aria-pressed', String(!!S.lay[b.dataset.lay])));

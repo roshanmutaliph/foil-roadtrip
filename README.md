@@ -6,6 +6,8 @@ Zusatzstrecke Mittelmeer (Montpellier bis Marbella, M1–M4): 40 Spots mit Koord
 
 Wind und Dünung für die nächsten 7 Tage kommen live von [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Kartengrundlage: © OpenStreetMap-Mitwirkende, Satellitenbild © Esri.
 
+Umschalter „Karte | Satellit“ oben rechts (in der App unten links): Satellitenbild von Esri mit Straßen und Ortsnamen. Die Auswahl merkt sich der Browser. Wo die feinste Zoomstufe fehlt, erscheint das nächstgröbere Bild vergrößert.
+
 Die Seite besteht nur aus `index.html` und `data.json` und läuft über GitHub Pages.
 
 Ebene „Foil Drive / eFoil“: Orte mit belegtem Angebot vor Ort (Anbieter, Preis, Regel je Land, Stand 25.12.2026). Reine Vermutungen sind nicht eingetragen.

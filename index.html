@@ -81,7 +81,14 @@ button,input,select{font:inherit;color:inherit}
 .wx td.n{text-align:right}
 .wx tr.sel td{background:color-mix(in srgb,var(--good) 12%,transparent)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}
-.leaflet-control-zoom a,.leaflet-control-layers{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.bsw{display:flex;gap:2px;padding:3px;background:var(--bg);border-radius:12px;box-shadow:0 2px 10px #0004}
+.bsw button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
+.bsw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* Auf dem Satellitenbild hellere Linien, sonst gehen sie in Meer und Wüste unter */
+#map.sat{background:#0b2233;--fe:#ffc27a;--rr:#ff9d73;--dw:#ff7a3d}
+.sat .route{stroke:#fff;stroke-opacity:.75}
+.sat .fel,.sat .rrl,.sat .dwl{filter:drop-shadow(0 0 2px #000a)}
+.leaflet-control-zoom a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 85%,transparent)!important;color:var(--mute)!important;font-size:10px}
 .leaflet-control-attribution a{color:var(--mute)}
 </style>
@@ -204,8 +211,8 @@ const FDN={A:'Foil Drive vor Ort',B:'eFoil vor Ort'};
 const FDLAW={FR:'Zählt seit 7.6.2026 nicht als Motorboard, solange der Motor nur zeitweise hilft. Örtliche Badezonen beachten.',ES:'Führerscheinfrei bei Tag, bis 2 Seemeilen vom Start, ab 18 Jahren. Badezonen meiden, den 200-m-Streifen senkrecht mit höchstens 3 kn queren.',PT:'Motorboards brauchen Führerschein, Registrierung und Haftpflicht. Ob Foil Drive dazuzählt, ist ungeklärt: vorher die Capitania fragen.',MA:'Keine ausdrückliche Regel gefunden: vor Ort fragen.'};
 const COL=k=>css('--'+({campsite:'camp',park:'camp'}[k]||k));
 let state={on:Object.fromEntries(LAY.map(l=>[l.k,l.on])),top:false,fdonly:false,lonly:false,st:null,day:0,wxon:true,wxonly:false};
-try{const s=JSON.parse(localStorage.getItem('foilmap-gh')||'null');if(s&&s.on)state={...state,top:!!s.top,lonly:!!s.lonly,wxon:s.wxon!==false,on:{...state.on,...s.on}}}catch(e){}
-const save=()=>{try{localStorage.setItem('foilmap-gh',JSON.stringify({on:state.on,top:state.top,lonly:state.lonly,wxon:state.wxon}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('foilmap-gh')||'null');if(s&&s.on)state={...state,top:!!s.top,lonly:!!s.lonly,base:s.base==='sat'?'sat':'osm',wxon:s.wxon!==false,on:{...state.on,...s.on}}}catch(e){}
+const save=()=>{try{localStorage.setItem('foilmap-gh',JSON.stringify({on:state.on,top:state.top,lonly:state.lonly,base:state.base,wxon:state.wxon}))}catch(e){}};
 
 function sym(k,cats,ex,star,fd){
  const c=COL(cats[0]),c2=cats[1]?COL(cats[1]):null,dash=ex===false?' stroke-dasharray="2.5 2"':'';
@@ -290,15 +297,30 @@ function wxBox(it,loc){
  return `<div class="box wx"><b>Wind und Dünung</b><table><tr><th>Tag</th><th>Morgens kn</th><th>Nachm. kn</th><th>Dünung morgens</th></tr>${rows}</table><div class="apx">Wind Ø/Böen in Knoten (Richtung, aus der er kommt; ↓ ablandig, ↔ seitlich, ↑ auflandig), Dünung Höhe/Periode/Richtung. Open-Meteo, Rasterfeld am Spot.</div></div>`;
 }
 
+// Satellit: Esri-Bilder mit Straßen und Ortsnamen. Wo die feinste Zoomstufe fehlt (Server antwortet durch blankTile=false mit 404), zeigt die Karte das nächstgröbere Bild vergrößert.
+function satLayer(map){
+ const E='https://server.arcgisonline.com/ArcGIS/rest/services/',T='/MapServer/tile/{z}/{y}/{x}?blankTile=false',PX='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+ const p=map.createPane('namen');p.style.zIndex=250;p.style.pointerEvents='none';
+ const img=L.tileLayer(E+'World_Imagery'+T,{maxZoom:19,errorTileUrl:PX,attribution:'Satellitenbild: <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics · Namen: Esri, HERE, Garmin, © OpenStreetMap'});
+ img.on('tileerror',({tile,coords:c})=>{const up=n=>{if(n>6||c.z<=n||!navigator.onLine)return;const k=2**n,u=`${E}World_Imagery/MapServer/tile/${c.z-n}/${c.y>>n}/${c.x>>n}?blankTile=false`,i=new Image();
+  i.onload=()=>{tile.style.background=`url("${u}") ${(c.x%k)/(k-1)*100}% ${(c.y%k)/(k-1)*100}% / ${k*100}% ${k*100}%`};i.onerror=()=>up(n+1);i.src=u};up(1)});
+ const ref=(n,o)=>L.tileLayer(E+'Reference/'+n+T,{pane:'namen',maxZoom:19,errorTileUrl:PX,...o});
+ return L.layerGroup([img,ref('World_Transportation',{minZoom:10,opacity:.75}),ref('World_Boundaries_and_Places')]);
+}
+// Umschalter Karte | Satellit
+function baseSwitch(map,layers,start,position,onChange){
+ const C=new L.Control({position});let box,cur;
+ const set=k=>{if(k===cur)return;if(cur)map.removeLayer(layers[cur][1]);cur=k;layers[k][1].addTo(map);const el=map.getContainer();el.classList.toggle('sat',k==='sat');el.classList.toggle('osm',k!=='sat');box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.base===k)));onChange(k)};
+ C.onAdd=()=>{box=L.DomUtil.create('div','bsw');box.setAttribute('role','group');box.setAttribute('aria-label','Kartenansicht');box.innerHTML=Object.entries(layers).map(([k,v])=>`<button type="button" data-base="${k}">${v[0]}</button>`).join('');L.DomEvent.disableClickPropagation(box);box.onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.base)};return box};
+ C.addTo(map);set(layers[start]?start:'osm');return C;
+}
+
 Promise.all([fetch('data.json?v=20261225f').then(r=>r.json())]).then(([D])=>{
  document.getElementById('load').remove();
- const map=L.map('map',{minZoom:4,maxZoom:18,zoomSnap:0.25,zoomDelta:0.5});
- map.zoomControl.setPosition('topright');
+ const map=L.map('map',{minZoom:4,maxZoom:19,zoomSnap:0.25,zoomDelta:0.5});
  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
- const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Bilder © Esri, Maxar, Earthstar Geographics'});
- osm.addTo(map);document.getElementById('map').classList.add('osm');
- L.control.layers({'Karte':osm,'Satellit':sat},null,{position:'topright'}).addTo(map);
- map.on('baselayerchange',e=>document.getElementById('map').classList.toggle('osm',e.layer===osm));
+ baseSwitch(map,{osm:['Karte',osm],sat:['Satellit',satLayer(map)]},state.base,'topright',k=>{state.base=k;save()});
+ map.zoomControl.setPosition('topright');
  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Wetter: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)');
 
  map.on('popupopen',()=>map.getContainer().classList.add('pop')).on('popupclose',()=>map.getContainer().classList.remove('pop'));
