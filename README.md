@@ -9,3 +9,5 @@ Wind und Dünung für die nächsten 7 Tage kommen live von [Open-Meteo](https://
 Die Seite besteht nur aus `index.html` und `data.json` und läuft über GitHub Pages.
 
 Ebene „Foil Drive / eFoil“: Orte mit belegtem Angebot vor Ort (Anbieter, Preis, Regel je Land, Stand 25.12.2026). Reine Vermutungen sind nicht eingetragen.
+
+Bei neuen Daten die Versionsnummer in `fetch(...)` in `index.html` hochsetzen, damit Browser nicht die alte `data.json` verwenden.

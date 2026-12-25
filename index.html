@@ -247,7 +247,7 @@ function wxBox(it,loc){
  return `<div class="box wx"><b>Wind und Dünung</b><table><tr><th>Tag</th><th>Morgens kn</th><th>Nachm. kn</th><th>Dünung morgens</th></tr>${rows}</table><div class="apx">Wind Ø/Böen in Knoten (Richtung, aus der er kommt; ↓ ablandig, ↔ seitlich, ↑ auflandig), Dünung Höhe/Periode/Richtung. Open-Meteo, Rasterfeld am Spot.</div></div>`;
 }
 
-Promise.all([fetch('data.json').then(r=>r.json())]).then(([D])=>{
+Promise.all([fetch('data.json?v=20261225b').then(r=>r.json())]).then(([D])=>{
  document.getElementById('load').remove();
  const map=L.map('map',{minZoom:4,maxZoom:18,zoomSnap:0.25,zoomDelta:0.5});
  map.zoomControl.setPosition('topright');
