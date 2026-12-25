@@ -184,6 +184,7 @@ button,input,select{font:inherit;color:inherit}
    <ul id="stages"></ul>
    <div id="sinfo"></div>
   </div>
+  <p class="note"><a href="app/">Zur neuen App mit stündlichem Forecast und Stadterkundungen</a></p>
   <p class="note">Gestrichelter Rand am Symbol: Lage aus dem Ortsnamen geschätzt (ca. 1–2 km) – die genaue Stelle öffnet „Google Maps“ im Popup. Wetter: Modelldaten von <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) für das nächste Rasterfeld, keine Messwerte vor Ort.</p>
  </div>
 </aside>
@@ -289,7 +290,7 @@ function wxBox(it,loc){
  return `<div class="box wx"><b>Wind und Dünung</b><table><tr><th>Tag</th><th>Morgens kn</th><th>Nachm. kn</th><th>Dünung morgens</th></tr>${rows}</table><div class="apx">Wind Ø/Böen in Knoten (Richtung, aus der er kommt; ↓ ablandig, ↔ seitlich, ↑ auflandig), Dünung Höhe/Periode/Richtung. Open-Meteo, Rasterfeld am Spot.</div></div>`;
 }
 
-Promise.all([fetch('data.json?v=20261225e').then(r=>r.json())]).then(([D])=>{
+Promise.all([fetch('data.json?v=20261225f').then(r=>r.json())]).then(([D])=>{
  document.getElementById('load').remove();
  const map=L.map('map',{minZoom:4,maxZoom:18,zoomSnap:0.25,zoomDelta:0.5});
  map.zoomControl.setPosition('topright');

@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Setzt app/index.html als eine einzige Datei zusammen: Schriften, Leaflet, Stil, Daten und Code.
+Aufruf:  python3 app/src/build.py [Ordner mit node_modules]"""
+import base64, pathlib, re, sys
+H = pathlib.Path(__file__).parent
+N = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.') / 'node_modules'
+F = N / '@fontsource-variable'
+RNG = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
+def font(fam, f, style, w):
+    b = base64.b64encode((F / f).read_bytes()).decode()
+    return f'@font-face{{font-family:"{fam}";font-style:{style};font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{b}) format("woff2");unicode-range:{RNG}}}'
+fonts = '\n'.join([font('Besley', 'besley/files/besley-latin-wght-normal.woff2', 'normal', '400 900'),
+  font('Besley', 'besley/files/besley-latin-wght-italic.woff2', 'italic', '400 900'),
+  font('Schibsted Grotesk', 'schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2', 'normal', '400 900')])
+L = N / 'leaflet/dist'
+lcss = re.sub(r'url\((?!data:)[^)]*\)', 'none', (L / 'leaflet.css').read_text())
+rd = lambda n: (H / n).read_text(encoding='utf8')
+h = rd('index.src.html')
+for k, v in (('/*FONTS*/', fonts), ('/*LEAFLETCSS*/', lcss), ('/*CSS*/', rd('style.css')), ('/*DATA*/', rd('data.json').replace('</', '<\\/')),
+             ('/*LEAFLETJS*/', re.sub(r'//# sourceMappingURL.*', '', (L / 'leaflet.js').read_text())), ('/*APP*/', rd('app.js'))):
+    assert h.count(k) == 1, k
+    h = h.replace(k, v)
+(H.parent / 'index.html').write_text(h, encoding='utf8')
+(H.parent / 'sw.js').write_text(rd('sw.js'), encoding='utf8')
+print('app/index.html', len(h.encode()) // 1024, 'KB')

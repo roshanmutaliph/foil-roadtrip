@@ -15,3 +15,5 @@ Ebene „Fähren“: Autofähren nach Marokko, Ceuta und Melilla (`ferries` und 
 Ebenen „Sehenswürdigkeiten“, „Märkte“, „Parkplätze Marokko“, „Lokale Guides“ und „Route Fès–Agadir“: `pois` und `tour` in `data.json`, Stand 25.12.2026. Kosten und Bewertungen stammen von park4night, Google und Tripadvisor und sind je Eintrag verlinkt. Telefonnummern nur, wenn der Guide sie selbst im eigenen Profil veröffentlicht; Lizenzen sind nicht geprüft. Die Route ist schematisch.
 
 Bei neuen Daten die Versionsnummer in `fetch(...)` in `index.html` hochsetzen, damit Browser nicht die alte `data.json` verwenden.
+
+Neue App „Foil und Stadt“ mit stündlichem Forecast, Gezeiten, Stadterkundungen und Merkliste: Ordner `app/` (siehe `app/README.md`).

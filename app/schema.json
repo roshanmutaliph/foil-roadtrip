@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Foil und Stadt, Datenmodell",
+  "type": "object",
+  "required": ["meta", "regions", "stages", "spots", "pois", "routes", "rules"],
+  "properties": {
+    "regions": { "type": "array", "items": { "type": "object", "required": ["id", "n", "st"], "properties": { "id": { "type": "string" }, "n": { "type": "string", "description": "Name" }, "st": { "type": "array", "items": { "type": "integer" }, "description": "Etappen" }, "when": { "type": "string", "description": "Jahreszeit der Reise" }, "hubs": { "type": "array", "description": "Wetterorte für Regionen ohne Spots" }, "note": { "type": "string" } } } },
+    "spots": { "type": "array", "items": { "$ref": "#/$defs/spot" } },
+    "pois": { "type": "array", "items": { "$ref": "#/$defs/poi" } },
+    "routes": { "type": "array", "items": { "type": "object", "required": ["id", "n", "reg", "min", "pts"], "properties": { "id": { "type": "string" }, "n": { "type": "string" }, "reg": { "type": "string" }, "min": { "type": "integer", "description": "Dauer in Minuten, geschätzt" }, "pts": { "type": "array", "items": { "type": "string" }, "description": "IDs der Orte in Reihenfolge" } } } }
+  },
+  "$defs": {
+    "source": { "type": "object", "required": ["t"], "properties": { "t": { "type": "string", "description": "Name der Quelle" }, "u": { "type": "string", "format": "uri" } } },
+    "proof": { "type": "object", "properties": { "src": { "type": "array", "items": { "$ref": "#/$defs/source" } }, "ver": { "type": "boolean", "description": "verified: mindestens zwei unabhängige Quellen" }, "chk": { "type": "string", "format": "date", "description": "lastChecked" }, "conflict": { "type": "string", "description": "Widerspruch zwischen Quellen" } }, "required": ["src", "ver", "chk"] },
+    "spot": { "allOf": [{ "$ref": "#/$defs/proof" }], "type": "object", "required": ["id", "n", "st", "reg", "la", "lo", "ex", "sp"], "properties": {
+      "id": { "type": "string" }, "n": { "type": "string" }, "la": { "type": "number" }, "lo": { "type": "number" }, "ex": { "type": "boolean", "description": "true: Koordinate genau, false: aus dem Ortsnamen geschätzt" },
+      "or": { "type": "number", "description": "Blickrichtung aufs Meer in Grad" }, "flat": { "const": 1, "description": "geschütztes Flachwasser" }, "shel": { "const": 1, "description": "Wellenspot in geschützter Bucht" }, "sdr": { "type": "array", "description": "nötige Swellrichtung [von, bis] in Grad" }, "dw": { "const": 1, "description": "Downwind-Strecke, nie Tagestipp" }, "sp": { "type": "array", "items": { "enum": ["foil", "wave", "wing", "kite", "learn"] } },
+      "no": { "const": 1, "description": "gesperrt oder Warnung" }, "sw": { "type": "array", "description": "Dünungsfenster [min, max] in m" }, "td": { "enum": ["a", "lm", "mh", "m", "l", "h", "r", "nh"], "description": "passende Tide" },
+      "ground": { "type": "array", "items": { "type": "string" } }, "lvl": { "enum": ["e", "m", "x"] }, "txt": { "type": "string" }, "warn": { "type": "string" }, "rule": { "type": "string" }, "near": { "type": "array", "description": "[Ort-ID, km Luftlinie]" } } },
+    "poi": { "allOf": [{ "$ref": "#/$defs/proof" }], "type": "object", "required": ["id", "n", "hub", "reg", "la", "lo", "c", "why", "best", "dur"], "properties": {
+      "c": { "type": "string", "pattern": "^[gfswr]+$", "description": "g Architektur, f Essen, s Sonnenuntergang, w Viertel und Kultur, r Schlechtwetter" }, "why": { "type": "string" }, "tip": { "type": "string" }, "best": { "type": "string" }, "dur": { "type": "integer", "description": "Minuten, geschätzt" },
+      "h": { "type": "string", "description": "Öffnungszeiten" }, "pr": { "type": "string", "description": "Eintritt" }, "d": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 7 }, "description": "Markttage, 1 = Montag" }, "off": { "const": 1, "description": "abseits der Touristenströme" }, "near": { "type": "array", "description": "[Spot-ID, km Luftlinie]" } } },
+    "forecast": { "type": "object", "description": "Einheitliches Format aller Datenadapter", "required": ["at", "src", "off", "t", "sun", "p"], "properties": {
+      "at": { "type": "integer" }, "src": { "enum": ["live", "cache", "demo"] }, "off": { "type": "integer", "description": "Versatz zu UTC in Sekunden" }, "t": { "type": "array", "items": { "type": "string" }, "description": "lokale Stunden" }, "sun": { "type": "object" },
+      "p": { "type": "object", "additionalProperties": { "type": "object", "description": "w Wind kn, g Böen kn, d Windrichtung, T Luft °C, c Wettercode, sh/sp/sd Dünung m/s/Grad, wh Wellen m, sst Wasser °C, sl Wasserstand m" } } } }
+  }
+}
