@@ -17,10 +17,15 @@ lcss = re.sub(r'url\((?!data:)[^)]*\)', 'none', (L / 'leaflet.css').read_text())
 rd = lambda n: (H / n).read_text(encoding='utf8')
 h = rd('index.src.html')
 for k, v in (('/*FONTS*/', fonts), ('/*LEAFLETCSS*/', lcss), ('/*CSS*/', rd('style.css')), ('/*DATA*/', rd('data.json').replace('</', '<\\/')),
-             ('/*LEAFLETJS*/', re.sub(r'//# sourceMappingURL.*', '', (L / 'leaflet.js').read_text())), ('/*APP*/', rd('app.js'))):
+             ('/*LEAFLETJS*/', re.sub(r'//# sourceMappingURL.*', '', (L / 'leaflet.js').read_text())), ('/*APP*/', rd('app.js').replace('/*EXTRA*/', rd('reise.js'))), ('/*FOTOS*/', rd('fotos.json')), ('/*LAND*/', rd('land.json'))):
     assert h.count(k) == 1, k
     h = h.replace(k, v)
 ROOT = H.parent.parent
 (ROOT / 'index.html').write_text(h, encoding='utf8')
 (ROOT / 'sw.js').write_text(rd('sw.js'), encoding='utf8')
+V = ROOT / 'vendor'; V.mkdir(exist_ok=True) # 3D-Karte, wird erst beim Öffnen des 3D-Flugs geladen
+G = N / 'maplibre-gl'
+(V / 'maplibre-gl.js').write_text(re.sub(r'//# sourceMappingURL.*', '', (G / 'dist/maplibre-gl.js').read_text(encoding='utf8')), encoding='utf8')
+for f in ('maplibre-gl.css', ): (V / f).write_bytes((G / 'dist' / f).read_bytes())
+(V / 'maplibre-LICENSE.txt').write_bytes((G / 'LICENSE.txt').read_bytes())
 print('index.html', len(h.encode()) // 1024, 'KB')

@@ -4,13 +4,13 @@ Reise-App für Marokko bis Galicien: stündlicher Forecast für 148 Spots, dazu 
 
 - `index.html`: Weiterleitung vom alten Link auf die gemeinsame Seite im Hauptordner.
 - `schema.json`: Datenmodell. `ver` = verified, `chk` = lastChecked.
-- `src/`: Quelltext. `build_data.py` erzeugt die Daten aus `../../data.json` und den Ergänzungen, `aktivitaeten.py` enthält Aktivitäten und Stadtinfos mit Quellen, `build.py` setzt `index.html` und `sw.js` im Hauptordner zusammen.
+- `src/`: Quelltext. `build_data.py` erzeugt die Daten aus `../../data.json` und den Ergänzungen, `aktivitaeten.py` enthält Aktivitäten und Stadtinfos mit Quellen, `reise.js` enthält Startseite, Fotos und Extras, `fotos.py` die Bildliste, `land.json` die Küstenlinie (Natural Earth, gemeinfrei). `build.py` setzt `index.html` und `sw.js` im Hauptordner zusammen.
 
 ## Neu bauen
 
-    npm i @fontsource-variable/besley @fontsource-variable/schibsted-grotesk leaflet@1.9.4
+    npm i @fontsource-variable/besley @fontsource-variable/schibsted-grotesk leaflet@1.9.4 maplibre-gl@5
     pip install brotli
-    python3 app/src/build_data.py && python3 app/src/build.py .
+    python3 app/src/build_data.py && python3 app/src/fotos.py && python3 app/src/build.py .
 
 ## Andere Wetterquelle anbinden
 

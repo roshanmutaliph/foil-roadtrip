@@ -1,4 +1,4 @@
-# Foil und Stadt – Karte und App für Marokko bis Galicien
+# Marokko bis Galicien – Reise, Karte und App
 
 **https://roshanmutaliph.github.io/foil-roadtrip/**
 
@@ -10,6 +10,18 @@ Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher
 - `sw.js`: hält die Seite für den Start ohne Netz bereit, ebenfalls erzeugt.
 - `data.json`: Ausgangsdaten der Karte (Spots, Stellplätze, Wasser, Fähren, Märkte, Parkplätze, Guides, Rundreise). Hier weiter pflegen.
 - `app/src/`: Quelltext, `app/README.md` erklärt den Bau. `app/index.html` ist nur die Weiterleitung.
+
+- `vendor/`: MapLibre für den 3D-Flug, wird erst beim Öffnen geladen. `icons/` und `manifest.webmanifest`: Installation auf dem Homescreen und Vorschaubild beim Teilen.
+
+## Reise und Extras
+
+- `#reise`: Startseite mit 23 Kapiteln, Fotos und einer Karte, auf der der Camper beim Scrollen mitfährt. `#reise/9` springt in ein Kapitel. Inhalte: `KAP` und `WEG` in `app/src/reise.js`.
+- `#flug`: 3D-Flug über Satellitenbild (Esri) und Höhendaten (Terrain Tiles bei AWS).
+- `#wahl`: zu zweit durch die Orte wischen, Treffer landen in „Mein Plan“. Die Auswahl der anderen Person kommt vom selben Gerät oder über einen Link.
+- `#meer`: Dünung und Wind der aktuellen Stunde als Bild und Rauschen, mit Timer.
+- Karte: Ebene „Wind in Bewegung“, gemittelt aus den Windwerten der Spots in der Region.
+- Mein Plan: Reisepass mit Stempeln, Fotos für unterwegs sichern.
+- Fotos: 93 Bilder von Wikimedia Commons unter freier Lizenz, gepflegt in `app/src/fotos.py`, Nachweise auf der Seite unter `#bilder`. Sie liegen nicht im Repo, sondern werden von Wikimedia geladen.
 
 ## Karte
 
