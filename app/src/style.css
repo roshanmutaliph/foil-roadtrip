@@ -322,7 +322,7 @@ main{outline:none}
 .rz{margin:0 -18px;color:#fff;--t:58px}
 .rz h1,.rz h2{text-wrap:balance}
 .cov{position:relative;height:calc(100svh - var(--n));min-height:520px;margin-top:calc(var(--t)*-1);display:flex;align-items:flex-end;isolation:isolate}
-.cov .bg,.kp .bg{z-index:-1}
+.cov .bg,.kp .bg{z-index:-2}.cov .bg img{object-position:62% 50%}
 .cov::before,.kp::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,23,34,.42),rgba(6,23,34,0) 24%,rgba(6,23,34,0) 38%,rgba(6,23,34,.62) 72%,rgba(6,23,34,.9))}
 .cov .ct{padding:0 20px 46px;max-width:760px}
 .cov h1{font-size:clamp(37px,10.400vw,76px);line-height:1.02;font-weight:600;letter-spacing:-.022em}
@@ -368,7 +368,7 @@ main{outline:none}
 #wb{width:100%;max-width:480px;margin:0 auto;padding:0 16px 30px;flex:1}
 .stap{position:relative;height:min(62dvh,560px);margin-top:14px}
 .wk{position:absolute;inset:0;border-radius:14px;overflow:hidden;color:#fff;display:flex;align-items:flex-end;isolation:isolate;transform:translateY(calc(var(--n)*-9px)) scale(calc(1 - var(--n)*.045));box-shadow:var(--shade);touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
-.wk .bg{z-index:-1}.wk img{pointer-events:none}.wk::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 28%,rgba(6,23,34,.9) 78%)}
+.wk .bg{z-index:-2}.wk img{pointer-events:none}.wk::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 28%,rgba(6,23,34,.9) 78%)}
 .wk .tx{padding:18px}.wk h3{font-size:28px}.wk p{margin-top:6px;font-size:16px;line-height:1.4}.wk .cr{font-size:11.500px}
 .wj,.wn2{position:absolute;top:22px;font:700 30px var(--disp);padding:4px 16px;border:4px solid;border-radius:8px;opacity:0}.wj{left:18px;color:#5BD0A3;transform:rotate(-12deg);opacity:var(--j,0)}.wn2{right:18px;color:#FFB4A8;transform:rotate(12deg);opacity:var(--ne,0)}
 .wbt{display:flex;justify-content:center;align-items:center;gap:26px;padding:16px 0 4px}.wbt button{width:66px;height:66px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;color:var(--mute)}.wbt button:last-child{background:var(--city);border-color:var(--city);color:#fff}.wbt svg{width:30px;height:30px}.wbt p{min-width:80px;text-align:center;color:var(--mute)}
@@ -401,7 +401,7 @@ main{outline:none}
  .cityh{max-width:none}.cityh>:not(.pf){max-width:74ch}.cityh .pf.kopf{aspect-ratio:3/1}
  .sheet>.pf.kopf{margin:0 -28px 6px}.cities button.mitb{width:168px;height:128px}
  [data-tab=reise]{--n:0px}.rz{margin:0 calc(50% - var(--vw)/2);--t:66px}
- .cov .ct{padding:0 clamp(32px,6vw,96px) 72px;max-width:1000px}.cov .cr{left:clamp(32px,6vw,96px);bottom:22px}.cov .ct p{font-size:20px}
+ .cov .ct{padding:0 clamp(32px,6vw,96px) 72px;max-width:1000px}.cov .cr{left:clamp(32px,6vw,96px);bottom:22px}.cov .ct p{font-size:20px}.cov h1{max-width:7.6em;font-size:clamp(44px,5.4vw,76px)}
  .rw{display:grid;grid-template-columns:minmax(330px,36vw) minmax(0,1fr)}
  .rmap{top:var(--t);height:calc(100vh - var(--t));padding:0;opacity:1;pointer-events:auto;background:#0C3049}.rin{width:100%;height:100%;position:relative}
  .cn{display:block}.w1{stroke-width:5}[data-tab=reise] .nav{background:none}[data-tab=reise] .nav a[aria-current=page]{background:rgba(255,255,255,.14)}
@@ -410,7 +410,7 @@ main{outline:none}
  .kp{height:calc(100vh - var(--t))}.kp .tx{padding:0 clamp(28px,4vw,64px) 44px}.kp h2{padding-right:0}.kp .tx>p{font-size:19px}.kst{width:140px;left:auto;right:30px;top:30px}
  .fin{padding:80px clamp(32px,6vw,96px)}.fg4{grid-template-columns:1fr 1fr}.fg4 a{padding:24px 20px 24px 0}.fg4 a:nth-child(even){padding-left:24px}.fin h2{font-size:52px}
  .sheet.full{left:0;padding:0}.sheet.full header{margin:0;padding:14px 16px}.mo,.fo{padding-left:40px;padding-right:40px;padding-bottom:32px}
- .wt{padding-left:28px}.nav{gap:0}.dunkel .nav a{color:#fff}.dunkel .nav a[aria-current=page]{background:rgba(255,255,255,.18)}
+ .wt{padding-left:28px}.nav{gap:0}[data-tab=reise].dunkel .nav a,[data-tab=reise].dunkel .nav a[aria-current=page]{color:#fff}[data-tab=reise].dunkel .nav a[aria-current=page]{background:rgba(6,23,34,.4)}
 }
 @media (min-width:860px) and (max-width:1239px){.nav a{padding:10px 9px;font-size:15px}.marke{font-size:16px}}
 @media (min-width:860px) and (max-width:1040px){.nav a span{display:none}}
