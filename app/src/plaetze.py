@@ -75,8 +75,8 @@ def N(et, n, reg, la, lo, p4, k, kt, t, w='', ko=None, pid=None, frei=0):
     return d
 # et = Etappe(n), an der der Platz liegt. Reihenfolge in Fahrtrichtung
 NATUR = [
- N(['i2'], 'Chez Faouzi et Coralie', 'ma-i', 35.02803, -5.47975, 643402, 'c', 'Camping auf dem Bauernhof', 'Bei einer Familie zwischen Olivenhügeln, auf halbem Weg von Chefchaouen nach Ouezzane. Gäste sitzen mit am Tisch und bleiben oft länger als geplant. Damit lässt sich die lange zweite Etappe gut teilen.', 'Nur mit Anmeldung. Keine Chemietoiletten entsorgen.',
-   ('5 Sterne: herzlicher Empfang, sehr gutes Essen, ruhige Nächte. Zwei feierten hier Weihnachten mit der Familie.', '24. bis 27.12.2026')),
+ N(['i2'], 'Chez Faouzi et Coralie', 'ma-i', 35.02803, -5.47975, 643402, 'c', 'Camping auf dem Bauernhof', 'Bei einer Familie zwischen Olivenhügeln, auf halbem Weg von Chefchaouen nach Ouezzane. Gäste sitzen mit am Tisch und bleiben oft länger als geplant. Damit lässt sich die lange zweite Etappe gut teilen.', 'Nur sechs Plätze und nur mit Anmeldung über den Knopf „Kontakt“ bei Park4Night. 60 DH pro Nacht, Strom 20 DH, Abendessen 40 DH, Kinder essen frei. Keine Chemietoiletten entsorgen.',
+   ('5 Sterne: herzlicher Empfang, sehr gutes Essen, ruhige Nächte. Zwei feierten hier Weihnachten mit der Familie.', '18. bis 27.12.2026')),
  N(['i4'], 'Zedernwald bei Azrou', 'ma-i', 33.4133, -5.1981, 439250, 'p', 'Frei stehen im Wald', 'Schattig unter riesigen alten Zedern, an einer ruhigen Forststraße. Morgens könnt ihr direkt in den Wald laufen, mit etwas Glück seht ihr Berberaffen.', 'Holprige Zufahrt mit Schlaglöchern, kaum Handynetz, keine Toilette. ' + FREI,
    ('5 Sterne: still, sicher und wie im Märchen. Affen sahen die letzten Gäste nicht, dafür drei friedliche Hunde.', '1.3.2025 bis 27.9.2026'), frei=1),
  N(['i5'], 'Bergsee Aguelmame Sidi Ali', 'ma-i', 33.0747, -5.0047, 67789, 'p', 'Frei stehen am See', 'Klarer Bergsee auf rund 2.000 Metern, kurz vor dem Pass Col du Zad. Ihr könnt am Ufer entlanglaufen oder in die Berge steigen.', 'Im Frühling nachts eiskalt und oft windig. Direkt an der Straße ist es unruhig, schöner ist der Bereich weiter hinten. ' + FREI,
