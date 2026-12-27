@@ -254,6 +254,7 @@ for i, a in enumerate(ACT):
     pois.append(o)
 # ---------------------------------------------------------------- Landesinneres: neue Stopps, Geschichten, Übernachten (inland.py)
 import inland as IN
+import strecke as ST
 for a in IN.STOPS:
     link = g(a['la'], a['lo'], a['pid']) if a['pid'] else f"https://www.google.com/maps/search/?api=1&query={a['la']},{a['lo']}"
     src = ([{'t': 'Google Maps', 'u': link}] if a['pid'] else []) + [{'t': dom(x), 'u': x} for x in a.get('u', [])]
@@ -307,6 +308,7 @@ RULES = {
 
 # ---------------------------------------------------------------- Kartenebenen aus dem Bestand
 camps = [dict(n=i['name'], reg=ST2REG[i['st']], la=i['locs'][0]['la'], lo=i['locs'][0]['lo'], k='c' if i['cats'][0]=='campsite' else 'p', kt=i.get('kindtxt',''), t=i['txt'], w=i.get('warn') or '', u=i.get('src'), g=i['locs'][0]['g'], ex=bool(i['locs'][0].get('ex'))) for i in D['items'] if i['k']=='camp']
+camps += ST.PLAETZE
 water = [dict(n=i['name'], reg=ST2REG[i['st']], la=i['locs'][0]['la'], lo=i['locs'][0]['lo'], t=i['txt'], w=i.get('warn') or '', u=i.get('src'), g=i['locs'][0]['g']) for i in D['items'] if i['k']=='water']
 def svc(k): return [dict(n=p['n'], hub=p['pl'], la=p['la'], lo=p['lo'], t=p['t'], w=p.get('w',''), f=p.get('f',[]), u=p.get('u'), ul=p.get('ul'), g=p['g'], tel=p.get('tel'), ap=p.get('ap')) for p in D['pois'] if p['k']==k]
 stages = [dict(n=s['n'], lab=s.get('lab') or str(s['n']), t=s['t'], h=s['h'], when=s['when'], what=s['what'], best=s['best'], intro=s['intro'], reg=ST2REG[s['n']], sw=seas(SEAS[s['n']][0]), sv=seas(SEAS[s['n']][1]), tref=ST2T.get(s['n'])) for s in D['stages'] if s['n'] > 0]
@@ -321,6 +323,7 @@ out['lese'] = [dict(x, vor=[pid(n) for n in x['vor']]) for x in IN.S]
 ids = {x['id'] for x in IN.S}; assert {k for s in IN.SEC for k in s[4]} == ids
 out['inland'] = [dict(t=s[0], f=s[1], i=s[2], st=[pid(n) for n in s[3]], ge=s[4]) for s in IN.SEC]
 out['ntips'] = IN.TIPS
+out['strecke'] = ST.bauen(out['nights'], camps)
 json.dump(out, open(HERE / 'data.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 from collections import Counter
 print('Spots', len(spots), 'belegt', sum(s['ver'] for s in spots), 'gesperrt/Warnung', sum(1 for s in spots if s.get('no')), Counter(x for s in spots for x in s['sp']))
