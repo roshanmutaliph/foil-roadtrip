@@ -470,3 +470,13 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
 .na section h2{font-size:27px}.na .grp{margin-top:14px}
 #sht{overflow-wrap:anywhere;hyphens:auto}
 .nts .lang{flex-wrap:wrap;gap:0}.nts .lang>a:first-child{flex:1 0 100%;align-items:flex-start;padding-top:12px}.nts .lang .kl{margin:2px 0 14px 55px;min-height:40px}
+/* Standort und nächste 100 km */
+.ich{width:20px;height:20px;border-radius:50%;background:#1769E0;border:3px solid #fff;box-shadow:0 0 0 1px rgba(14,42,59,.35),0 2px 6px rgba(0,0,0,.4)}
+.obtn{width:44px;height:44px;border:0;border-radius:4px;background:#fff;color:#0E2A3B;display:grid;place-items:center;cursor:pointer}.obtn svg{width:24px;height:24px}.obtn[aria-pressed=true]{color:#1769E0}
+.lay a.chip.weg{background:#1559C0;border-color:#1559C0;color:#fff!important;text-decoration:none}
+.wg section{margin-top:28px}.wg section h2{font-size:27px}.wg .wgo{margin-top:16px}.wgo p{max-width:60ch}.wgk{margin-top:16px;padding:14px;background:var(--soft);border-radius:8px}.wgk .chips{margin-top:10px}
+.wgs{display:block;margin-top:28px}.wgs span{display:block;font-weight:600;margin-bottom:6px}.wgs .sel{width:100%;max-width:440px}
+.wgr .nts i{border-radius:50%;width:34px;height:34px;color:#fff;font:700 14px/1 var(--ui)}.wgr .nts i.zb1{background:#1D8F6C}.wgr .nts i.zb2{background:#D99000;color:#1E1500}.wgr .nts i.zb3{background:#C62F26}
+.wl{list-style:none;margin:8px 0 0;padding:0}.wl li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.wl li>a:first-child{flex:1;min-width:0;display:grid;grid-template-columns:62px 26px 1fr;gap:0 10px;align-items:center;min-height:62px;padding:8px 0;color:inherit;text-decoration:none}.wl a:hover span b{text-decoration:underline}
+.wl em{font-style:normal;font-size:13.500px;color:var(--mute);white-space:nowrap}.wl em b{font:600 21px/1 var(--disp);color:var(--ink)}.wl em small{display:block;font-size:12.500px;margin-top:3px}.wl i{display:grid}.wl span b{display:block;font-weight:600;font-size:16.500px;line-height:1.25}.wl span small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.wl .kl{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13.500px;font-weight:600;color:var(--ink);text-decoration:none}
