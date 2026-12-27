@@ -262,6 +262,19 @@ for a in IN.STOPS:
     for k in ('tip', 'h', 'pr', 'ap'):
         if a.get(k): o[k] = a[k]
     pois.append(o)
+# ---------------------------------------------------------------- Naturausflüge und kleine Wanderungen (natur.py)
+import natur as NA
+for i, a in enumerate(NA.A):
+    link = g(a['la'], a['lo'], a['pid']) if a['pid'] else f"https://www.google.com/maps/search/?api=1&query={a['la']},{a['lo']}"
+    src = ([{'t': 'Google Maps', 'u': link}] if a['pid'] else []) + [{'t': dom(x), 'u': x} for x in a['u']]
+    o = dict(id=f'nw{i}', act=1, nat=1, et=a['et'], n=a['n'], hub=a['hub'], reg=a['reg'], la=round(a['la'], 5), lo=round(a['lo'], 5), g=link, c='a' + a['c'], why=a['why'], how=a['how'], best=a['best'], dur=a['dur'], kid=list(a['kid']), src=src, ver=len(src) > 1, chk=IN.CHK)
+    for k in ('weg', 'tip', 'pr', 'conflict'):
+        if a[k]: o[k] = a[k]
+    if o['kid'][0] == 2: o['c'] += 'k'
+    pois.append(o)
+assert not set(NA.NATUR_ALT) - {p['n'] for p in pois}, set(NA.NATUR_ALT) - {p['n'] for p in pois}
+for p in pois:
+    if p['n'] in NA.NATUR_ALT: p['nat'] = 1; p['et'] = NA.NATUR_ALT[p['n']]; p['c'] += 'n'
 for p in pois:
     if p['n'] in KIDS: p['kid'] = list(KIDS[p['n']]); p['c'] += '' if 'k' in p['c'] else 'k'
     m = MORE.get(p['n'])
@@ -309,6 +322,19 @@ RULES = {
 # ---------------------------------------------------------------- Kartenebenen aus dem Bestand
 camps = [dict(n=i['name'], reg=ST2REG[i['st']], la=i['locs'][0]['la'], lo=i['locs'][0]['lo'], k='c' if i['cats'][0]=='campsite' else 'p', kt=i.get('kindtxt',''), t=i['txt'], w=i.get('warn') or '', u=i.get('src'), g=i['locs'][0]['g'], ex=bool(i['locs'][0].get('ex'))) for i in D['items'] if i['k']=='camp']
 camps += ST.PLAETZE
+import plaetze as PL
+camps += [dict(x) for x in PL.NATUR]
+def zusatz(x):
+    # Park4Night-Nummer, Kurzfassung und Kommentare an einen Schlafplatz hängen
+    m = re.search(r'park4night\.com/\w+/place/(\d+)', x.get('u') or '')
+    if not x.get('p4'):
+        p = PL.P4N.get(x['n']) or (int(m[1]) if m else None)
+        if p: x['p4'] = p
+    if x['n'] in PL.AUS: x['au'] = PL.AUS[x['n']]
+    if x['n'] in PL.KO: x['ko'] = list(PL.KO[x['n']])
+    if x['n'] in PL.NATUR_ALT: x['nat'] = 1
+    return x
+camps = [zusatz(x) for x in camps]
 water = [dict(n=i['name'], reg=ST2REG[i['st']], la=i['locs'][0]['la'], lo=i['locs'][0]['lo'], t=i['txt'], w=i.get('warn') or '', u=i.get('src'), g=i['locs'][0]['g']) for i in D['items'] if i['k']=='water']
 def svc(k): return [dict(n=p['n'], hub=p['pl'], la=p['la'], lo=p['lo'], t=p['t'], w=p.get('w',''), f=p.get('f',[]), u=p.get('u'), ul=p.get('ul'), g=p['g'], tel=p.get('tel'), ap=p.get('ap')) for p in D['pois'] if p['k']==k]
 stages = [dict(n=s['n'], lab=s.get('lab') or str(s['n']), t=s['t'], h=s['h'], when=s['when'], what=s['what'], best=s['best'], intro=s['intro'], reg=ST2REG[s['n']], sw=seas(SEAS[s['n']][0]), sv=seas(SEAS[s['n']][1]), tref=ST2T.get(s['n'])) for s in D['stages'] if s['n'] > 0]
@@ -318,12 +344,32 @@ out = dict(meta=dict(version='2.0.0', built=CHK, lastChecked=CHK), regions=REG, 
 def pid(n):
     m = [p['id'] for p in pois if p['n'] == n]; assert len(m) == 1, (n, m); return m[0]
 out['nights'] = [dict(x, g=g(x['la'], x['lo'], x['pid']) if x['pid'] else f"https://www.google.com/maps/search/?api=1&query={x['la']},{x['lo']}") for x in IN.NIGHTS]
-for x in out['nights']: x.pop('pid')
+for x in out['nights']: x.pop('pid'); zusatz(x)
+alle = {x['n'] for x in camps + out['nights']}
+assert not (set(PL.P4N) | set(PL.AUS) | set(PL.KO) | set(PL.NATUR_ALT)) - alle, (set(PL.P4N) | set(PL.AUS) | set(PL.KO) | set(PL.NATUR_ALT)) - alle
 out['lese'] = [dict(x, vor=[pid(n) for n in x['vor']]) for x in IN.S]
 ids = {x['id'] for x in IN.S}; assert {k for s in IN.SEC for k in s[4]} == ids
 out['inland'] = [dict(t=s[0], f=s[1], i=s[2], st=[pid(n) for n in s[3]], ge=s[4]) for s in IN.SEC]
 out['ntips'] = IN.TIPS
 out['strecke'] = ST.bauen(out['nights'], camps)
+# Abstand zur Fahrstrecke (Luftlinie) für alles mit Etappe, ab 8 km als Abstecher ausgewiesen
+def linie(s):
+    i = a = o = 0; P = []
+    while i < len(s):
+        v = []
+        for _ in 'ao':
+            r = h = 0
+            while True:
+                b = ord(s[i]) - 63; i += 1; r |= (b & 31) << h; h += 5
+                if b < 32: break
+            v.append(~(r >> 1) if r & 1 else r >> 1)
+        a += v[0]; o += v[1]; P.append((a / 1e5, o / 1e5))
+    return P
+LIN = {e['i']: linie(e['g']) for e in out['strecke']['et']}
+for x in pois + camps:
+    if x.get('et'):
+        d = min(km(x['la'], x['lo'], a, o) for e in x['et'] for a, o in LIN[e])
+        if d >= 8: x['ab'] = round(d)
 json.dump(out, open(HERE / 'data.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 from collections import Counter
 print('Spots', len(spots), 'belegt', sum(s['ver'] for s in spots), 'gesperrt/Warnung', sum(1 for s in spots if s.get('no')), Counter(x for s in spots for x in s['sp']))

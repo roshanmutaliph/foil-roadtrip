@@ -65,6 +65,7 @@ function vReise(id) {
   <section class="fin"><h2>Und jetzt ihr</h2><div class="fg4">
    <a href="#inland"><i>${IC.buch}</i><b>Durchs Landesinnere</b><span>${DB.lese.length} Geschichten zum Lesen oder Vorlesen lassen, besondere Stopps und Schlafplätze für den Camper.</span></a>
    <a href="#strecke"><i>${IC.karte}</i><b>Etappen und Kilometer</b><span>${tsd(etKm(DB.strecke.et))} km auf echten Straßen: Fahrzeit, Straßenlage und Schlafplatz für jede Etappe.</span></a>
+   <a href="#natur"><i>${IC.natur}</i><b>Natur am Weg</b><span>${NAT.w.length} kleine Wanderungen und Ausflüge zu besonderen Orten, dazu ${NAT.s.length} Schlafplätze im Grünen.</span></a>
    <a href="#wahl"><i>${IC.wahl}</i><b>Zu zweit auswählen</b><span>Jede Person wischt für sich durch die Orte. Am Ende bleibt, was euch beiden gefällt.</span></a>
    <a href="#flug"><i>${IC.flug}</i><b>Route abfliegen</b><span>Satellitenbild mit echtem Gelände, vom Rif bis zur letzten Klippe.</span></a>
    <a href="#meer"><i>${IC.meer}</i><b>Aufs Meer schauen</b><span>Die Dünung von jetzt als Bild und Rauschen, mit Einschlaf-Timer.</span></a>
