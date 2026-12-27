@@ -2,7 +2,7 @@
 
 **https://roshanmutaliph.github.io/foil-roadtrip/**
 
-Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher Forecast für 148 Spots, 60 Aktivitäten und 126 Orte in den Städten, sieben Spaziergänge und eine Merkliste. Bis Dezember 2026 waren Karte und App zwei Seiten. Der alte Link mit `/app/` leitet weiter.
+Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher Forecast für 148 Spots, 60 Aktivitäten und 139 Orte in den Städten, sieben Spaziergänge und eine Merkliste. Bis Dezember 2026 waren Karte und App zwei Seiten. Der alte Link mit `/app/` leitet weiter.
 
 ## Aufbau
 
@@ -17,11 +17,12 @@ Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher
 
 - `#reise`: Startseite mit 23 Kapiteln, Fotos und einer Karte, auf der der Camper beim Scrollen mitfährt. `#reise/9` springt in ein Kapitel. Inhalte: `KAP` und `WEG` in `app/src/reise.js`.
 - `#flug`: 3D-Flug über Satellitenbild (Esri) und Höhendaten (Terrain Tiles bei AWS).
+- `#inland`: die Strecke durchs Landesinnere in acht Abschnitten mit Stopps, 16 Geschichten (`#lesen/glaoui`) und 29 Schlafplätzen (`#nacht/17`, auf der Karte `#karte/nacht`). `#inland/5` springt in einen Abschnitt. Inhalte mit Quellen: `app/src/inland.py`, Darstellung: `app/src/inland.js`.
 - `#wahl`: zu zweit durch die Orte wischen, Treffer landen in „Mein Plan“. Die Auswahl der anderen Person kommt vom selben Gerät oder über einen Link.
 - `#meer`: Dünung und Wind der aktuellen Stunde als Bild und Rauschen, mit Timer.
 - Karte: Ebene „Wind in Bewegung“, gemittelt aus den Windwerten der Spots in der Region.
 - Mein Plan: Reisepass mit Stempeln, Fotos für unterwegs sichern.
-- Fotos: 93 Bilder von Wikimedia Commons unter freier Lizenz, gepflegt in `app/src/fotos.py`, Nachweise auf der Seite unter `#bilder`. Sie liegen nicht im Repo, sondern werden von Wikimedia geladen.
+- Fotos: 113 Bilder von Wikimedia Commons unter freier Lizenz, gepflegt in `app/src/fotos.py`, Nachweise auf der Seite unter `#bilder`. Sie liegen nicht im Repo, sondern werden von Wikimedia geladen.
 
 ## Karte
 

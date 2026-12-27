@@ -97,7 +97,30 @@ F = {
  'bares': ('Cabo da Estaca - IMG 20260924 121430.jpg', 'D.Rovchak', B4, 'Estaca de Bares'),
  'cabo': ('Rocks in the sea, Cabo de Gata, Andalusia, Spain.jpg', 'Jebulon', SA4, 'Felsen am Cabo de Gata'),
  'leucate': ('Leucate - Beach 01.jpg', 'H. Zell', SA3, 'Küste bei Leucate'),
+ 'trilobit': ('Trilobite Kolihapeltis chlupaci.jpg', 'Kevin Walsh', B2, 'Trilobit Kolihapeltis vom Djebel Oufaten, Marokko'),
+ 'mosaik': ('Mosaic floor in Volubilis, Morocco.jpg', 'FuriousYogi', SA4, 'Mosaikboden in Volubilis'),
+ 'rissani': ('Ksar Abbar.jpg', 'Hmidanix', SA4, 'Tor des Ksar Abbar bei Rissani'),
+ 'khettara': ('Khettaras.jpg', 'Bernard Gagnon', SA3, 'Schächte der Khettaras bei Erfoud'),
+ 'igoudar': ("Passage et greniers individuels à l'intérieur de l'agadir de Tasguent.jpg", 'Emmanuel Roquette', SA4, 'Kammern in der Speicherburg Tasguent'),
+ 'tasguent': ('Agadir de Tasguent (cropped).jpg', 'Emmanuel Roquette', SA4, 'Speicherburg Tasguent'),
+ 'staelle': ('Royal Stables Meknes 2018 2.jpg', 'Steven Lek', SA4, 'Königliche Ställe in Meknès'),
+ 'sefrou': ('Sefrou,OuedAggai.jpg', 'Bertramz', SA3, 'Der Oued Aggaï in Sefrou'),
+ 'telouetd': ('Telouet 198903SS a.jpg', 'Luis Fernández García', SA4, 'Zederndecke im Palast von Telouet, 1989'),
+ 'mellah': ('Fez Mellah 03.jpg', 'Werner100359', SA4, 'Im Mellah von Fès'),
+ 'aouli': ("Miners' town, Ahouli.jpg", 'Drissbkd', SA4, 'Arbeiterhäuser in Aouli'),
+ 'azrouort': ('Akchmir Azrou rock.jpg', 'Mounir Neddi', SA4, 'Der Fels von Azrou'),
+ 'saghro': ('Djebel Saghro Tadaout n Tablah 1.jpg', 'Bernhard Holub', SA4, 'Felsnadeln im Jbel Saghro'),
+ 'rich': ('The Town Rich in Morocco 2011.jpg', 'Bjørn Christian Tørrissen', SA3, 'Die Kleinstadt Rich'),
+ 'idriss': ('Moulay Idriss, Maroc (318486164).jpg', 'Ninara', B2, 'Moulay Idriss'),
+ 'meski': ('Les ruines du Ksar Meski.jpg', 'Houssain tork', SA4, 'Ruinen des Ksar Meski'),
+ 'goulmima': ('Overlooking Goulmima-davidooms.jpg', 'David Ooms', B2, 'Blick über Goulmima'),
+ 'taourirt': ('Kasbah Taourirt in Ouarzazate 2011.jpg', 'Bjørn Christian Tørrissen', SA3, 'Kasbah Taourirt in Ouarzazate'),
+ 'studios': ('Atlas Corporation Studios-Ouarzazate.jpg', 'Yair Haklai', SA4, 'Kulissen der Atlas-Studios'),
+ 'zizs': ('Ziz Gorge Panorama - panoramio.jpg', 'Adrian Farwell', B3, 'Ziz-Schlucht'),
 }
+# Neue Stopps im Landesinneren nach Namen
+NAMEN = {'Moulay Idriss, die heilige Stadt': 'idriss', 'Geisterstadt Aouli': 'aouli', 'Tunnel der Legionäre': 'zizs', 'Blaue Quelle von Meski': 'meski', 'Fossilien-Werkstätten in Erfoud': 'trilobit', 'Ksar von Goulmima': 'goulmima', 'Kasbah Taourirt': 'taourirt', 'Atlas-Filmstudios': 'studios',
+ 'Altstadt von Sefrou': 'sefrou', 'Khettaras bei Jorf': 'khettara', 'Speicherburg Tasguent': 'tasguent', 'Mellah und Synagoge Aben Danan': 'mellah'}
 # Zuordnung: hub = Stadt, poi = genau dieser Ort, spot = genau dieser Spot, st = Etappe, reg = Region
 MAP = {
  'hub': {'Fès': 'gerberei', 'Meknès': 'meknes', 'Chefchaouen': 'chaouen', 'Taroudant': 'taroudant', 'Agadir': 'agadir', 'Essaouira': 'mogador', 'Rabat': 'rabat', 'Casablanca': 'casa', 'Tanger': 'tanger',
@@ -114,10 +137,15 @@ MAP = {
  'st': {2: 'taghazout', 3: 'skala', 4: 'asilah', 5: 'bolonia', 6: 'huelva', 7: 'ponta', 8: 'vicentina', 9: 'guincho', 10: 'peniche', 11: 'costanova', 12: 'lanzada', 13: 'fisterra', 14: 'bares', 15: 'leucate', 18: 'cabo'},
  'reg': {'ma-i': 'aitben', 'ma-s': 'imsouane', 'ma-n': 'mogador', 'es-a': 'bolonia', 'pt-s': 'ponta', 'pt-n': 'guincho', 'ga': 'cies', 'med': 'cabo'},
 }
+for p in json.loads(pathlib.Path(__file__).with_name('data.json').read_text(encoding='utf8'))['pois']:
+    if p['n'] in NAMEN: MAP['poi'][p['id']] = NAMEN.pop(p['n'])
+assert not NAMEN, NAMEN
+MAP['hub'] |= {'Goulmima': 'goulmima', 'Ouarzazate': 'taourirt', 'Sefrou': 'sefrou', 'Rissani': 'rissani', 'Jorf': 'khettara', 'Azrou': 'azrouort'}
+KLEIN = {'sefrou'}  # Original schmaler als 1920 Pixel
 out = {}
 for k, (f, a, l, c) in F.items():
     n = f.replace(' ', '_'); h = hashlib.md5(n.encode()).hexdigest()
-    out[k] = [f'{h[0]}/{h[:2]}/{urllib.parse.quote(n)}', a, l, c]
+    out[k] = [f'{h[0]}/{h[:2]}/{urllib.parse.quote(n)}', a, l, c] + ([[500, 960, 1280]] if k in KLEIN else [])
 used = {v for m in MAP.values() for v in m.values()}
 assert not used - set(F), used - set(F)
 pathlib.Path(__file__).with_name('fotos.json').write_text(json.dumps({'f': out, **MAP}, ensure_ascii=False, separators=(',', ':')), encoding='utf8')

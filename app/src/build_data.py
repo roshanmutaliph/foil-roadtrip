@@ -252,6 +252,15 @@ for i, a in enumerate(ACT):
     for k in ('how', 'pr', 'buy', 'h', 'tip', 'conflict', 'dq', 'ap'):
         if a.get(k): o[k] = a[k]
     pois.append(o)
+# ---------------------------------------------------------------- Landesinneres: neue Stopps, Geschichten, Übernachten (inland.py)
+import inland as IN
+for a in IN.STOPS:
+    link = g(a['la'], a['lo'], a['pid']) if a['pid'] else f"https://www.google.com/maps/search/?api=1&query={a['la']},{a['lo']}"
+    src = ([{'t': 'Google Maps', 'u': link}] if a['pid'] else []) + [{'t': dom(x), 'u': x} for x in a.get('u', [])]
+    o = dict(id=f'n{len([x for x in pois if x["id"][0]=="n"])}', n=a['n'], hub=a['hub'], reg='ma-i', la=round(a['la'], 5), lo=round(a['lo'], 5), g=link, c=a['c'], why=a['why'], best=a['best'], dur=a['dur'], kid=list(a['kid']), src=src, ver=len(src) > 1, chk=IN.CHK, off=1, neu=1)
+    for k in ('tip', 'h', 'pr', 'ap'):
+        if a.get(k): o[k] = a[k]
+    pois.append(o)
 for p in pois:
     if p['n'] in KIDS: p['kid'] = list(KIDS[p['n']]); p['c'] += '' if 'k' in p['c'] else 'k'
     m = MORE.get(p['n'])
@@ -304,6 +313,14 @@ stages = [dict(n=s['n'], lab=s.get('lab') or str(s['n']), t=s['t'], h=s['h'], wh
 out = dict(meta=dict(version='2.0.0', built=CHK, lastChecked=CHK), regions=REG, stages=stages, cities=CITY, temps=TEMP, spots=spots, pois=pois, routes=routes, rules=RULES,
            camps=camps, water=water, parking=svc('pk'), guides=svc('gd'), ferries=D['ferries'], ports=D['ports'], lines=D['lines'], tour=D['tour'],
            ms=[[m['n'], m['la'], m['lo'], m.get('dir',''), m.get('typ',''), m.get('len',''), m.get('lvl','')] for m in D['ms']])
+def pid(n):
+    m = [p['id'] for p in pois if p['n'] == n]; assert len(m) == 1, (n, m); return m[0]
+out['nights'] = [dict(x, g=g(x['la'], x['lo'], x['pid']) if x['pid'] else f"https://www.google.com/maps/search/?api=1&query={x['la']},{x['lo']}") for x in IN.NIGHTS]
+for x in out['nights']: x.pop('pid')
+out['lese'] = [dict(x, vor=[pid(n) for n in x['vor']]) for x in IN.S]
+ids = {x['id'] for x in IN.S}; assert {k for s in IN.SEC for k in s[4]} == ids
+out['inland'] = [dict(t=s[0], f=s[1], i=s[2], st=[pid(n) for n in s[3]], ge=s[4]) for s in IN.SEC]
+out['ntips'] = IN.TIPS
 json.dump(out, open(HERE / 'data.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 from collections import Counter
 print('Spots', len(spots), 'belegt', sum(s['ver'] for s in spots), 'gesperrt/Warnung', sum(1 for s in spots if s.get('no')), Counter(x for s in spots for x in s['sp']))
