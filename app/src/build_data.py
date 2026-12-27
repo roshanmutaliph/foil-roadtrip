@@ -352,6 +352,8 @@ ids = {x['id'] for x in IN.S}; assert {k for s in IN.SEC for k in s[4]} == ids
 out['inland'] = [dict(t=s[0], f=s[1], i=s[2], st=[pid(n) for n in s[3]], ge=s[4]) for s in IN.SEC]
 out['ntips'] = IN.TIPS
 out['strecke'] = ST.bauen(out['nights'], camps)
+import parken as PA
+out['pk'] = PA.bauen(pois, out['nights'], camps); out['pkk'] = dict(PA.KRIT, stand=PA.STAND)
 # Abstand zur Fahrstrecke (Luftlinie) für alles mit Etappe, ab 8 km als Abstecher ausgewiesen
 def linie(s):
     i = a = o = 0; P = []
