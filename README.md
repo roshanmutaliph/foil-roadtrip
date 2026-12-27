@@ -18,11 +18,13 @@ Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher
 - `#reise`: Startseite mit 23 Kapiteln, Fotos und einer Karte, auf der der Camper beim Scrollen mitfährt. `#reise/9` springt in ein Kapitel. Inhalte: `KAP` und `WEG` in `app/src/reise.js`.
 - `#flug`: 3D-Flug über Satellitenbild (Esri) und Höhendaten (Terrain Tiles bei AWS).
 - `#inland`: die Strecke durchs Landesinnere in acht Abschnitten mit Stopps, 16 Geschichten (`#lesen/glaoui`) und 29 Schlafplätzen (`#nacht/17`, auf der Karte `#karte/nacht`). `#inland/5` springt in einen Abschnitt. Inhalte mit Quellen: `app/src/inland.py`, Darstellung: `app/src/inland.js`.
+- `#parken`: 52 Parkplätze in Marokko mit Sicherheitsstufe, Begründung und Erfahrungsberichten (`#park/k23`, Karte `#karte/parken`). Inhalte und Stufen: `app/src/parken.py`, Darstellung: `app/src/parken.js`.
+- Bilder der Park- und Schlafplätze: `PLATZ` in `app/src/fotos.py` ordnet Fotos von Wikimedia Commons nach dem Namen zu. Ohne Eintrag zeigt die Seite ein Luftbild (Esri). Fotos von Park4Night und Google nicht übernehmen.
 - `#wahl`: zu zweit durch die Orte wischen, Treffer landen in „Mein Plan“. Die Auswahl der anderen Person kommt vom selben Gerät oder über einen Link.
 - `#meer`: Dünung und Wind der aktuellen Stunde als Bild und Rauschen, mit Timer.
 - Karte: Ebene „Wind in Bewegung“, gemittelt aus den Windwerten der Spots in der Region.
 - Mein Plan: Reisepass mit Stempeln, Fotos für unterwegs sichern.
-- Fotos: 113 Bilder von Wikimedia Commons unter freier Lizenz, gepflegt in `app/src/fotos.py`, Nachweise auf der Seite unter `#bilder`. Sie liegen nicht im Repo, sondern werden von Wikimedia geladen.
+- Fotos: 151 Bilder von Wikimedia Commons unter freier Lizenz, gepflegt in `app/src/fotos.py`, Nachweise auf der Seite unter `#bilder`. Sie liegen nicht im Repo, sondern werden von Wikimedia geladen.
 
 ## Karte
 

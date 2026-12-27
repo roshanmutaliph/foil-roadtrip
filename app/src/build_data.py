@@ -334,6 +334,9 @@ def zusatz(x):
     if x['n'] in PL.KO: x['ko'] = list(PL.KO[x['n']])
     if x['n'] in PL.NATUR_ALT: x['nat'] = 1
     return x
+import parken as PA
+for x in camps:
+    if x['n'] in PA.KORR: x['la'], x['lo'] = PA.KORR[x['n']]; x['g'] = f"https://www.google.com/maps/search/?api=1&query={x['la']},{x['lo']}"; x['ex'] = True
 camps = [zusatz(x) for x in camps]
 water = [dict(n=i['name'], reg=ST2REG[i['st']], la=i['locs'][0]['la'], lo=i['locs'][0]['lo'], t=i['txt'], w=i.get('warn') or '', u=i.get('src'), g=i['locs'][0]['g']) for i in D['items'] if i['k']=='water']
 def svc(k): return [dict(n=p['n'], hub=p['pl'], la=p['la'], lo=p['lo'], t=p['t'], w=p.get('w',''), f=p.get('f',[]), u=p.get('u'), ul=p.get('ul'), g=p['g'], tel=p.get('tel'), ap=p.get('ap')) for p in D['pois'] if p['k']==k]
@@ -341,6 +344,19 @@ stages = [dict(n=s['n'], lab=s.get('lab') or str(s['n']), t=s['t'], h=s['h'], wh
 out = dict(meta=dict(version='2.0.0', built=CHK, lastChecked=CHK), regions=REG, stages=stages, cities=CITY, temps=TEMP, spots=spots, pois=pois, routes=routes, rules=RULES,
            camps=camps, water=water, parking=svc('pk'), guides=svc('gd'), ferries=D['ferries'], ports=D['ports'], lines=D['lines'], tour=D['tour'],
            ms=[[m['n'], m['la'], m['lo'], m.get('dir',''), m.get('typ',''), m.get('len',''), m.get('lvl','')] for m in D['ms']])
+# Parkplätze: Stufe und Erfahrungen zum Bestand, danach die neuen Plätze (Nummern k0 bis k16 bleiben gleich)
+for x in out['parking']:
+    x['s'], x['gr'], x['er'], p4, x['q'] = PA.ALT.pop(x['n'])
+    if p4: x['p4'] = p4
+assert not PA.ALT, PA.ALT
+for a in PA.NEU:
+    x = {k: a[k] for k in ('n', 'hub', 't', 'w', 's', 'gr', 'er', 'q')}; x['la'], x['lo'] = round(a['la'], 5), round(a['lo'], 5)
+    x['f'] = [['Kosten', a['ko']]] + ([['Google', a['gg'].replace(' (', ' von 5, ').replace(')', ' Bewertungen')]] if a['gg'] else []) + [['Bewacht', a['bw']]]
+    x['g'] = g(a['la'], a['lo'], a['pid']) if a['pid'] else f"https://www.google.com/maps/search/?api=1&query={a['la']},{a['lo']}"
+    if a['p4']: x['p4'] = a['p4']
+    out['parking'].append(x)
+assert {x['hub'] for x in out['parking']} == set(PA.ORTE), {x['hub'] for x in out['parking']} ^ set(PA.ORTE)
+out['stufen'], out['pkregeln'], out['pkorte'] = PA.STUFEN, PA.REGELN, PA.ORTE
 def pid(n):
     m = [p['id'] for p in pois if p['n'] == n]; assert len(m) == 1, (n, m); return m[0]
 out['nights'] = [dict(x, g=g(x['la'], x['lo'], x['pid']) if x['pid'] else f"https://www.google.com/maps/search/?api=1&query={x['la']},{x['lo']}") for x in IN.NIGHTS]

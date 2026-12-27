@@ -117,7 +117,47 @@ F = {
  'taourirt': ('Kasbah Taourirt in Ouarzazate 2011.jpg', 'Bjørn Christian Tørrissen', SA3, 'Kasbah Taourirt in Ouarzazate'),
  'studios': ('Atlas Corporation Studios-Ouarzazate.jpg', 'Yair Haklai', SA4, 'Kulissen der Atlas-Studios'),
  'zizs': ('Ziz Gorge Panorama - panoramio.jpg', 'Adrian Farwell', B3, 'Ziz-Schlucht'),
+ 'plaz': ('Ain Azlitan, Fes, Morocco - panoramio (1).jpg', 'marsares', B3, 'Platz im Viertel Aïn Azliten in Fès'),
+ 'plazrou': ('Azrou city centre 3.jpg', 'Mounir Neddi', SA4, 'Im Zentrum von Azrou'),
+ 'plamri': ('Kasbah Amridil (52096211590).jpg', 'Jam Willem Doormembal', B2, 'Die Kasbah Amridil gleich nebenan'),
+ 'plabh': ('0488 marokko 2014 (25082695348).jpg', 'Heribert Bechen', B2, 'Blick auf den Ksar aus der Nähe des Stellplatzes'),
+ 'plabh2': ('Ksar of Ait-Ben-Haddou, Morocco (49078092807).jpg', 'Richard Allaway', B2, 'Blick vom Ort hinüber zum Ksar'),
+ 'pltar': ('One of the old entrances to Taroudant city.jpg', 'Omaima1997', SA4, 'Altes Stadttor in der Nähe'),
+ 'plsouk': ('Entrance to Agadir souk - Morocco, 2023.jpg', 'Melissamarzo', SA4, 'Eingang zum Souk El Had'),
+ 'pllib': ('Merzouga - 200501 - panoramio.jpg', 'nicola gasponi', B3, 'Lehmbau in Merzouga'),
+ 'plyoma': ('Chefchaouen, Morocco - panoramio.jpg', 'Ben Bender', SA3, 'Platz in der Nähe des Parkplatzes'),
+ 'plmek': ('Dar Kebira, Meknes, Morocco - panoramio (4).jpg', 'Ben Bender', SA3, 'Kutschen beim Mausoleum in Meknès'),
+ 'plhed': ('Square of destruction (5042342236).jpg', '16:9clue', B2, 'Place El Hedim, gleich um die Ecke'),
+ 'plgui': ('Still standing (50069670392).jpg', 'Pedro (Maia, Porto)', B2, 'Alte Mauer nahe Bab Guissa'),
+ 'plbouj': ('Place Boujloud.jpg', 'Maaroufiayoub', SA4, 'Place Boujloud mit parkenden Autos'),
+ 'plced': ('Massalitin (6408370911).jpg', 'Maxim Massalitin', SA2, 'Berberaffen auf einem Auto am Cèdre Gouraud'),
+ 'pltod': ('Province de Tinghir, Morocco - panoramio (1).jpg', 'Ben Bender', SA3, 'Todra-Schlucht'),
+ 'pldad': ('Dades Gorge 2005 (Rosino).jpg', 'Rosino', SA2, 'Blick auf die Serpentinen'),
+ 'plben': ('Marokko- Agadir- Taroudant - Stadttor - panoramio.jpg', 'Gottfried Hoffmann', B3, 'Stadttor von Taroudant'),
+ 'pltag': ('Alsa Bus in Taghazout.jpg', 'Hamza Izourane', SA4, 'Straße und Parkplätze in Taghazout'),
+ 'plleg': ('I love Legzira.jpg', 'Anass Sedrati', SA4, 'Strand von Legzira'),
+ 'plred': ('Bab Doukkala.jpg', 'Jklamo', SA3, 'Bab Doukkala in Essaouira, gleich nebenan'),
+ 'plmar': ('Essaouira - panoramio (173).jpg', 'Patrick Nouhailler', SA3, 'Stadtmauer am Parkplatz'),
+ 'plkou': ('Arset El Bilk, Marrakesh, Morocco - panoramio (7).jpg', 'karel291', B3, 'Koutoubia-Moschee'),
+ 'plrab': ('Rabat 10000, Morocco - panoramio (3).jpg', 'Ben Bender', SA3, 'Kasbah der Oudaïas über dem Fluss'),
+ 'pltan': ('Night Panorama Tangier Marokko.jpg', 'Herbert wie', SA4, 'Parkende Autos unterhalb der Medina von Tanger'),
+ 'plmer': ('Golden road.jpg', 'H.alhajji', SA4, 'Küstenstraße bei Merkala'),
+ 'plasi': ('Marokko2018-68 (41859362815).jpg', 'paigeproduction2012', SA2, 'Stadttor von Asilah'),
+ 'plnai': ('Parc National de Khenifiss 1.jpg', 'ZAINEB HACHAMI', SA4, 'Naila-Lagune'),
+ 'pltag2': ('Taghazout coast - 2026-02-02 02.jpg', '瑞丽江的河水', SA4, 'Taghazout vom Strand aus'),
+ 'plims': ('Imsouane beach Morocco 4.jpg', 'Mounir Neddi', SA4, 'Küste bei Imsouane'),
+ 'plval': ('Punta Paloma Beach.jpg', 'Antonio (Mijas)', SA2, 'Strand bei Punta Paloma'),
+ 'plfon': ('Fonte da Telha - Portugal (37326335321).jpg', 'Vitor Oliveira', SA2, 'Fonte da Telha'),
+ 'plliz': ('Praia da Foz do Lizandro - Portugal (4455255440).jpg', 'Vitor Oliveira', SA2, 'Strand Foz do Lizandro'),
+ 'plare': ('Foz do Arelho - Portugal (238240655).jpg', 'Vitor Oliveira', SA2, 'Uferpromenade in Foz do Arelho'),
+ 'plcam': ('Caminha (51025983908).jpg', 'Sergei Gussev', B2, 'Strand von Caminha am Abend'),
+ 'plpat': ('Panoramica playa de Patos - panoramio.jpg', 'joselomba', SA3, 'Praia de Patos in Nigrán'),
+ 'plmux': ('Muxía 03-03a2, praia Espiñeiro.jpg', 'Lameiro', SA4, 'Praia Espiñeiro in Muxía'),
+ 'plest': ('Estaca de Bares - panoramio (1).jpg', 'carrodeguas', SA3, 'Klippen an der Estaca de Bares'),
+ 'plave': ('20200203 Moliceiro 5494.jpg', 'Ray Swi-hymn', SA2, 'Brücke am Kanal in Aveiro'),
 }
+# Fotos aus der Nähe von Park- und Schlafplätzen nach Namen. Ohne Eintrag zeigt die Seite ein Luftbild
+PLATZ = {'Parking Aïn Azliten': 'plaz', 'Parking du Centre': 'plazrou', 'Camping Amridil': 'plamri', 'Stellplatz am Hotel': 'plabh', 'Parkplatz im Ort': 'plabh2', 'Parking Bab Targhount': 'pltar', 'Parking El Asswar': 'pltar', 'Parkplatz Souk El Had': 'plsouk', 'La Liberté': 'pllib', 'Parking Yoma': 'plyoma', 'Parkplatz an den Ruinen von Volubilis': 'volubilis', 'Parkplatz am Mausoleum Moulay Ismail': 'plmek', 'Parking Zine El Abidine': 'plhed', 'Parking Bab Guissa': 'plgui', 'Parking Bab Boujloud': 'plbouj', 'Parkplatz am Cèdre Gouraud': 'plced', 'Parkplatz in der Todra-Schlucht': 'pltod', 'Aussichtsparkplatz Dadès': 'pldad', 'Parking Benyara': 'plben', 'Parkplatz Tigidar': 'pltag', 'Legzira, Platz über dem Strand': 'plleg', 'Parking Rédouane': 'plred', 'Parking Bab Marrakech': 'plmar', 'Parking La Koutoubia': 'plkou', 'Parkplatz am Fluss Bouregreg': 'plrab', 'Parking Bab El Marsa': 'pltan', 'Parking Merkala': 'plmer', 'Bewachter Parkplatz Asilah': 'plasi', 'Naila-Lagune bei Akhfennir': 'plnai', 'Parkplatz am Südrand von Taghazout': 'pltag2', 'Camping Ocean Point, Imsouane': 'plims', 'Valdevaqueros Motorhome Spaces': 'plval', 'Fonte da Telha': 'plfon', 'Parkplatz Foz do Lizandro': 'plliz', 'Parque de Pernoita Foz do Arelho': 'plare', 'Parkplatz am Strand von Caminha': 'plcam', 'Strandparkplatz in Nigrán': 'plpat', 'Área de Autocaravanas de Muxía': 'plmux', 'Parkplatz am Leuchtturm Estaca de Bares': 'plest', 'Aveiro, Canal de São Roque': 'plave'}
 # Neue Stopps im Landesinneren nach Namen
 NAMEN = {'Moulay Idriss, die heilige Stadt': 'idriss', 'Geisterstadt Aouli': 'aouli', 'Tunnel der Legionäre': 'zizs', 'Blaue Quelle von Meski': 'meski', 'Fossilien-Werkstätten in Erfoud': 'trilobit', 'Ksar von Goulmima': 'goulmima', 'Kasbah Taourirt': 'taourirt', 'Atlas-Filmstudios': 'studios',
  'Altstadt von Sefrou': 'sefrou', 'Khettaras bei Jorf': 'khettara', 'Speicherburg Tasguent': 'tasguent', 'Mellah und Synagoge Aben Danan': 'mellah'}
@@ -141,11 +181,14 @@ for p in json.loads(pathlib.Path(__file__).with_name('data.json').read_text(enco
     if p['n'] in NAMEN: MAP['poi'][p['id']] = NAMEN.pop(p['n'])
 assert not NAMEN, NAMEN
 MAP['hub'] |= {'Goulmima': 'goulmima', 'Ouarzazate': 'taourirt', 'Sefrou': 'sefrou', 'Rissani': 'rissani', 'Jorf': 'khettara', 'Azrou': 'azrouort'}
-KLEIN = {'sefrou'}  # Original schmaler als 1920 Pixel
+MAP['pl'] = PLATZ
+_d = json.loads(pathlib.Path(__file__).with_name('data.json').read_text(encoding='utf8'))
+assert not set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}, set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}
+KLEIN = {'sefrou', 'plabh', 'pltan'}  # Original schmaler als 1920 Pixel
 out = {}
 for k, (f, a, l, c) in F.items():
     n = f.replace(' ', '_'); h = hashlib.md5(n.encode()).hexdigest()
-    out[k] = [f'{h[0]}/{h[:2]}/{urllib.parse.quote(n)}', a, l, c] + ([[500, 960, 1280]] if k in KLEIN else [])
+    out[k] = [f'{h[0]}/{h[:2]}/{urllib.parse.quote(n)}', a, l, c] + ([[500, 960, 1280]] if k in KLEIN else [[500, 960]] if k in ('pllib', 'plare') else [])
 used = {v for m in MAP.values() for v in m.values()}
 assert not used - set(F), used - set(F)
 pathlib.Path(__file__).with_name('fotos.json').write_text(json.dumps({'f': out, **MAP}, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
