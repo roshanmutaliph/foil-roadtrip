@@ -46,6 +46,12 @@ const IC = {
   play: I('<path d="M7 4.500 19.500 12 7 19.500Z"/>'), pause: I('<path d="M8.500 5v14M15.500 5v14"/>'), wind: I('<path d="M2.500 9H14a3 3 0 1 0-3-3M2.500 13.500H19a3 3 0 1 1-3 3M2.500 18H10"/>'),
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4M5.5 10 12 3.5l6.5 6.5"/></svg>',
 };
+/* Symbol in einem Knopf austauschen: altes blendet aus, neues ein (nicht bei reduzierter Bewegung) */
+function tausch(b, neu) {
+  const alt = $('svg:not(.raus)', b); if (alt && alt.outerHTML.replace(' class="rein"', '') === neu) return;
+  if (!alt || matchMedia('(prefers-reduced-motion:reduce)').matches) { b.innerHTML = neu; return; }
+  $$('.raus', b).forEach(x => x.remove()); alt.setAttribute('class', 'raus'); b.insertAdjacentHTML('beforeend', neu); b.lastElementChild.setAttribute('class', 'rein'); setTimeout(() => alt.remove(), 200);
+}
 const arrow = (d, t) => has(d) ? `<span style="display:inline-grid;transform:rotate(${Math.round(d + 180)}deg)" title="${esc(t || '')}">${IC.up}</span>` : '';
 
 /* ================= 2 Zustand ================= */
@@ -510,7 +516,7 @@ const MS = { // Form und Farbe je Ebene
   stage: () => '<circle cx="13" cy="13" r="10" fill="#0E2A3B" stroke="#fff" stroke-width="2"/><text x="13" y="17.5" text-anchor="middle" font-size="12.5" font-weight="700" font-family="sans-serif" fill="#fff">1</text>',
   nacht: v => `<rect x="2" y="2" width="22" height="22" rx="6" fill="${v ? '#0C3049' : '#4F4B8C'}" stroke="${v ? '#FFC27A' : '#fff'}" stroke-width="2.400"/><path d="M6 19 13 7l7 12Z" fill="none" stroke="${v ? '#FFC27A' : '#fff'}" stroke-width="2" stroke-linejoin="round"/><path d="m13 13-3.400 6h6.800Z" fill="${v ? '#FFC27A' : '#fff'}"/>`,
   camp: v => `<rect x="3" y="3" width="20" height="20" rx="4" fill="${v ? '#2E7D32' : '#4F4B8C'}" stroke="#fff" stroke-width="2"/><path d="M7 19 13 8l6 11Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`,
-  park: v => `<path d="M13 1.500 3.500 5v7.500c0 6 4 10 9.500 12 5.500-2 9.500-6 9.500-12V5Z" fill="${{ A: '#1D7F5F', B: '#2B6CB0', C: '#B26A00', D: '#B3261E' }[v] || '#4F4B8C'}" stroke="#fff" stroke-width="2"/><text x="13" y="17.500" text-anchor="middle" font-size="13" font-weight="700" font-family="sans-serif" fill="#fff">${v === 'D' ? '!' : 'P'}</text>`,
+  park: v => `<path d="M13 1.500 3.500 5v7.500c0 6 4 10 9.500 12 5.500-2 9.500-6 9.500-12V5Z" fill="${{ A: '#1F7457', B: '#2365A8', C: '#8E5403', D: '#B2271D' }[v] || '#4F4B8C'}" stroke="#fff" stroke-width="2"/><text x="13" y="17.500" text-anchor="middle" font-size="13" font-weight="700" font-family="sans-serif" fill="#fff">${v === 'D' ? '!' : 'P'}</text>`,
   guide: () => '<circle cx="13" cy="13" r="11" fill="#26323A" stroke="#fff" stroke-width="2"/><circle cx="13" cy="10" r="3.3" fill="#fff"/><path d="M7 19.5a6 6 0 0 1 12 0Z" fill="#fff"/>',
   water: () => '<path d="M13 2S4.5 11.5 4.5 16a8.5 8.5 0 0 0 17 0C21.5 11.5 13 2 13 2Z" fill="#2C7FA8" stroke="#fff" stroke-width="2"/>',
   ferry: () => '<rect x="2" y="4" width="22" height="18" rx="5" fill="#7A4B12" stroke="#fff" stroke-width="2"/><path d="M6 14h14l-2.5 4h-9ZM9 14v-4.5h8V14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>',
@@ -645,7 +651,7 @@ function regOfId(t, id) {
 }
 async function refresh(force) { const r = S.reg; if (!WX[r] || force) { if (!RUHE(S.tab) && S.tab !== 'karte') render(); await loadRegion(r, force); if (r !== S.reg) return; if (!RUHE(S.tab)) { S.h = nowIdx(WX[r]); if (S.tab === 'karte') { if (map) { map._paint(); map._vis(); map._wi.set(S.lay.wind); syncPanel(); } } else if (!$('.sheet')) render(); else { const o = $('#over').innerHTML && location.hash; VIEW[S.tab](); if (o) route(); } } } }
 function setReg(r) { S.reg = r; S.hub = ''; S.near = ''; S.h = 0; S.md = 0; mv = null; if (S.sport !== 'all' && !spotsOf(r).some(s => fits(s, S.sport))) S.sport = 'all'; regUi(r); keep(); if (WX[r]) S.h = nowIdx(WX[r]); render(); refresh(); scrollTo(0, 0); }
-function theme() { document.documentElement.dataset.theme = S.theme; if (S.theme === 'auto') delete document.documentElement.dataset.theme; const n = { auto: 'automatisch', light: 'hell', dark: 'dunkel' }[S.theme]; $('#bt').innerHTML = IC[{ auto: 'auto', light: 'sun', dark: 'moon' }[S.theme]]; $('#bt').setAttribute('aria-label', `Darstellung: ${n}. Wechseln`); $('meta[name=theme-color]').content = isDark() ? '#0A1C27' : '#F6FAFB'; $('#map')?.classList.toggle('dk', isDark()); map?._zf.alles(); }
+function theme() { document.documentElement.dataset.theme = S.theme; if (S.theme === 'auto') delete document.documentElement.dataset.theme; const n = { auto: 'automatisch', light: 'hell', dark: 'dunkel' }[S.theme]; tausch($('#bt'), IC[{ auto: 'auto', light: 'sun', dark: 'moon' }[S.theme]]); $('#bt').setAttribute('aria-label', `Darstellung: ${n}. Wechseln`); $('meta[name=theme-color]').content = isDark() ? '#0A1C27' : '#F6FAFB'; $('#map')?.classList.toggle('dk', isDark()); map?._zf.alles(); }
 
 document.addEventListener('click', e => {
   const same = e.target.closest('a[href^="#karte/"]'); if (same && same.getAttribute('href') === location.hash && map) { closeSheet(false); showOn(decodeURIComponent(location.hash.split('/')[1])); return; }

@@ -28,7 +28,7 @@ function shPark(k) {
 }
 /* Karte: alle Plätze in der Ebene „Parkplätze“, Farbe nach Stufe. Schon eingetragene Parkplätze nicht doppelt */
 function pkLayer(add) {
-  Object.entries(DB.pk).filter(([, x]) => !x.u && !DB.parking.some(c => dist(c.la, c.lo, x.la, x.lo) < .08)).forEach(([k, x]) => add('park', 'park', x.la, x.lo, `<h3 class="ln">${esc(x.n)}</h3><p>${sg(x.l)}</p><p><b>${PKS[x.s]}</b></p>${x.t ? `<p>${esc(x.t)}</p>` : ''}${x.w ? `<p class="sm">${esc(x.w)}</p>` : ''}<p><a href="#parkplatz/${k}">Details</a> ${ext(x.g, 'Google Maps')}</p>`, x.n, 'pk_' + k, 24).setIcon(schild('P', 24, 24, { fs: 13, bg: { A: '#1D7F5F', B: '#2B6CB0', C: '#9A5B00', D: '#B3261E' }[x.l] || '#5E7480' })).setZIndexOffset(-400));
+  Object.entries(DB.pk).filter(([, x]) => !x.u && !DB.parking.some(c => dist(c.la, c.lo, x.la, x.lo) < .08)).forEach(([k, x]) => add('park', 'park', x.la, x.lo, `<h3 class="ln">${esc(x.n)}</h3><p>${sg(x.l)}</p><p><b>${PKS[x.s]}</b></p>${x.t ? `<p>${esc(x.t)}</p>` : ''}${x.w ? `<p class="sm">${esc(x.w)}</p>` : ''}<p><a href="#parkplatz/${k}">Details</a> ${ext(x.g, 'Google Maps')}</p>`, x.n, 'pk_' + k, 24).setIcon(schild('P', 24, 24, { fs: 13, bg: { A: '#1F7457', B: '#2365A8', C: '#8E5403', D: '#B2271D' }[x.l] || '#5E7480' })).setZIndexOffset(-400));
 }
 /* Übersicht: alle Orte nach Region und Stadt */
 const PF = { '': 'Alle Orte', b: 'Bewacht oder mit Aufsicht', r: 'Nur mit dem Rad', o: 'Ohne Aufsicht oder offen' };

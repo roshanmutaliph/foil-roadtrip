@@ -1,6 +1,6 @@
 /* ================= Fahrstrecke: Etappen mit Kilometern, Fahrzeit, Straßenlage und Schlafplatz =================
    Inhalte: strecke.py. Etappen heißen #etappe/1 … und #karte/et0 …, Alternativen folgen am Ende der Liste */
-const etAll = [...DB.strecke.et, ...DB.strecke.alt], ZL = ['', 'Gut ausgebaut', 'Kurvig oder schmal', 'Vorher nachfragen'], ZC = ['', '#1D8F6C', '#D99000', '#C62F26'];
+const etAll = [...DB.strecke.et, ...DB.strecke.alt], ZL = ['', 'Gut ausgebaut', 'Kurvig oder schmal', 'Vorher nachfragen'], ZC = ['', '#1B8564', '#D89010', '#C83227'];
 const etKm = L => L.reduce((n, e) => n + e.km, 0), tsd = n => n.toLocaleString('de-DE');
 const etT = m => { const h = Math.floor(m / 60), r = m % 60; return [h && `${h} Std.`, r && `${r} Min.`].filter(Boolean).join(' '); };
 const etNr = n => n < DB.strecke.et.length ? String(n + 1) : 'Alternative';
