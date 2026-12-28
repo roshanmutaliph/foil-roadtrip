@@ -213,7 +213,7 @@ td{padding:6px 10px 6px 0;border-top:1px solid var(--line);white-space:nowrap}
 .stl em{font-style:normal;font-size:12.5px;font-weight:650;background:var(--go);color:#fff;border-radius:99px;padding:2px 9px;white-space:nowrap}.stl em.p{background:none;color:var(--ink);font-size:15px;padding:0}
 :root[data-theme=dark] .stl em:not(.p){color:#061722}
 #mp details>summary,.mpb details>summary{font-family:var(--disp);font-weight:560;font-size:18px;cursor:pointer;min-height:36px}
-.mpb .days{margin:0;padding:6px 0 8px}#mp .days{margin:0;padding:6px 0 8px}
+.mpb .days,#mp .days{margin:0 -6px;padding:6px 6px 8px}
 .lay .chip.main{background:var(--ink);color:var(--bg);border-color:var(--ink);opacity:1;font-weight:600}
 .mkw{display:grid;place-items:center}
 .stn{width:26px;height:26px;border-radius:50%;background:#0E2A3B;color:#fff;border:1.5px solid #fff;display:grid;place-items:center;font:700 13px/1 var(--ui);box-shadow:0 1px 4px rgba(0,0,0,.4)}
@@ -255,13 +255,13 @@ main{outline:none}
  .hero .tide{margin-top:0}
  .today{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:54px;padding:36px 0 60px}
  .wline{grid-column:1/-1;gap:8px 54px}
- .chips{margin:0;padding:14px 0}
+ .chips{margin:0 -8px;padding:14px 8px}
  .time{top:66px;margin:0;padding:12px 0 10px}
  .two{display:grid;grid-template-columns:270px minmax(0,1fr);gap:54px;align-items:start}
  .two aside{position:sticky;top:80px;padding-top:10px}
  .sp{grid-template-columns:minmax(0,1.15fr) minmax(0,1.6fr) 44px;align-items:center}.sp .vals{grid-column:2;grid-row:1;margin:0}.sp .heart{grid-column:3}
  .two aside .chips{flex-wrap:wrap;overflow:visible}
- .routes{margin:0;padding:6px 0 14px}
+ .routes{margin:0 -10px;padding:6px 10px 14px}
  .sheet{left:auto;top:0;bottom:0;width:min(520px,46vw);max-height:none;border-radius:0;padding:0 28px 40px;animation-name:side}
  @keyframes side{from{transform:translateX(50px);opacity:.4}}
  .sheet header{margin:0 -28px;padding:20px 18px 12px 28px}.tide.lt{margin:8px -28px 0;padding:16px 28px 10px}.tbl,.days{margin:0 -28px;padding-left:28px;padding-right:28px}
@@ -428,7 +428,7 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
 .sto b,.nts b{display:block;font-weight:600;font-size:16.500px;line-height:1.25}.sto small,.nts small{color:var(--mute);font-size:14px;line-height:1.35;display:block}.sto a:hover b,.nts a:hover b{text-decoration:underline;text-underline-offset:3px}
 .pf.mini{width:54px;height:54px;border-radius:4px;flex:none}
 .nts i{width:42px;height:42px;border-radius:9px;background:var(--soft);color:var(--mute);display:grid;place-items:center;flex:none}.nts i svg{width:24px;height:24px}.nts .wahl i{background:#0C3049;color:#FFC27A}.nts span{flex:1;min-width:0}.nts em{font-style:normal;font-size:12.500px;font-weight:650;background:var(--sand);color:var(--sand-ink);border-radius:4px;padding:3px 8px;white-space:nowrap}
-.lks{display:flex;gap:12px;overflow-x:auto;margin:22px -18px 0;padding:0 18px 8px;scroll-snap-type:x proximity;scroll-padding:18px;scrollbar-width:none}
+.lks{display:flex;gap:12px;overflow-x:auto;margin:16px -18px 0;padding:6px 18px 8px;scroll-snap-type:x proximity;scroll-padding:18px;scrollbar-width:none}
 .lk{position:relative;isolation:isolate;flex:0 0 min(330px,86%);height:300px;border-radius:6px;overflow:hidden;color:#fff;text-decoration:none;display:flex;align-items:flex-end;scroll-snap-align:start}.lk:only-child{flex-basis:100%}
 .lk .bg{z-index:-2}.lk::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,23,34,.05) 18%,rgba(6,23,34,.9) 78%)}
 .lk .tx{padding:16px;display:block}.lk small{display:block;font-size:13.500px;color:#FFC27A;font-weight:600}.lk b{display:block;font:600 24px/1.12 var(--disp);margin:4px 0 6px;text-wrap:balance}.lk .tx>span{font-size:15px;line-height:1.4;display:block}.lk em{font-style:normal;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;margin-top:8px;color:#8FE0BF}.lk em svg{width:16px;height:16px;stroke-width:2.3}.lk:hover b{text-decoration:underline;text-decoration-thickness:2px}
@@ -439,7 +439,7 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
  .il{margin:0 calc(50% - var(--vw)/2)}.il>section{padding-left:calc(var(--vw)/2 - 528px);padding-right:calc(var(--vw)/2 - 528px)}
  .ih{padding-bottom:64px;min-height:78svh}.ih .cr{left:calc(var(--vw)/2 - 528px);bottom:18px}
  .zl ol{margin:20px 0 0;padding:0 0 18px;flex-wrap:nowrap}.ab{padding-top:60px;scroll-margin-top:66px}.ab h2{font-size:44px}.abk .pf.kopf{margin:0 0 22px;aspect-ratio:3/1}
- .abg{grid-template-columns:1fr 1fr}.lks{margin:28px 0 0;padding:0}.lk{flex:1 1 0;height:320px}.lk:only-child{flex-basis:100%;height:300px}.tps{grid-template-columns:1fr 1fr}
+ .abg{grid-template-columns:1fr 1fr}.lks{margin:20px -10px 0;padding:8px 10px}.lk{flex:1 1 0;height:320px}.lk:only-child{flex-basis:100%;height:300px}.tps{grid-template-columns:1fr 1fr}
  .sheet.lesen{width:min(680px,60vw)}
 }
 @media (min-width:860px) and (max-width:1110px){.il>section{padding-left:32px;padding-right:32px}.ih .cr{left:32px}}
@@ -513,4 +513,31 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
  svg.rein{animation:rein .22s ease-out}svg.raus{animation:raus .18s ease-in forwards}
  @keyframes rein{from{opacity:0;transform:scale(.6);filter:blur(3px)}}
  @keyframes raus{to{opacity:0;transform:scale(.6);filter:blur(3px)}}
+}
+
+/* ================= Glas und Klick ================= */
+/* Kacheln: Glasschimmer folgt dem Mauszeiger, dazu etwas größer. Zeilen in Listen wachsen kaum, damit nichts springt. Logik: glas.js */
+:where(.btn,.chip,.cities button,.route,.lk,.days button,.wbt button,.fb button,.time .ic,.time .span,.bsw button,.obtn,.nts .kl,.wl .kl,.ic,.heart,.sp,.poi,.nts a:not(.kl),.sto a,.etl a,.wl li>a:first-child,.stl a,.week button,.stps button,.fg4 a,.zl a,.nav a){position:relative}
+x-glas{position:absolute;pointer-events:none;overflow:hidden;border-radius:inherit;--g:oklch(.5 .106 239/.17);--k:oklch(.5 .106 239/.3);--b:rgba(255,255,255,.85);
+ background:radial-gradient(circle max(90px,16vmin) at var(--mx,50%) var(--my,50%),var(--g),transparent);box-shadow:inset 0 0 0 1px var(--k),inset 0 1px 0 1px rgba(255,255,255,.5)}
+x-glas.hell{--g:rgba(255,255,255,.3);--k:rgba(255,255,255,.42);--b:rgba(255,255,255,.4)}
+x-glas.zeile{border-radius:10px;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--k) 55%,transparent)}
+x-glas::before{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 40%,var(--g) 45%,var(--b) 50%,var(--g) 55%,transparent 60%);transform:translateX(-75%);opacity:.8}
+x-glas.zeile::before{opacity:.4}
+/* Klick: Aufleuchten über der Kachel. Liegt auf der Seite selbst, damit es auch zu sehen ist, wenn sich die Ansicht sofort ändert */
+x-klick{position:fixed;z-index:1000;pointer-events:none;overflow:hidden;box-shadow:0 0 0 3px var(--kf,var(--sea));opacity:.55}
+x-klick::before{content:"";position:absolute;left:var(--mx);top:var(--my);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:var(--kf,var(--sea));opacity:.4}
+@media (prefers-reduced-motion:no-preference){
+ :is(.btn,.chip,.cities button,.route,.lk,.days button,.wbt button,.fb button,.time .ic,.time .span,.bsw button,.obtn,.nts .kl,.wl .kl,.ic,.heart){transition:scale .2s cubic-bezier(.2,.9,.3,1.3)}
+ :is(.sp,.poi,.nts a:not(.kl),.sto a,.etl a,.wl li>a:first-child,.stl a,.week button,.stps button,.fg4 a,.zl a,.nav a){transition:scale .2s ease-out}
+ x-glas{animation:glasein .18s ease-out}x-glas::before{animation:schimmer .75s ease-out forwards}
+ x-klick{animation:klick .5s ease-out forwards}x-klick::before{animation:welle .5s ease-out forwards}
+ @media (hover:hover){
+  :is(.btn,.chip,.cities button,.route,.lk,.days button,.wbt button,.fb button,.time .ic,.time .span,.bsw button,.obtn,.nts .kl,.wl .kl,.ic,.heart):hover{scale:1.045}:is(.route,.lk):not(#x):hover{scale:1.02}:is(.sp,.poi,.nts a:not(.kl),.sto a,.etl a,.wl li>a:first-child,.stl a,.week button,.stps button,.fg4 a,.zl a,.nav a):hover{scale:1.008}
+ }
+ :is(.btn,.chip,.cities button,.route,.lk,.days button,.wbt button,.fb button,.time .ic,.time .span,.bsw button,.obtn,.nts .kl,.wl .kl,.ic,.heart):active{scale:.95}:is(.route,.lk):not(#x):active{scale:.98}:is(.sp,.poi,.nts a:not(.kl),.sto a,.etl a,.wl li>a:first-child,.stl a,.week button,.stps button,.fg4 a,.zl a,.nav a):active:not(:has(.heart:active)){scale:.99}
+ @keyframes glasein{from{opacity:0}}
+ @keyframes schimmer{to{transform:translateX(75%)}}
+ @keyframes klick{from{opacity:1}to{opacity:0;box-shadow:0 0 0 9px var(--kf,var(--sea))}}
+ @keyframes welle{from{transform:scale(0)}to{transform:scale(1)}}
 }

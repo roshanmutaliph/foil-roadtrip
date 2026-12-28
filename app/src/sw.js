@@ -1,5 +1,5 @@
 /* Hält die Seite, den 3D-Baustein und gesehene Fotos bereit, damit alles auch ohne Netz startet. Kartenkacheln werden bewusst nicht gespeichert (OSM-Richtlinie). */
-const C='foil-stadt-v9',F='foil-fotos-v1',W='https://thumb.wikimedia.org/';
+const C='foil-stadt-v10',F='foil-fotos-v1',W='https://thumb.wikimedia.org/';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icons/icon-192.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('foil-stadt')).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 async function bild(q){const c=await caches.open(F),h=await c.match(q.url);if(h)return h;
