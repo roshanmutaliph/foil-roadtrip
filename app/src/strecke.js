@@ -41,6 +41,6 @@ function fahrLayer(PO) {
     if (!alt) L.polyline(P, { color: '#fff', weight: 8, opacity: .9, interactive: false }).addTo(G.fahr);
     L.polyline(P, { color: ZC[e.z], weight: alt ? 3 : 4.5, opacity: alt ? .75 : 1, dashArray: alt ? '3 8' : null, interactive: false }).addTo(G.fahr);
     L.polyline(P, { weight: 24, opacity: 0 }).bindPopup(`<h3 class="ln">${esc(e.von)} – ${esc(e.nach)}</h3><p><b>${e.km} km, ${etT(e.min)}</b></p><p>${zTag(e.z)}</p><p>${esc(e.zu)}</p>${p ? `<p class="sm"><b>Schlafen:</b> ${esc(p.n)}</p>` : ''}<p><a href="#etappe/${n + 1}">Alle Details</a></p>`, PO).addTo(G.fahr);
-    if (!alt) L.marker(P[Math.floor(P.length / 2)], { icon: L.divIcon({ className: 'mkw', html: `<div class="etp" style="border-color:${ZC[e.z]}">${n + 1} · ${e.km} km</div>`, iconSize: [86, 24], iconAnchor: [43, 12] }), interactive: false, keyboard: false }).addTo(map._fl); });
+    if (!alt) symbolAn(...P[Math.floor(P.length / 2)], schild(`${n + 1} · ${e.km} km`, 28 + 6 * `${n + 1}${e.km} km`.length, 23, { r: 11, ln: 2, bg: '#fff', fg: '#0E2A3B', rand: ZC[e.z] }), { interactive: false }).addTo(map._fl); });
 }
 function fahrMark(n) { if (map._em) map.removeLayer(map._em); map._em = L.polyline(gline(etAll[n]), { color: '#0E2A3B', weight: 13, opacity: .32, interactive: false }).addTo(map); map._em.bringToBack(); }

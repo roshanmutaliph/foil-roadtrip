@@ -897,14 +897,12 @@ td{padding:6px 10px 6px 0;border-top:1px solid var(--line);white-space:nowrap}
 #mp details>summary,.mpb details>summary{font-family:var(--disp);font-weight:560;font-size:18px;cursor:pointer;min-height:36px}
 .mpb .days{margin:0;padding:6px 0 8px}#mp .days{margin:0;padding:6px 0 8px}
 .lay .chip.main{background:var(--ink);color:var(--bg);border-color:var(--ink);opacity:1;font-weight:600}
-.dayp{display:inline-flex;align-items:center;justify-content:center;height:23px;padding:0 6px;border-radius:6px;background:#17653A;color:#fff;border:2px solid #fff;font:700 12.5px/1 var(--ui);white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.45)}
-.dayp.now{outline:3px solid #5BD0A3}.mkw{display:grid;place-items:center}
+.mkw{display:grid;place-items:center}
 .stn{width:26px;height:26px;border-radius:50%;background:#0E2A3B;color:#fff;border:1.5px solid #fff;display:grid;place-items:center;font:700 13px/1 var(--ui);box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.sat .lst,.dk .lst{stroke:#fff;stroke-opacity:.8}
 #mapv{position:relative;margin:0 -18px}
 #map{height:calc(100dvh - 58px - 74px - env(safe-area-inset-bottom));min-height:380px;background:var(--soft);font:inherit;z-index:1}
 .lay{position:absolute;z-index:450;left:0;right:0;top:0;padding:10px 60px 10px 12px;margin:0;pointer-events:none}
-.lay .chip{pointer-events:auto;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;gap:7px;box-shadow:0 2px 8px rgba(12,48,73,.14)}
+.lay .chip{pointer-events:auto;background:var(--panel);display:flex;align-items:center;gap:7px;box-shadow:0 2px 8px rgba(12,48,73,.14)}
 .lay .chip svg{width:17px;height:17px}
 .lay .chip[aria-pressed=false]{opacity:.72}
 .lay .chip[aria-pressed=true]{background:var(--panel);color:var(--ink)!important;border-color:var(--ink)}
@@ -913,16 +911,12 @@ td{padding:6px 10px 6px 0;border-top:1px solid var(--line);white-space:nowrap}
 .leaflet-popup-content h3{margin:0 16px 4px 0}.leaflet-popup-content p{margin:6px 0!important}
 .leaflet-container a{color:var(--sea-ink)}.leaflet-bar a{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
 .leaflet-control-attribution{font-size:11.5px!important;background:var(--glass)!important;color:var(--mute)}
-.mk{background:none;border:0}.mk svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
 .bsw{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px rgba(12,48,73,.2)}
 .bsw button{min-height:42px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--ink);font:600 15px var(--ui);cursor:pointer}
 .bsw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media(max-width:860px){.leaflet-bottom .bsw{margin-bottom:46px}}
 #mapv:has(.sat) .lay .chip[aria-pressed=false]{opacity:.9}
-/* Auf dem Satellitenbild hellere Linien, sonst gehen sie in Meer und Wüste unter */
 #map.sat{background:#0b2233}
-.sat .lfe{stroke:#FFC27A}.sat .ldw{stroke:#7FD6FF}.sat .ltr{stroke:#FF8CC6}
-.sat .lfe,.sat .ldw,.sat .ltr{filter:drop-shadow(0 0 2px rgba(0,0,0,.7))}
 .dk.osm .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightness(.92) contrast(.88) saturate(.7)}
 /* Suche */
 .srch{width:100%;border:0;border-bottom:2px solid var(--sea);background:none;padding:10px 0;font-size:20px;font-family:var(--disp);outline-offset:6px}
@@ -1143,7 +1137,7 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
 .etl b{display:block;font-weight:600;font-size:16.5px;line-height:1.25}.etl span small{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:13.5px;color:var(--mute);margin-top:3px}.etl .zk{font-weight:550;color:var(--mute)}
 .etl em{font-style:normal;font-weight:650;font-size:16.5px;text-align:right;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums}.etl em small{display:block;font-weight:450;font-size:13.5px;color:var(--mute)}
 .etz{display:flex;gap:34px}.etz b{display:block;font-family:var(--disp);font-size:29px;font-weight:600;line-height:1.15}.etz small{color:var(--mute);font-size:14px}
-.etp{display:inline-flex;align-items:center;justify-content:center;height:23px;padding:0 7px;border-radius:12px;background:#fff;color:#0E2A3B;border:2px solid;font:700 12px/1 var(--ui);white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+
 /* Natur am Weg, Schlafplätze mit Kommentaren */
 .nts li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.nts li>a:first-child{flex:1;min-width:0;border-bottom:0}
 .nts .kl{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}.nts .kl:hover{border-color:currentColor;text-decoration:none}
@@ -1178,7 +1172,7 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
 .nts i.pks,.pks{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none;font:700 17px/1 var(--ui);font-style:normal;color:#fff;background:#5E7480}.nts i.s3,.pks.s3{background:#1D7A5F}.nts i.s2,.pks.s2{background:#0F6A99}.nts i.s1,.pks.s1{background:var(--panel);color:var(--ink);border:2px solid #D99000}.nts i.s0,.pks.s0{background:#B3261E}.nts i.sx{background:var(--soft);color:var(--mute)}
 .pkl{display:flex;align-items:center;gap:12px;font-size:17px}.pkz{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}.pkz li{display:flex;align-items:center;gap:10px;font-size:15px}
 .pkd{margin-top:18px;background:var(--soft);border-radius:8px;padding:4px 16px}.pkd[open]{padding-bottom:16px}.pkd summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.pkv section{margin-top:28px}.pkv section h2{font-size:27px}
-.pkm .pks{width:24px;height:24px;border-radius:6px;font-size:13px;box-shadow:0 1px 3px #0006}.pkm .s1{background:#fff;color:#0C3049}.pkv .grp{scroll-margin-top:120px}
+.pkv .grp{scroll-margin-top:120px}
 /* Eine Farbskala für beide Parkansichten */
 .nts i.pA,.pks.pA{background:#1D7F5F}.nts i.pB,.pks.pB{background:#2B6CB0}.nts i.pC,.pks.pC{background:#9A5B00}.nts i.pD,.pks.pD{background:#B3261E}
 .chip[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}a.chip{text-decoration:none}.nts .sg{margin:4px 0 2px}
@@ -1726,14 +1720,16 @@ const MS = { // Form und Farbe je Ebene
 };
 const msv = (k, v, z = 26) => `<svg viewBox="0 0 26 26" width="${z}" height="${z}" aria-hidden="true">${MS[k](v)}</svg>`;
 let map, G, mk = {}, mv = null;
+// Kacheln schon während des Schiebens laden und einen breiteren Rand behalten, damit keine leeren Flächen erscheinen; Zwischenstufen beim Zoomen überspringen
+const KACHEL = { maxZoom: 19, keepBuffer: 4, updateWhenIdle: false, updateWhenZooming: false };
 // Satellit: Esri-Bilder mit Straßen und Ortsnamen. Wo die feinste Zoomstufe fehlt (Server antwortet durch blankTile=false mit 404), zeigt die Karte das nächstgröbere Bild vergrößert.
 function satLayer(map){
  const E='https://server.arcgisonline.com/ArcGIS/rest/services/',T='/MapServer/tile/{z}/{y}/{x}?blankTile=false',PX='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
  const p=map.createPane('namen');p.style.zIndex=250;p.style.pointerEvents='none';
- const img=L.tileLayer(E+'World_Imagery'+T,{maxZoom:19,errorTileUrl:PX,attribution:'Satellitenbild: <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics · Namen: Esri, HERE, Garmin, © OpenStreetMap'});
+ const img=L.tileLayer(E+'World_Imagery'+T,{...KACHEL,errorTileUrl:PX,attribution:'Satellitenbild: <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics · Namen: Esri, HERE, Garmin, © OpenStreetMap'});
  img.on('tileerror',({tile,coords:c})=>{const up=n=>{if(n>6||c.z<=n||!navigator.onLine)return;const k=2**n,u=`${E}World_Imagery/MapServer/tile/${c.z-n}/${c.y>>n}/${c.x>>n}?blankTile=false`,i=new Image();
   i.onload=()=>{tile.style.background=`url("${u}") ${(c.x%k)/(k-1)*100}% ${(c.y%k)/(k-1)*100}% / ${k*100}% ${k*100}%`};i.onerror=()=>up(n+1);i.src=u};up(1)});
- const ref=(n,o)=>L.tileLayer(E+'Reference/'+n+T,{pane:'namen',maxZoom:19,errorTileUrl:PX,...o});
+ const ref=(n,o)=>L.tileLayer(E+'Reference/'+n+T,{pane:'namen',...KACHEL,errorTileUrl:PX,...o});
  return L.layerGroup([img,ref('World_Transportation',{minZoom:10,opacity:.75}),ref('World_Boundaries_and_Places')]);
 }
 // Umschalter Karte | Satellit
@@ -1751,7 +1747,6 @@ function mbest(s) {
   const W = cur(); if (!W || !W.p[s.id] || s.no) return null; const D = daysOf(W), d = D[Math.min(S.md, D.length - 1)], from = S.md ? 0 : nowIdx(W), sp = SPORT[S.mf] && fits(s, S.mf) ? S.mf : 'all'; let r = null;
   for (let i = from; i < W.t.length; i++) { if (dayOf(W, i) !== d) continue; const v = score(W, s, sp, i); if (v != null && (!r || v > r.v)) r = { v, i }; } return r;
 }
-const icon = (k, v, z = 26) => L.divIcon({ className: 'mk', html: msv(k, v, z), iconSize: [z, z], iconAnchor: [z / 2, z / 2] });
 const wideMap = () => innerWidth >= 860;
 const stageMid = n => { const a = DB.spots.filter(s => s.st === n); return [a.reduce((x, s) => x + s.la, 0) / a.length, a.reduce((x, s) => x + s.lo, 0) / a.length]; };
 const eur = f => parseInt(f.seat) || 9999;
@@ -1771,21 +1766,21 @@ function panel() {
 }
 function vKarte(focus) {
   M.innerHTML = `<div id="mapv"><h1 class="vh">Karte</h1><aside id="mp" aria-label="Ebenen und Route">${panel()}</aside><div class="lay chips" role="group" aria-label="Ebenen"><button class="chip main" data-act="panel">${IC.filter}Ebenen und Route</button><a class="chip main weg" href="#weg">${IC.ort}Nächste 100 km</a><a class="chip main weg" href="#parken">${IC.park}Parken</a>${['fahr', 'natur', 'spot', 'act', 'poi', 'wind', 'camp', 'park', 'ferry'].map(k => `<button class="chip" data-lay="${k}" aria-pressed="${!!S.lay[k]}">${msv(k)}${LAY[k]}</button>`).join('')}</div><div id="map"></div></div>`;
-  map = L.map('map', { zoomControl: false, zoomSnap: .5 }); L.control.zoom({ position: 'bottomright' }).addTo(map); ortKnopf();
-  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+  const zf = new Flaeche({ padding: wideMap() ? .15 : .3 }); map = L.map('map', { zoomControl: false, zoomSnap: .5, renderer: zf }); map._zf = zf; map.on('move', zf.nach, zf); L.control.zoom({ position: 'bottomright' }).addTo(map); ortKnopf();
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { ...KACHEL, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
   $('#map').classList.toggle('dk', isDark());
-  baseSwitch(map, { osm: ['Karte', osm], sat: ['Satellit', satLayer(map)] }, S.base, 'bottomleft', k => { S.base = k; keep(); }); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Wetter: <a href="https://open-meteo.com/">Open-Meteo</a>');
+  baseSwitch(map, { osm: ['Karte', osm], sat: ['Satellit', satLayer(map)] }, S.base, 'bottomleft', k => { S.base = k; keep(); zf.alles(); }); map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Wetter: <a href="https://open-meteo.com/">Open-Meteo</a>');
   const PO = { maxWidth: Math.min(310, innerWidth - 60), autoPanPaddingTopLeft: wideMap() ? [366, 20] : [10, 74], autoPanPaddingBottomRight: [10, 20] };
   G = Object.fromEntries(Object.keys(LAY).map(k => [k, L.layerGroup()])); mk = {}; const WI = windLayer(map); map._wi = WI; const pf = k => k ? foto(k, 'pop', '300px') : '';
-  const add = (g, k, la, lo, pop, t, id, z) => { const m = L.marker([la, lo], { icon: icon(k, 0, z), title: t, alt: t, riseOnHover: true }).bindPopup(pop, PO); m.lay = g; if (g !== 'spot' && g !== 'act' && g !== 'poi' && g !== 'mkt') m.addTo(G[g]); mk[id] = m; return m; };
+  const add = (g, k, la, lo, pop, t, id, z) => { const m = symbolAn(la, lo, symbol(k, 0, z), { title: t }).bindPopup(pop, PO); m.lay = g; if (g !== 'spot' && g !== 'act' && g !== 'poi' && g !== 'mkt') m.addTo(G[g]); mk[id] = m; return m; };
   const lk = (u, t) => u ? ` ${ext(u, t || host(u))}` : '', h3 = (t, c = '') => `<h3 class="${c}">${esc(t)}</h3>`;
   DB.spots.forEach(s => add('spot', s.no ? 'no' : 'spot', s.la, s.lo, () => { const b = mbest(s), W = cur(); return `${pf(FO.spot[s.id])}${h3(s.n, 'wn')}${s.no ? `<p class="sig stop"><i></i>${/gesperrt|verboten/i.test(s.warn + s.txt) ? 'Gesperrt' : 'Warnung'}</p>` : b ? `<p>${S.md ? dayName(W, dayOf(W, b.i)) + ' am besten: ' : ''}${condText(W, s, b.i)}</p>` : ''}<p>${esc(s.txt)}</p>${s.no && s.warn ? `<p>${esc(s.warn)}</p>` : ''}${s.fd ? `<p class="sm"><b>${s.fd.lvl === 'A' ? 'Foil Drive' : 'eFoil'} vor Ort:</b> ${esc(s.fd.who || '')}</p>` : ''}${s.ex ? '' : '<p class="mute sm">Lage geschätzt, 1–2 km.</p>'}<p><a href="#spot/${s.id}">${s.no ? 'Details' : 'Forecast und Details'}</a>${lk(s.g, 'Google Maps')}</p>`; }, s.n, s.id));
   const today = (new Date().getDay() + 6) % 7 + 1, WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], dl = d => d.length === 7 ? 'täglich' : d.length > 4 ? `${WD[d[0] - 1]}–${WD[d[d.length - 1] - 1]}` : d.map(x => WD[x - 1]).join(' ');
-  DB.pois.forEach(p => { const g = p.nat ? 'natur' : p.act ? 'act' : p.d ? 'mkt' : 'poi', m = add(g, g, p.la, p.lo, () => `${pf(fPoi(p))}${h3(p.n, 'ln')}<p>${esc(p.why)}</p>${p.act ? `<p class="sm"><b>${p.dq ? '' : 'Etwa '}${durT(p.dur)}.</b>${p.pr ? ' Preis: ' + esc(p.pr) : ''}</p>` : ''}${p.d ? `<p class="sm"><b>${mday(p.d)}</b></p>` : ''}${p.kid && p.kid[0] === 2 ? `<p class="sm kd">${KID[2]}</p>` : ''}${pkPop(p)}<p><a href="#ort/${p.id}">Details</a>${lk(p.g, 'Google Maps')}</p>`, p.n, p.id, 24); if (p.d) m.setIcon(L.divIcon({ className: 'mkw', html: `<div class="dayp${p.d.includes(today) ? ' now' : ''}">${dl(p.d)}</div>`, iconSize: [60, 24], iconAnchor: [30, 12] })); });
-  DB.camps.forEach((c, i) => add('camp', 'camp', c.la, c.lo, `${h3(c.n)}<p><b>${esc(c.kt)}</b></p><p>${esc(c.au || c.t)}</p>${c.w ? `<p class="sm">${esc(c.w)}</p>` : ''}<p>${lk(kUrl(c), c.p4 ? '5 neueste Kommentare' : 'Neueste Bewertungen')}</p><p><a href="#platz/${i}">Details</a>${lk(c.g, 'Google Maps')}</p>`, c.n, 'c' + i, 22).setIcon(icon('camp', c.nat, 22)));
+  DB.pois.forEach(p => { const g = p.nat ? 'natur' : p.act ? 'act' : p.d ? 'mkt' : 'poi', m = add(g, g, p.la, p.lo, () => `${pf(fPoi(p))}${h3(p.n, 'ln')}<p>${esc(p.why)}</p>${p.act ? `<p class="sm"><b>${p.dq ? '' : 'Etwa '}${durT(p.dur)}.</b>${p.pr ? ' Preis: ' + esc(p.pr) : ''}</p>` : ''}${p.d ? `<p class="sm"><b>${mday(p.d)}</b></p>` : ''}${p.kid && p.kid[0] === 2 ? `<p class="sm kd">${KID[2]}</p>` : ''}${pkPop(p)}<p><a href="#ort/${p.id}">Details</a>${lk(p.g, 'Google Maps')}</p>`, p.n, p.id, 24); if (p.d) { const t = dl(p.d); m.setIcon(schild(t, 16 + 7.5 * t.length, 23, { fs: 12.5, ln: 2, bg: '#17653A', rand: p.d.includes(today) ? '#5BD0A3' : '#fff' })); } });
+  DB.camps.forEach((c, i) => add('camp', 'camp', c.la, c.lo, `${h3(c.n)}<p><b>${esc(c.kt)}</b></p><p>${esc(c.au || c.t)}</p>${c.w ? `<p class="sm">${esc(c.w)}</p>` : ''}<p>${lk(kUrl(c), c.p4 ? '5 neueste Kommentare' : 'Neueste Bewertungen')}</p><p><a href="#platz/${i}">Details</a>${lk(c.g, 'Google Maps')}</p>`, c.n, 'c' + i, 22).setIcon(symbol('camp', c.nat, 22)));
   DB.water.forEach((c, i) => add('water', 'water', c.la, c.lo, `${h3(c.n)}<p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}<p>${lk(c.g, 'Google Maps')}${lk(c.u)}</p>`, c.n, 'w' + i, 22));
-  DB.nights.forEach((c, i) => { const m = add('nacht', 'nacht', c.la, c.lo, `${h3(c.n, 'ln')}<p><b>${nArt(c)}, ${esc(c.pr)}</b></p><p>${esc(c.au || c.t)}</p>${c.w ? `<p class="sm">${esc(c.w)}</p>` : ''}<p>${lk(kUrl(c), c.p4 ? '5 neueste Kommentare' : 'Neueste Bewertungen')}</p><p><a href="#nacht/${i}">Details</a>${lk(c.g, 'Google Maps')}</p>`, c.n, 'b' + i, c.top ? 28 : 22); if (c.top) { m.setIcon(icon('nacht', 1, 28)); m.setZIndexOffset(400); } });
-  DB.parking.forEach((c, i) => { add('park', 'park', c.la, c.lo, () => `${fPl(c) ? pf(fPl(c)) : luft(c, 'pop', 17)}${h3(c.n, 'ln')}<p>${sg(c.s)}</p><p>${esc(c.gr)}</p>${c.w ? `<p class="sm">${esc(c.w)}</p>` : ''}<p><a href="#park/k${i}">Erfahrungen und Details</a>${lk(c.g, 'Google Maps')}</p>`, c.n, 'k' + i, 26).setIcon(icon('park', c.s, 26)).setZIndexOffset(-200); });
+  DB.nights.forEach((c, i) => { const m = add('nacht', 'nacht', c.la, c.lo, `${h3(c.n, 'ln')}<p><b>${nArt(c)}, ${esc(c.pr)}</b></p><p>${esc(c.au || c.t)}</p>${c.w ? `<p class="sm">${esc(c.w)}</p>` : ''}<p>${lk(kUrl(c), c.p4 ? '5 neueste Kommentare' : 'Neueste Bewertungen')}</p><p><a href="#nacht/${i}">Details</a>${lk(c.g, 'Google Maps')}</p>`, c.n, 'b' + i, c.top ? 28 : 22); if (c.top) { m.setIcon(symbol('nacht', 1, 28)); m.setZIndexOffset(400); } });
+  DB.parking.forEach((c, i) => { add('park', 'park', c.la, c.lo, () => `${fPl(c) ? pf(fPl(c)) : luft(c, 'pop', 17)}${h3(c.n, 'ln')}<p>${sg(c.s)}</p><p>${esc(c.gr)}</p>${c.w ? `<p class="sm">${esc(c.w)}</p>` : ''}<p><a href="#park/k${i}">Erfahrungen und Details</a>${lk(c.g, 'Google Maps')}</p>`, c.n, 'k' + i, 26).setIcon(symbol('park', c.s, 26)).setZIndexOffset(-200); });
   [['guide', DB.guides, 'g']].forEach(([k, l, x]) => l.forEach((c, i) => add(k, k, c.la, c.lo, `${h3(c.n, 'ln')}<p>${esc(c.t)}</p>${c.w ? `<p>${esc(c.w)}</p>` : ''}${c.tel ? `<p><a href="tel:${c.tel.replace(/ /g, '')}">${esc(c.tel)}</a></p>` : ''}${c.f.map(f => `<p class="sm"><b>${esc(f[0])}:</b> ${esc(f[1])}</p>`).join('')}<p>${c.ap && k === 'guide' ? '' : lk(c.g, 'Google Maps')}${lk(c.u, c.ul)}</p>${k === 'guide' ? '<p class="mute sm">Nummer und Lizenz nicht geprüft. Üblich sind 300 bis 600 DH pro Halbtag und Gruppe, Preis vorher klären.</p>' : ''}`, c.n, x + i, 22)));
   pkLayer(add);
   DB.ferries.forEach((f, i) => { const a = DB.ports[f.a], b = DB.ports[f.b]; const pop = `${h3(`${a.n} nach ${b.n}`)}<p>${esc(f.op)}, ${esc(f.dur)}, ${esc(f.dep)}</p><p><b>${esc(f.seat || 'Preis offen')}</b>${f.cab ? `, mit Kabine ${esc(f.cab)}` : ''}</p>${f.seat ? '<p class="sm">Einfache Fahrt für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 für Mitte April.</p>' : ''}${f.kid ? `<p class="sm">${esc(f.kid)}</p>` : ''}<p>${esc(f.note)}</p><p>${lk(f.url, f.op)}${lk(a.g, 'Hafen ' + a.n)}${lk(b.g, 'Hafen ' + b.n)}</p>`; L.polyline(f.pts, { className: 'lfe', color: '#7A4B12', weight: 3, opacity: .8 }).bindPopup(pop, PO).addTo(G.ferry); const c = f.pts[Math.floor(f.pts.length / 2)]; add('ferry', 'ferry', c[0], c[1], pop, `${a.n} nach ${b.n}`, 'f' + i, 24); });
@@ -1797,7 +1792,7 @@ function vKarte(focus) {
   DB.stages.forEach(s => { const p = mid[s.n], at = s.n === 18 ? [p[0] + .6, p[1]] : s.n <= 4 ? [p[0], p[1] + .9] : [p[0], p[1] - 1.1]; mk['e' + s.n] = L.marker(at, { icon: L.divIcon({ className: '', html: `<div class="stn">${s.lab}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: `Küstenabschnitt ${s.lab}: ${s.h}` }).bindPopup(`${h3(`${s.n > 14 ? 'Mittelmeer' : 'Küstenabschnitt'} ${s.lab}: ${s.h}`)}<p><b>${esc(s.when)}</b></p><p>${esc(s.intro)}</p><p class="sm">${esc(s.what)}. Beste Zeit: ${esc(s.best)}.</p><p><a href="#karte/e${s.n}">Hineinzoomen</a></p>`, PO).addTo(G.stage); });
   const put = (m, on) => { const g = G[m.lay]; on ? g.hasLayer(m) || g.addLayer(m) : g.hasLayer(m) && g.removeLayer(m); };
   map._paint = () => { // Filter und Bedingungen auf die Marker anwenden, ohne die Karte neu aufzubauen
-    DB.spots.forEach(s => { const m = mk[s.id], v = mbest(s)?.v ?? 0; if (!s.no && m._v !== v) { m._v = v; m.setIcon(icon('spot', v)); } put(m, mfit(s) && (!S.mgood || v >= 45)); });
+    DB.spots.forEach(s => { const m = mk[s.id], v = mbest(s)?.v ?? 0; if (!s.no && m._v !== v) { m._v = v; m.setIcon(symbol('spot', v >= 70 ? 70 : v >= 45 ? 45 : 0)); } put(m, mfit(s) && (!S.mgood || v >= 45)); });
     DB.pois.forEach(p => put(mk[p.id], (!S.mkid || p.c.includes('k')) && (!S.off || p.off))); };
   map._vis = () => { const z = map.getZoom(); Object.keys(LAY).forEach(k => { const on = S.lay[k] && z >= (LZ[k] || 0); on ? G[k].addTo(map) : map.removeLayer(G[k]); }); S.lay.fahr && z >= 7 ? map._fl.addTo(map) : map.removeLayer(map._fl); if (map._wv !== S.lay.wind) { map._wv = S.lay.wind; WI.set(S.lay.wind); } $$('[data-lay]').forEach(b => b.setAttribute('aria-pressed', String(!!S.lay[b.dataset.lay]))); };
   map._paint(); map.on('zoomend', map._vis); map.on('moveend', () => { mv = { reg: S.reg, c: map.getCenter(), z: map.getZoom() }; });
@@ -1827,6 +1822,53 @@ function showOn(id, now) {
 function syncPanel() { const el = $('#mp'); if (!el) return; const y = el.scrollTop, open = $$('details', el).map(d => d.open); el.innerHTML = panel(); $$('details', el).forEach((d, i) => { d.open = open[i]; }); el.scrollTop = y; const sh = $('.sheet .mpb'); if (sh) { const o = $$('details', sh).map(d => d.open); sh.innerHTML = panel(); $$('details', sh).forEach((d, i) => { d.open = o[i]; }); } }
 const shPanel = () => { sheet('Ebenen und Route', '', `<div class="mpb">${panel()}</div>`, ''); };
 
+
+/* ================= Zeichenfläche der Karte ================= */
+/* Symbole und Linien liegen auf einer einzigen Zeichenfläche statt als hunderte HTML- und SVG-Elemente. Beim Schieben bewegt der Browser nur noch dieses eine Bild.
+   Neu gezeichnet wird erst, wenn die Ansicht den vorgezeichneten Rand verlässt oder die Zoomstufe wechselt. */
+const FARBE = { lfe: { sat: '#FFC27A' }, ldw: { sat: '#7FD6FF' }, ltr: { sat: '#FF8CC6' }, lst: { sat: '#fff', dk: '#fff' } }; // hellere Linien auf Satellit und dunkler Karte
+const Flaeche = L.Canvas.extend({
+  options: { padding: .4, tolerance: 2 },
+  _update() {
+    const m = this._map; if (m._animatingZoom && this._bounds) return; const o = m.getPixelOrigin(), k = [m.getZoom(), o.x, o.y].join();
+    if (this._bounds && k === this._k && this._bounds.contains(this._sicht(.08))) return; this._k = k; L.Canvas.prototype._update.call(this);
+  },
+  _reset() { this._k = null; L.Canvas.prototype._reset.call(this); },
+  _sicht(r) { const m = this._map, s = m.getSize(), p = s.multiplyBy(r); return L.bounds(m.containerPointToLayerPoint(p.multiplyBy(-1)), m.containerPointToLayerPoint(s.add(p))); },
+  /* Während des Schiebens: nachzeichnen, bevor der Rand sichtbar wird */
+  nach() { if (this._map && !this._map._animatingZoom && this._bounds && !this._bounds.contains(this._sicht(0))) this._update(); },
+  alles() { if (!this._map) return; this._voll = true; this._redrawRequest ||= L.Util.requestAnimFrame(this._redraw, this); },
+  _redraw() { if (this._voll) { this._redrawBounds = null; this._voll = false; } L.Canvas.prototype._redraw.call(this); },
+  _initPath(l) { L.Canvas.prototype._initPath.call(this, l); this._neu = true; },
+  /* Reihenfolge: Linien unten, darüber Symbole von Nord nach Süd. Gilt für das Zeichnen und für das Antippen */
+  _draw() {
+    if (this._neu) { this._neu = false; const A = []; for (let o = this._drawFirst; o; o = o.next) A.push(o); const e = o => o.layer._hoch || 0, b = o => o.layer._hoch ? -o.layer._latlng.lat : 0; A.sort((x, y) => e(x) - e(y) || b(x) - b(y)); A.forEach((o, i) => { o.prev = A[i - 1] || null; o.next = A[i + 1] || null; }); this._drawFirst = A[0] || null; this._drawLast = A[A.length - 1] || null; }
+    L.Canvas.prototype._draw.call(this);
+  },
+  _fillStroke(g, l) { const o = l.options; if (!o.fill && !o.opacity) return; const f = FARBE[o.className], c = f && ((S.base === 'sat' && f.sat) || (isDark() && f.dk)); if (!c) return L.Canvas.prototype._fillStroke.call(this, g, l); const a = o.color; o.color = c; L.Canvas.prototype._fillStroke.call(this, g, l); o.color = a; },
+  _handleMouseHover(e, p) { L.Canvas.prototype._handleMouseHover.call(this, e, p); const t = this._hoveredLayer?.options.title || ''; if (this._container.title !== t) this._container.title = t; },
+});
+/* Jedes Symbol wird einmal gerastert und danach nur noch kopiert */
+const BILD = new Map();
+function bildVon(b) {
+  let x = BILD.get(b.key); if (x) return x.ok ? x : null; const R = 3, k = 3, c = document.createElement('canvas'), g = c.getContext('2d'); x = { c, w: b.w + 2 * R, h: b.h + 2 * R, ok: false }; BILD.set(b.key, x); c.width = x.w * k; c.height = x.h * k; g.scale(k, k); g.translate(R, R);
+  const fertig = () => { x.ok = true; map?._zf?.alles(); }; g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 2 * k; g.shadowOffsetY = k;
+  if (b.svg) { const i = new Image(); i.onload = () => { g.drawImage(i, 0, 0, b.w, b.h); fertig(); }; i.src = 'data:image/svg+xml,' + encodeURIComponent(b.svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); return null; }
+  const f = `700 ${b.fs}px "Schibsted Grotesk",system-ui,sans-serif`, los = () => { const r = b.r, ln = b.ln || 0; g.beginPath(); g.roundRect ? g.roundRect(ln / 2, ln / 2, b.w - ln, b.h - ln, r) : g.rect(ln / 2, ln / 2, b.w - ln, b.h - ln); g.fillStyle = b.bg; g.fill(); g.shadowColor = 'transparent'; if (ln) { g.lineWidth = ln; g.strokeStyle = b.rand; g.stroke(); } g.font = f; g.fillStyle = b.fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.t, b.w / 2, b.h / 2 + .5); fertig(); };
+  (document.fonts?.load(f) || Promise.resolve()).then(los, los); return null;
+}
+const symbol = (k, v, z = 26) => ({ key: [k, v, z].join('|'), svg: msv(k, v, z), w: z, h: z });
+const schild = (t, w, h, o) => ({ key: [t, w, h, o.bg, o.rand].join('|'), t, w, h, fs: 12, r: 6, fg: '#fff', ...o });
+/* Verhält sich wie ein Leaflet-Marker (Popup, setIcon, setZIndexOffset), zeichnet aber auf die Fläche */
+const Symbol_ = L.CircleMarker.extend({
+  options: { stroke: false, fill: true, fillOpacity: 0 }, _hoch: 1000,
+  setIcon(b) { this._b = b; this._radius = b.w / 2; if (this._map) this.redraw(); return this; },
+  setZIndexOffset(z) { this._hoch = 1000 + z; if (this._renderer) this._renderer._neu = true; return this; },
+  _updateBounds() { const b = this._b, t = 3; this._pxBounds = L.bounds(this._point.subtract([b.w / 2 + t, b.h / 2 + t]), this._point.add([b.w / 2 + t, b.h / 2 + t])); },
+  _containsPoint(p) { const b = this._b, t = L.Browser.mobile ? 6 : 1; return Math.abs(p.x - this._point.x) <= b.w / 2 + t && Math.abs(p.y - this._point.y) <= b.h / 2 + t; },
+  _updatePath() { const r = this._renderer; if (!r._drawing || this._empty()) return; const x = bildVon(this._b); if (x) { r._ctx.globalAlpha = 1; r._ctx.drawImage(x.c, Math.round(this._point.x - x.w / 2), Math.round(this._point.y - x.h / 2), x.w, x.h); } },
+});
+const symbolAn = (la, lo, b, o) => new Symbol_([la, lo], o).setIcon(b);
 /* ================= Fotos =================
    Bilder kommen von Wikimedia Commons (fotos.py). Fehlt ein Bild ohne Netz, bleibt die farbige Fläche mit Wellenmuster stehen. */
 const FO = JSON.parse(document.getElementById('fotos').textContent);
@@ -2032,17 +2074,18 @@ async function shFlug(arg) {
 /* ================= Wind auf der Karte ================= */
 /* Teilchen folgen dem Wind, der zwischen den Spots der Region gemittelt wird. Weiter als 90 km vom nächsten Spot zeichnet die Karte nichts. */
 function windLayer(map) {
-  const c = document.createElement('canvas'); c.className = 'wind'; const pn = map.createPane('wind'); pn.style.zIndex = 350; pn.style.pointerEvents = 'none'; pn.append(c); const g = c.getContext('2d'); let F = null, P = [], raf = 0, on = false, last = 0, w = 0, h = 0; const CELL = 26, L_ = L.DomUtil;
+  const c = document.createElement('canvas'); c.className = 'wind'; const pn = map.createPane('wind'); pn.style.zIndex = 350; pn.style.pointerEvents = 'none'; pn.append(c); const g = c.getContext('2d'); let F = null, P = [], raf = 0, warte = 0, on = false, last = 0, w = 0, h = 0; const CELL = 26, L_ = L.DomUtil;
   const idx = W => { if (!S.md) return nowIdx(W); const d = daysOf(W)[Math.min(S.md, daysOf(W).length - 1)]; return W.t.indexOf(d + 'T15:00'); };
   const field = () => { const W = cur(); F = null; g.clearRect(0, 0, w, h); L_.setPosition(c, map.containerPointToLayerPoint([0, 0])); if (!W || W.src === 'demo' || W.part === 'wind' || !REG[S.reg].st.length) return; const i = idx(W), Q = spotsOf(S.reg).filter(s => has(W.p[s.id]?.w[i]) && has(W.p[s.id].d[i])).map(s => { const p = map.latLngToContainerPoint([s.la, s.lo]), a = W.p[s.id].d[i] * Math.PI / 180, v = W.p[s.id].w[i]; return [p.x, p.y, -Math.sin(a) * v, Math.cos(a) * v]; }); if (!Q.length) return;
     const km = map.distance(map.containerPointToLatLng([0, h / 2]), map.containerPointToLatLng([w, h / 2])) / 1000 / w, R = 90 / km, nx = Math.ceil(w / CELL) + 1, ny = Math.ceil(h / CELL) + 1, a = new Float32Array(nx * ny * 3);
     for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { let su = 0, sv = 0, sw = 0, mn = 1e9; for (const q of Q) { const d2 = (q[0] - x * CELL) ** 2 + (q[1] - y * CELL) ** 2, ww = 1 / (d2 + 400); su += q[2] * ww; sv += q[3] * ww; sw += ww; if (d2 < mn) mn = d2; } const o = (y * nx + x) * 3; a[o] = su / sw; a[o + 1] = sv / sw; a[o + 2] = clamp(1.6 - 1.6 * Math.sqrt(mn) / R); } F = { a, nx, ny }; P = Array.from({ length: Math.min(700, Math.round(w * h / 900)) }, () => neu({})); };
   const neu = p => { p.x = Math.random() * w; p.y = Math.random() * h; p.n = 20 + Math.random() * 60; return p; };
-  const tick = t => { if (!on) return; raf = requestAnimationFrame(tick); if (!F || t - last < 32 || document.hidden) return; last = t; g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,.9)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; const sat = S.base === 'sat' || isDark(); g.lineWidth = 1.5; g.lineCap = 'round';
+  const los = () => { clearTimeout(warte); cancelAnimationFrame(raf); warte = setTimeout(() => { if (!on || map._animatingZoom) return; field(); if (F) raf = requestAnimationFrame(tick); }, 250); }, halt = () => { clearTimeout(warte); cancelAnimationFrame(raf); if (F) { F = null; g.clearRect(0, 0, w, h); } }; // steht still, solange die Karte sich bewegt
+  const tick = t => { if (!on || !F) return; raf = requestAnimationFrame(tick); if (t - last < 40 || document.hidden) return; last = t; g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,.9)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; const sat = S.base === 'sat' || isDark(); g.lineWidth = 1.5; g.lineCap = 'round';
     for (const p of P) { const o = (Math.round(p.y / CELL) * F.nx + Math.round(p.x / CELL)) * 3, u = F.a[o], v = F.a[o + 1], al = F.a[o + 2]; if (!(al > .03) || --p.n < 0) { neu(p); continue; } const x = p.x + u * .16, y = p.y + v * .16, s = Math.hypot(u, v); g.strokeStyle = sat ? `rgba(255,255,255,${.75 * al})` : `rgba(11,85,123,${.75 * al})`; if (s > 24) g.strokeStyle = `rgba(226,102,43,${.9 * al})`; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(x, y); g.stroke(); p.x = x; p.y = y; if (x < 0 || y < 0 || x > w || y > h) neu(p); } };
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2), s = map.getSize(); w = s.x; h = s.y; c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px'; g.setTransform(d, 0, 0, d, 0, 0); };
-  map.on('movestart zoomstart', () => { F = null; g.clearRect(0, 0, w, h); }); map.on('moveend', () => { if (on) field(); }); map.on('resize', () => { size(); if (on) field(); }); size();
-  return { set(v) { v = v && !matchMedia('(prefers-reduced-motion:reduce)').matches; if (v !== on) { on = v; if (on) raf = requestAnimationFrame(tick); else { cancelAnimationFrame(raf); g.clearRect(0, 0, w, h); } } if (on) field(); }, stop() { on = false; cancelAnimationFrame(raf); } };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, L.Browser.mobile ? 1 : 1.5), s = map.getSize(); w = s.x; h = s.y; c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px'; g.setTransform(d, 0, 0, d, 0, 0); };
+  map.on('movestart zoomstart', halt); map.on('moveend', los); map.on('resize', () => { size(); los(); }); size();
+  return { set(v) { v = v && !matchMedia('(prefers-reduced-motion:reduce)').matches; on = v; if (on) los(); else halt(); }, stop() { on = false; halt(); } };
 }
 
 /* ================= Bildnachweise und Offline-Fotos ================= */
@@ -2144,7 +2187,7 @@ function fahrLayer(PO) {
     if (!alt) L.polyline(P, { color: '#fff', weight: 8, opacity: .9, interactive: false }).addTo(G.fahr);
     L.polyline(P, { color: ZC[e.z], weight: alt ? 3 : 4.5, opacity: alt ? .75 : 1, dashArray: alt ? '3 8' : null, interactive: false }).addTo(G.fahr);
     L.polyline(P, { weight: 24, opacity: 0 }).bindPopup(`<h3 class="ln">${esc(e.von)} – ${esc(e.nach)}</h3><p><b>${e.km} km, ${etT(e.min)}</b></p><p>${zTag(e.z)}</p><p>${esc(e.zu)}</p>${p ? `<p class="sm"><b>Schlafen:</b> ${esc(p.n)}</p>` : ''}<p><a href="#etappe/${n + 1}">Alle Details</a></p>`, PO).addTo(G.fahr);
-    if (!alt) L.marker(P[Math.floor(P.length / 2)], { icon: L.divIcon({ className: 'mkw', html: `<div class="etp" style="border-color:${ZC[e.z]}">${n + 1} · ${e.km} km</div>`, iconSize: [86, 24], iconAnchor: [43, 12] }), interactive: false, keyboard: false }).addTo(map._fl); });
+    if (!alt) symbolAn(...P[Math.floor(P.length / 2)], schild(`${n + 1} · ${e.km} km`, 28 + 6 * `${n + 1}${e.km} km`.length, 23, { r: 11, ln: 2, bg: '#fff', fg: '#0E2A3B', rand: ZC[e.z] }), { interactive: false }).addTo(map._fl); });
 }
 function fahrMark(n) { if (map._em) map.removeLayer(map._em); map._em = L.polyline(gline(etAll[n]), { color: '#0E2A3B', weight: 13, opacity: .32, interactive: false }).addTo(map); map._em.bringToBack(); }
 /* ================= Natur am Weg und Schlafplätze im Detail =================
@@ -2259,7 +2302,7 @@ function shPark(k) {
 }
 /* Karte: alle Plätze in der Ebene „Parkplätze“, Farbe nach Stufe. Schon eingetragene Parkplätze nicht doppelt */
 function pkLayer(add) {
-  Object.entries(DB.pk).filter(([, x]) => !x.u && !DB.parking.some(c => dist(c.la, c.lo, x.la, x.lo) < .08)).forEach(([k, x]) => add('park', 'park', x.la, x.lo, `<h3 class="ln">${esc(x.n)}</h3><p>${sg(x.l)}</p><p><b>${PKS[x.s]}</b></p>${x.t ? `<p>${esc(x.t)}</p>` : ''}${x.w ? `<p class="sm">${esc(x.w)}</p>` : ''}<p><a href="#parkplatz/${k}">Details</a> ${ext(x.g, 'Google Maps')}</p>`, x.n, 'pk_' + k, 24).setIcon(L.divIcon({ className: 'pkm', html: pkI(x.l), iconSize: [24, 24], iconAnchor: [12, 12] })).setZIndexOffset(-400));
+  Object.entries(DB.pk).filter(([, x]) => !x.u && !DB.parking.some(c => dist(c.la, c.lo, x.la, x.lo) < .08)).forEach(([k, x]) => add('park', 'park', x.la, x.lo, `<h3 class="ln">${esc(x.n)}</h3><p>${sg(x.l)}</p><p><b>${PKS[x.s]}</b></p>${x.t ? `<p>${esc(x.t)}</p>` : ''}${x.w ? `<p class="sm">${esc(x.w)}</p>` : ''}<p><a href="#parkplatz/${k}">Details</a> ${ext(x.g, 'Google Maps')}</p>`, x.n, 'pk_' + k, 24).setIcon(schild('P', 24, 24, { fs: 13, bg: { A: '#1D7F5F', B: '#2B6CB0', C: '#9A5B00', D: '#B3261E' }[x.l] || '#5E7480' })).setZIndexOffset(-400));
 }
 /* Übersicht: alle Orte nach Region und Stadt */
 const PF = { '': 'Alle Orte', b: 'Bewacht oder mit Aufsicht', r: 'Nur mit dem Rad', o: 'Ohne Aufsicht oder offen' };
@@ -2392,7 +2435,7 @@ function regOfId(t, id) {
 }
 async function refresh(force) { const r = S.reg; if (!WX[r] || force) { if (!RUHE(S.tab) && S.tab !== 'karte') render(); await loadRegion(r, force); if (r !== S.reg) return; if (!RUHE(S.tab)) { S.h = nowIdx(WX[r]); if (S.tab === 'karte') { if (map) { map._paint(); map._vis(); map._wi.set(S.lay.wind); syncPanel(); } } else if (!$('.sheet')) render(); else { const o = $('#over').innerHTML && location.hash; VIEW[S.tab](); if (o) route(); } } } }
 function setReg(r) { S.reg = r; S.hub = ''; S.near = ''; S.h = 0; S.md = 0; mv = null; if (S.sport !== 'all' && !spotsOf(r).some(s => fits(s, S.sport))) S.sport = 'all'; regUi(r); keep(); if (WX[r]) S.h = nowIdx(WX[r]); render(); refresh(); scrollTo(0, 0); }
-function theme() { document.documentElement.dataset.theme = S.theme; if (S.theme === 'auto') delete document.documentElement.dataset.theme; const n = { auto: 'automatisch', light: 'hell', dark: 'dunkel' }[S.theme]; $('#bt').innerHTML = IC[{ auto: 'auto', light: 'sun', dark: 'moon' }[S.theme]]; $('#bt').setAttribute('aria-label', `Darstellung: ${n}. Wechseln`); $('meta[name=theme-color]').content = isDark() ? '#0A1C27' : '#F6FAFB'; $('#map')?.classList.toggle('dk', isDark()); }
+function theme() { document.documentElement.dataset.theme = S.theme; if (S.theme === 'auto') delete document.documentElement.dataset.theme; const n = { auto: 'automatisch', light: 'hell', dark: 'dunkel' }[S.theme]; $('#bt').innerHTML = IC[{ auto: 'auto', light: 'sun', dark: 'moon' }[S.theme]]; $('#bt').setAttribute('aria-label', `Darstellung: ${n}. Wechseln`); $('meta[name=theme-color]').content = isDark() ? '#0A1C27' : '#F6FAFB'; $('#map')?.classList.toggle('dk', isDark()); map?._zf.alles(); }
 
 document.addEventListener('click', e => {
   const same = e.target.closest('a[href^="#karte/"]'); if (same && same.getAttribute('href') === location.hash && map) { closeSheet(false); showOn(decodeURIComponent(location.hash.split('/')[1])); return; }

@@ -17,7 +17,7 @@ lcss = re.sub(r'url\((?!data:)[^)]*\)', 'none', (L / 'leaflet.css').read_text())
 rd = lambda n: (H / n).read_text(encoding='utf8')
 h = rd('index.src.html')
 for k, v in (('/*FONTS*/', fonts), ('/*LEAFLETCSS*/', lcss), ('/*CSS*/', rd('style.css')), ('/*DATA*/', rd('data.json').replace('</', '<\\/')),
-             ('/*LEAFLETJS*/', re.sub(r'//# sourceMappingURL.*', '', (L / 'leaflet.js').read_text())), ('/*APP*/', rd('app.js').replace('/*EXTRA*/', rd('reise.js') + rd('inland.js') + rd('strecke.js') + rd('natur.js') + rd('sicher.js') + rd('parken.js') + rd('weg.js'))), ('/*FOTOS*/', rd('fotos.json')), ('/*LAND*/', rd('land.json'))):
+             ('/*LEAFLETJS*/', re.sub(r'//# sourceMappingURL.*', '', (L / 'leaflet.js').read_text())), ('/*APP*/', rd('app.js').replace('/*EXTRA*/', rd('flaeche.js') + rd('reise.js') + rd('inland.js') + rd('strecke.js') + rd('natur.js') + rd('sicher.js') + rd('parken.js') + rd('weg.js'))), ('/*FOTOS*/', rd('fotos.json')), ('/*LAND*/', rd('land.json'))):
     assert h.count(k) == 1, k
     h = h.replace(k, v)
 ROOT = H.parent.parent
