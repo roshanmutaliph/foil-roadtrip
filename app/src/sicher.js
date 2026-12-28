@@ -4,13 +4,13 @@ IC.schild = I('<path d="M12 2.500 4 5.500v6c0 5 3.400 8.400 8 10 4.600-1.600 8-5
 const sg = s => `<span class="sg s${s}">${esc(DB.stufen[s][0])}</span>`;
 /* Luftbild: Kacheln um die Position. Fehlt die feine Stufe, wird die nächstgröbere geladen */
 const LUFT_N = 'Luftbild: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics';
-function luftK(la, lo, z) {
-  const n = 2 ** z, r = la * Math.PI / 180, X = (lo + 180) / 360 * n, Y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n, bx = Math.floor(X), by = Math.floor(Y), w = innerWidth < 860 ? 1 : 2; let h = '';
-  for (let j = -1; j <= 1; j++) for (let i = -w; i <= w; i++) h += `<img src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${by + j}/${bx + i}?blankTile=false" alt="" loading="lazy" decoding="async" style="left:calc(50% + ${((bx + i - X) * 256).toFixed(1)}px);top:calc(50% + ${((by + j - Y) * 256).toFixed(1)}px)">`;
+function luftK(la, lo, z, cl = '') { // nur Kacheln laden, die im Ausschnitt liegen
+  const n = 2 ** z, r = la * Math.PI / 180, X = (lo + 180) / 360 * n, Y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n, bx = Math.floor(X), by = Math.floor(Y), k = Math.min(1.5, innerWidth / 512), [rx, ry] = /mini/.test(cl) ? [.27, .27] : /pop/.test(cl) ? [.7, .3] : [k, k * .66], ab = (v, r) => Math.floor(v - r), bis = (v, r) => Math.floor(v + r); let h = '';
+  for (let j = ab(Y, ry) - by; j <= bis(Y, ry) - by; j++) for (let i = ab(X, rx) - bx; i <= bis(X, rx) - bx; i++) h += `<img src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${by + j}/${bx + i}?blankTile=false" alt="" loading="lazy" decoding="async" style="left:calc(50% + ${((bx + i - X) * 256).toFixed(1)}px);top:calc(50% + ${((by + j - Y) * 256).toFixed(1)}px)">`;
   return h;
 }
-const luft = (x, cl = '', nah = 18) => `<figure class="luft ${cl}" data-p="${x.la},${x.lo},${nah}" role="img" aria-label="Luftbild von ${esc(x.n)}"><div>${luftK(x.la, x.lo, nah)}</div><i aria-hidden="true"></i>${/mini/.test(cl) ? '' : `<figcaption>${LUFT_N}</figcaption>`}</figure>`;
-document.addEventListener('error', e => { const i = e.target, f = i.tagName === 'IMG' && i.closest('.luft'); if (!f) return; const [a, o, z] = f.dataset.p.split(',').map(Number), t = +(/tile\/(\d+)\//.exec(i.src) || [])[1]; if (t !== z) return; if (z <= 15) { f.classList.add('leer'); return; } f.dataset.p = `${a},${o},${z - 1}`; f.firstElementChild.innerHTML = luftK(a, o, z - 1); }, true);
+const luft = (x, cl = '', nah = 18) => `<figure class="luft ${cl}" data-p="${x.la},${x.lo},${nah}" role="img" aria-label="Luftbild von ${esc(x.n)}"><div>${luftK(x.la, x.lo, nah, cl)}</div><i aria-hidden="true"></i>${/mini/.test(cl) ? '' : `<figcaption>${LUFT_N}</figcaption>`}</figure>`;
+document.addEventListener('error', e => { const i = e.target, f = i.tagName === 'IMG' && i.closest('.luft'); if (!f) return; const [a, o, z] = f.dataset.p.split(',').map(Number), t = +(/tile\/(\d+)\//.exec(i.src) || [])[1]; if (t !== z) return; if (z <= 15) { f.classList.add('leer'); return; } f.dataset.p = `${a},${o},${z - 1}`; f.firstElementChild.innerHTML = luftK(a, o, z - 1, f.className); }, true);
 const fPl = x => FO.pl[x.n];
 /* Kopf eines Platzes: Foto aus der Nähe, darunter das Luftbild. Ohne Foto nur das Luftbild */
 const plBild = x => (fPl(x) ? `${foto(fPl(x), 'kopf', '(min-width:860px) 620px, 100vw', 1)}` : '') + luft(x, 'kopf') + `<p class="sm mute lt">${fPl(x) ? 'Oben ein Foto aus der Nähe, darunter der Platz von oben. ' : 'Der Platz von oben, ein freies Foto gibt es noch nicht. '}<a href="${esc(x.g)}" target="_blank" rel="noopener">Fotos von Gästen bei Google</a></p>`;
@@ -26,11 +26,11 @@ function vSicher(id) {
   M.innerHTML = `<div class="pg st pa">${pkTabs(1)}<h1>Sicher parken in Marokko</h1><p class="sub">${P.length} Plätze an Städten und Sehenswürdigkeiten, eingestuft nach Bewachung und Erfahrungsberichten.</p>
   <div class="chips wrapc" role="group" aria-label="Auswahl" style="margin-top:16px">${Object.entries(PKF).map(([k, v]) => `<button class="chip" data-f="pkf" data-v="${k}" aria-pressed="${f === k}">${v[0]} <span class="ct">${P.filter(([x]) => v[1](x)).length}</span></button>`).join('')}</div>
   <div class="acts" style="margin-top:12px"><a class="btn" href="#karte/parken">${IC.karte}Alle auf der Karte</a></div>
-  ${H.map(h => `<section id="pa-${esc(h)}"><h2>${esc(h)}</h2><ul class="sto">${L.filter(([x]) => x.hub === h).sort((a, b) => a[0].s.localeCompare(b[0].s)).map(([x, i]) => siRow(x, i, null, 0)).join('')}</ul></section>`).join('')}
+  ${teile(H.map(h => `<section id="pa-${esc(h)}"><h2>${esc(h)}</h2><ul class="sto">${L.filter(([x]) => x.hub === h).sort((a, b) => a[0].s.localeCompare(b[0].s)).map(([x, i]) => siRow(x, i, null, 0)).join('')}</ul></section>`), 3)}
   <section id="pa-stufen"><h2>So haben wir eingestuft</h2><dl class="tps">${Object.entries(DB.stufen).map(([k, v]) => `<div><dt>${sg(k)}</dt><dd>${esc(v[1])}</dd></div>`).join('')}</dl></section>
   <section><h2>Worauf es ankommt</h2><dl class="tps">${DB.pkregeln.map(t => `<div><dt>${esc(t[0])}</dt><dd>${esc(t[1])}${t[2].length ? ` <span class="sm mute">Quelle: ${t[2].map(q => ext(q[1], q[0])).join(', ')}</span>` : ''}</dd></div>`).join('')}</dl></section>
   <section class="sm mute"><p>Stand 28.12.2026. Grundlage sind Google-Rezensionen, Kommentare auf Park4Night, Foren und Reiseblogs. Wir waren nicht dort und haben niemanden angerufen. Die Stufe ist unsere Einschätzung und keine Garantie: Wächter wechseln, und für manche Plätze gibt es nur wenige Berichte.</p></section></div>`;
-  if (id) document.getElementById('pa-' + id)?.scrollIntoView({ behavior: 'instant' });
+  if (id) rest(); if (id) document.getElementById('pa-' + id)?.scrollIntoView({ behavior: 'instant' });
 }
 function shSicher(id) {
   const i = +String(id).replace('k', ''), x = DB.parking[i]; if (!x) return closeSheet();

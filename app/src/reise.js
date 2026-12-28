@@ -79,7 +79,7 @@ function vReise(id) {
     const n = clamp(Math.round(p), 0, KAP.length - 1); if (n !== kapNow) { kapNow = n; $$('.kn').forEach((a, j) => { a.classList.toggle('da', j <= n); a.classList.toggle('on', j === n); }); $('#rk').textContent = KAP[n][0]; $('#rj').textContent = KAP[n][5]; }
     $('.rmap').classList.toggle('vis', p > -.55); document.body.classList.toggle('dunkel', y0 > 40 && scrollY < innerHeight * .7); };
   const on = () => { if (!q) q = requestAnimationFrame(step); }; rzOff?.(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); rzOff = () => { removeEventListener('scroll', on); removeEventListener('resize', on); document.body.classList.remove('dunkel'); rzOff = null; };
-  step(); if (id) toKap(id, true);
+  if (id) { step(); toKap(id, true); } else on();
 }
 const topH = () => $('.top').offsetHeight;
 /* Farbverlauf in OKLCH mit Zwischenstufen, damit Blau nach Orange in der Mitte nicht grau wird. Der Farbton läuft immer über Rosa, nie über Grün; g regelt, wie kräftig */
@@ -228,10 +228,13 @@ function windLayer(map) {
 
 /* ================= Bildnachweise und Offline-Fotos ================= */
 function shBilder() {
-  sheet('Bildnachweise', `${Object.keys(FO.f).length} Fotos von Wikimedia Commons`, `<section style="border:0;padding-top:4px"><p>Alle Bilder stehen unter freier Lizenz. Die Seite zeigt sie zugeschnitten, sonst unverändert.</p><ul class="srcs" style="margin-top:12px">${Object.keys(FO.f).sort((a, b) => FO.f[a][3].localeCompare(FO.f[b][3], 'de')).map(k => `<li><b>${esc(FO.f[k][3])}</b><br><span class="sm">${credit(k)}</span></li>`).join('')}</ul></section>`);
+  rest();
+  sheet('Bildnachweise', `${Object.keys(FO.f).length} Fotos von Wikimedia Commons`, `<section style="border:0;padding-top:4px"><p>Alle Bilder stehen unter freier Lizenz. Die Seite zeigt sie zugeschnitten, sonst unverändert.</p><ul class="srcs" style="margin-top:12px">${teile(Object.keys(FO.f).sort((a, b) => FO.f[a][3].localeCompare(FO.f[b][3], 'de')).map(k => `<li><b>${esc(FO.f[k][3])}</b><br><span class="sm">${credit(k)}</span></li>`), 16)}</ul></section>`); bauen();
 }
 async function saveFotos(b) {
-  if (!('caches' in window)) return toast('Dieser Browser kann keine Fotos sichern'); const L = Object.keys(FO.f), C = await caches.open('foil-fotos-v1'); let n = 0, bad = 0; b.disabled = true;
+  if (!('caches' in window)) return toast('Dieser Browser kann keine Fotos sichern'); const L = Object.keys(FO.f); let n = 0, bad = 0; b.disabled = true;
+  try { const C = await caches.open('foil-fotos-v1');
   for (const k of L) { for (const w of [500, 960]) { const u = fUrl(k, w); try { if (!await C.match(u)) { const r = await fetch(u, { mode: 'cors' }); if (r.ok) await C.put(u, r); else bad++; } } catch (e) { bad++; } } b.lastChild.textContent = `${++n} von ${L.length} gesichert`; if (bad > 6) break; }
-  b.disabled = false; b.lastChild.textContent = bad ? 'Nicht alle Fotos geladen, noch einmal versuchen' : 'Fotos sind offline verfügbar'; if (!bad) navigator.storage?.persist?.();
+  } catch (e) { bad++; } finally { b.disabled = false; }
+  b.lastChild.textContent = bad ? 'Nicht alle Fotos geladen, noch einmal versuchen' : 'Fotos sind offline verfügbar'; if (!bad) navigator.storage?.persist?.();
 }

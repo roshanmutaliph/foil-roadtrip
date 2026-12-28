@@ -106,7 +106,7 @@ p{margin:0}
 .sig.stop{color:var(--stop)}.sig.stop i{border-radius:2px;background:var(--stop);transform:rotate(45deg);width:11px;height:11px}
 .hero .sig{color:var(--foam);font-size:inherit}#sum .sig{font-size:inherit}.hero .sig.go i{background:var(--win)}
 /* Zeitregler */
-.time{position:sticky;top:58px;z-index:500;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin:0 -18px;padding:10px 18px 8px;border-bottom:1px solid var(--line)}
+.time{position:sticky;top:58px;z-index:500;background:var(--panel);margin:0 -18px;padding:10px 18px 8px;border-bottom:1px solid var(--line)}
 .time .row{display:flex;align-items:center;gap:4px}
 .time .lab{flex:1;font-family:var(--disp);font-weight:560;font-size:19px}
 .time .ic{border:1px solid var(--line);background:var(--panel);border-radius:8px;width:44px;height:40px}
@@ -146,7 +146,7 @@ details.more>summary{padding:12px 0;font-weight:600;cursor:pointer;min-height:46
 .veil{position:fixed;inset:0;background:rgba(6,23,34,.42);z-index:900}
 .sheet{position:fixed;z-index:910;left:0;right:0;bottom:0;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--hoch);border-radius:16px 16px 0 0;box-shadow:var(--shade);padding:0 18px calc(26px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
-.sheet header{position:sticky;top:0;z-index:5;background:color-mix(in oklab,var(--hoch) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:0 -18px;padding:14px 10px 10px 18px;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:start}
+.sheet header{position:sticky;top:0;z-index:5;background:var(--hoch);margin:0 -18px;padding:14px 10px 10px 18px;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:start}
 .sheet header h2{font-size:27px;padding-top:4px}.sheet header h2.wn{font-weight:520}
 .sheet header p{color:var(--mute);font-size:15px}
 .sheet section{padding:18px 0;border-top:1px solid var(--line)}
@@ -324,7 +324,7 @@ main{outline:none}
 .cov .ct p{font-size:17.500px;margin-top:14px;max-width:44ch;text-wrap:pretty}
 .cov .acts,.rz .kl{margin-top:20px}
 .cov .cr{position:absolute;left:20px;bottom:12px}
-.rz .btn{background:rgba(6,23,34,.45);border-color:rgba(255,255,255,.55);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rz .btn{background:rgba(6,23,34,.6);border-color:rgba(255,255,255,.55);color:#fff}
 .rz .btn.main{background:#FFC27A;border-color:#FFC27A;color:#0C3049}
 .rw{position:relative}
 .rmap{position:sticky;top:calc(var(--t) + 10px);height:0;z-index:60;display:flex;justify-content:flex-end;padding-right:10px;pointer-events:none;opacity:0;transition:opacity .35s}
@@ -500,32 +500,32 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
 /* Weiche Ränder an waagerechten Listen: nur auf der Seite, auf der noch etwas kommt. Ohne scroll() bleibt der harte Rand */
 @property --rl{syntax:"<length>";inherits:false;initial-value:0px}
 @property --rr{syntax:"<length>";inherits:false;initial-value:0px}
-@keyframes rand{0%{--rl:0px;--rr:34px}12%{--rl:34px}88%{--rr:34px}100%{--rl:34px;--rr:0px}}
+@keyframes rand{0%{--rl:0px;--rr:34px}3%{--rl:34px;--rr:34px}97%{--rl:34px;--rr:34px}100%{--rl:34px;--rr:0px}}
 @supports (animation-timeline:scroll(self inline)){
  .chips,.days,.cities,.routes,.tbl,.lks,.zl ol{animation:rand linear both;animation-timeline:scroll(self inline);-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--rl),#000 calc(100% - var(--rr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--rl),#000 calc(100% - var(--rr)),transparent)}
  .chips.wrapc,.lks.eins{animation:none;-webkit-mask-image:none;mask-image:none}
  @media (min-width:860px){.cities,.two aside .chips{animation:none;-webkit-mask-image:none;mask-image:none}}
 }
-/* Symbolwechsel: altes Symbol blendet unscharf aus, neues ein. Ohne Bewegung wechselt es sofort */
+/* Symbolwechsel: altes Symbol blendet aus, neues ein. Ohne Bewegung wechselt es sofort */
 .ic>svg,.fb button>svg{grid-area:1/1}
 @media (prefers-reduced-motion:no-preference){
- .heart svg,.btn[data-win] svg{transition:fill-opacity .2s}
  svg.rein{animation:rein .22s ease-out}svg.raus{animation:raus .18s ease-in forwards}
- @keyframes rein{from{opacity:0;transform:scale(.6);filter:blur(3px)}}
- @keyframes raus{to{opacity:0;transform:scale(.6);filter:blur(3px)}}
+ @keyframes rein{from{opacity:0;transform:scale(.6)}}
+ @keyframes raus{to{opacity:0;transform:scale(.6)}}
 }
 
 /* ================= Glas und Klick ================= */
 /* Kacheln: Glasschimmer folgt dem Mauszeiger, dazu etwas größer. Zeilen in Listen wachsen kaum, damit nichts springt. Logik: glas.js */
 :where(.btn,.chip,.cities button,.route,.lk,.days button,.wbt button,.fb button,.time .ic,.time .span,.bsw button,.obtn,.nts .kl,.wl .kl,.ic,.heart,.sp,.poi,.nts a:not(.kl),.sto a,.etl a,.wl li>a:first-child,.stl a,.week button,.stps button,.fg4 a,.zl a,.nav a){position:relative}
 x-glas{position:absolute;pointer-events:none;overflow:hidden;border-radius:inherit;--g:oklch(.5 .106 239/.17);--k:oklch(.5 .106 239/.3);--b:rgba(255,255,255,.85);
- background:radial-gradient(circle max(90px,16vmin) at var(--mx,50%) var(--my,50%),var(--g),transparent);box-shadow:inset 0 0 0 1px var(--k),inset 0 1px 0 1px rgba(255,255,255,.5)}
+ box-shadow:inset 0 0 0 1px var(--k),inset 0 1px 0 1px rgba(255,255,255,.5)}
 x-glas.hell{--g:rgba(255,255,255,.3);--k:rgba(255,255,255,.42);--b:rgba(255,255,255,.4)}
 x-glas.zeile{border-radius:10px;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--k) 55%,transparent)}
+x-licht{position:absolute;left:-150px;top:-150px;width:300px;height:300px;background:radial-gradient(closest-side,var(--g),transparent);will-change:transform}
 x-glas::before{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 40%,var(--g) 45%,var(--b) 50%,var(--g) 55%,transparent 60%);transform:translateX(-75%);opacity:.8}
 x-glas.zeile::before{opacity:.4}
 /* Klick: Aufleuchten über der Kachel. Liegt auf der Seite selbst, damit es auch zu sehen ist, wenn sich die Ansicht sofort ändert */
-x-klick{position:fixed;z-index:1000;pointer-events:none;overflow:hidden;box-shadow:0 0 0 3px var(--kf,var(--sea));opacity:.55}
+x-klick{position:fixed;z-index:1000;pointer-events:none;overflow:hidden;box-shadow:0 0 0 4px var(--kf,var(--sea));opacity:.55}
 x-klick::before{content:"";position:absolute;left:var(--mx);top:var(--my);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:var(--kf,var(--sea));opacity:.4}
 @media (prefers-reduced-motion:no-preference){
  :is(.btn,.chip,.cities button,.route,.lk,.days button,.wbt button,.fb button,.time .ic,.time .span,.bsw button,.obtn,.nts .kl,.wl .kl,.ic,.heart){transition:scale .2s cubic-bezier(.2,.9,.3,1.3)}
@@ -538,6 +538,23 @@ x-klick::before{content:"";position:absolute;left:var(--mx);top:var(--my);width:
  :is(.btn,.chip,.cities button,.route,.lk,.days button,.wbt button,.fb button,.time .ic,.time .span,.bsw button,.obtn,.nts .kl,.wl .kl,.ic,.heart):active{scale:.95}:is(.route,.lk):not(#x):active{scale:.98}:is(.sp,.poi,.nts a:not(.kl),.sto a,.etl a,.wl li>a:first-child,.stl a,.week button,.stps button,.fg4 a,.zl a,.nav a):active:not(:has(.heart:active)){scale:.99}
  @keyframes glasein{from{opacity:0}}
  @keyframes schimmer{to{transform:translateX(75%)}}
- @keyframes klick{from{opacity:1}to{opacity:0;box-shadow:0 0 0 9px var(--kf,var(--sea))}}
+ @keyframes klick{from{opacity:1}to{opacity:0}}
  @keyframes welle{from{transform:scale(0)}to{transform:scale(1)}}
 }
+
+/* ================= Flüssig bleiben ================= */
+/* Scrollsperre hängt am offenen Blatt selbst: kein Blatt, keine Sperre. So kann sie nie hängen bleiben */
+body:has(.sheet){overflow:hidden}
+/* Abschnitte außerhalb des Bildschirms rechnet der Browser erst aus, wenn sie näher kommen */
+.pkv>section,.pa>section,.na>section,.st>section{margin-inline:-10px;padding-inline:10px}
+.pkv>section,.pa>section,.na>section,.st>section,.il>.ab{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.kp{content-visibility:auto}
+/* Beim direkten Sprung zu einem Abschnitt müssen alle Höhen stimmen */
+.sprung :is(section,.kp){content-visibility:visible}
+/* Unschärfe hinter Leisten kostet beim Scrollen jedes Bild. Am Handy deckende Leisten, am Rechner bleibt sie nur in der Kopfzeile */
+@media (max-width:859px){
+ .top,.nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in oklab,var(--panel) 97%,transparent)}
+ [data-tab=reise] .top,[data-tab=reise] .nav{background:rgba(9,36,55,.96)}
+}
+.srcs li{content-visibility:auto;contain-intrinsic-size:auto 48px}
+#ht{min-height:196px}@media (min-width:860px){#ht{min-height:270px}}
