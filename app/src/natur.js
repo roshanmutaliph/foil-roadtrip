@@ -30,6 +30,6 @@ function shPlatz(i) {
   sheet(esc(x.n), esc(x.kt), `${plBild(x)}<section style="border:0;padding-top:14px">${plWas(x)}${x.au && x.au !== x.t ? `<p style="margin-top:10px">${esc(x.t)}.</p>`.replace('..', '.') : ''}${x.w ? `<p class="note" style="margin-top:14px"><span><b>Achtung:</b> ${esc(x.w)}</span></p>` : ''}
    <dl class="kv" style="margin-top:16px">${E.length ? `<dt>Liegt an</dt><dd>${E.map(([e, n]) => `<a href="#etappe/${n + 1}">Etappe ${n + 1}, ${esc(e.von)} – ${esc(e.nach)}</a>`).join('<br>')}${x.ab ? `<br>Abstecher: ${x.ab} km neben der Route (Luftlinie)` : ''}</dd>` : ''}<dt>Koordinaten</dt><dd>${x.la.toFixed(5)}, ${x.lo.toFixed(5)}</dd></dl>
    <div class="acts" style="margin-top:16px"><a class="btn" href="${esc(x.g)}" target="_blank" rel="noopener">In Google Maps öffnen</a><a class="btn" href="#karte/c${i}">Auf der Karte zeigen</a>${x.u && !/park4night/.test(x.u) ? `<a class="btn" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(host(x.u))}</a>` : ''}</div></section>
-   ${plStimmen(x)}${pkBlock(x)}
+   ${plStimmen(x)}${siBlock(x)}
    ${nah.length ? `<section class="city"><h3>In der Nähe</h3><ul class="sto">${nah.map(([p, k]) => `<li><a href="#ort/${p.id}">${thumb(fPoi(p) || fHub(p.hub), 'mini')}<span><b>${esc(p.n)}</b><small>${kmT(k)} Luftlinie</small></span></a></li>`).join('')}</ul></section>` : ''}`, 'ln');
 }

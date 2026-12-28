@@ -60,12 +60,13 @@ let kapNow = -1, rzOff = null;
 function vReise(id) {
   const seen = store.get('fs-pass', []);
   M.innerHTML = `<div class="rz"><section class="cov">${foto('merzouga', 'bg', '100vw', 0, true)}<div class="ct"><h1>Von der Wüste immer weiter nach Norden</h1><p>Marokko bis Galicien mit Camper und Boards: ${KAP.length} Kapitel, ${DB.spots.length} Spots, ${DB.pois.length} Orte und Aktivitäten.</p>
-   <div class="acts"><a class="btn main" href="#reise/1">Losfahren</a><a class="btn" href="#flug">${IC.flug}Im 3D-Flug ansehen</a></div></div><p class="cr">${credit('merzouga')}</p></section>
+   <div class="acts"><a class="btn main" href="#reise/1">Losfahren</a><a class="btn" href="#flug">${IC.flug}Im 3D-Flug ansehen</a><a class="btn" href="#weg">${IC.ort}Nächste 100 km</a></div></div><p class="cr">${credit('merzouga')}</p></section>
   <div class="rw"><aside class="rmap"><div class="rin">${chart()}<p class="rs" aria-hidden="true"><b id="rk"></b><span id="rj"></span></p></div></aside><div class="rch">${KAP.map((k, i) => `<article class="kp" id="kp${i}" aria-labelledby="kh${i}">${foto(k[1], 'bg', '(min-width:860px) 64vw, 100vw')}<div class="tx"><h2 id="kh${i}">${esc(k[0])}</h2><p>${esc(k[2])}</p><div class="kl">${k[6].map(([t, h]) => `<a href="${esc(h)}">${esc(t)}</a>`).join('')}</div><p class="cr">${credit(k[1])}</p></div>${seen.includes(i) ? `<div class="kst" aria-label="Schon besucht">${stamp(i)}</div>` : ''}</article>`).join('')}</div></div>
   <section class="fin"><h2>Und jetzt ihr</h2><div class="fg4">
    <a href="#inland"><i>${IC.buch}</i><b>Durchs Landesinnere</b><span>${DB.lese.length} Geschichten zum Lesen oder Vorlesen lassen, besondere Stopps und Schlafplätze für den Camper.</span></a>
    <a href="#strecke"><i>${IC.karte}</i><b>Etappen und Kilometer</b><span>${tsd(etKm(DB.strecke.et))} km auf echten Straßen: Fahrzeit, Straßenlage und Schlafplatz für jede Etappe.</span></a>
-   <a href="#parken"><i>${IC.schild}</i><b>Sicher parken</b><span>${DB.parking.length} Parkplätze in Marokko nach Sicherheit eingestuft, mit Erfahrungsberichten und Bild.</span></a>
+   <a href="#sicher"><i>${IC.schild}</i><b>Sicher parken</b><span>${DB.parking.length} Parkplätze in Marokko nach Sicherheit eingestuft, mit Erfahrungsberichten und Bild.</span></a>
+   <a href="#weg"><i>${IC.ort}</i><b>Nächste 100 km</b><span>Mit eurem Standort: was auf der Straße vor euch kommt, von Schlafplatz bis Surfspot.</span></a>
    <a href="#natur"><i>${IC.natur}</i><b>Natur am Weg</b><span>${NAT.w.length} kleine Wanderungen und Ausflüge zu besonderen Orten, dazu ${NAT.s.length} Schlafplätze im Grünen.</span></a>
    <a href="#wahl"><i>${IC.wahl}</i><b>Zu zweit auswählen</b><span>Jede Person wischt für sich durch die Orte. Am Ende bleibt, was euch beiden gefällt.</span></a>
    <a href="#flug"><i>${IC.flug}</i><b>Route abfliegen</b><span>Satellitenbild mit echtem Gelände, vom Rif bis zur letzten Klippe.</span></a>

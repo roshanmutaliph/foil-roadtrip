@@ -18,7 +18,8 @@ Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher
 - `#reise`: Startseite mit 23 Kapiteln, Fotos und einer Karte, auf der der Camper beim Scrollen mitfährt. `#reise/9` springt in ein Kapitel. Inhalte: `KAP` und `WEG` in `app/src/reise.js`.
 - `#flug`: 3D-Flug über Satellitenbild (Esri) und Höhendaten (Terrain Tiles bei AWS).
 - `#inland`: die Strecke durchs Landesinnere in acht Abschnitten mit Stopps, 16 Geschichten (`#lesen/glaoui`) und 29 Schlafplätzen (`#nacht/17`, auf der Karte `#karte/nacht`). `#inland/5` springt in einen Abschnitt. Inhalte mit Quellen: `app/src/inland.py`, Darstellung: `app/src/inland.js`.
-- `#parken`: 52 Parkplätze in Marokko mit Sicherheitsstufe, Begründung und Erfahrungsberichten (`#park/k23`, Karte `#karte/parken`). Inhalte und Stufen: `app/src/parken.py`, Darstellung: `app/src/parken.js`.
+- `#parken`: zu jedem Ort der beste gefundene Tagesparkplatz für 6 m Länge und 2,80 m Höhe, mit Sicherheitsstufe, Fuß- oder Radminuten und Warnungen. `#parken/Fès` springt zu einer Stadt, `#parkplatz/fes1` öffnet einen Platz. Inhalte und Regeln: `app/src/parken.py`, Darstellung: `app/src/parken.js`.
+- `#sicher`: 52 Parkplätze in Marokko mit Sicherheitsstufe, Begründung und Erfahrungsberichten (`#park/k23`, Karte `#karte/parken`). Inhalte und Stufen: `app/src/sicher.py`, Darstellung: `app/src/sicher.js`.
 - Bilder der Park- und Schlafplätze: `PLATZ` in `app/src/fotos.py` ordnet Fotos von Wikimedia Commons nach dem Namen zu. Ohne Eintrag zeigt die Seite ein Luftbild (Esri). Fotos von Park4Night und Google nicht übernehmen.
 - `#wahl`: zu zweit durch die Orte wischen, Treffer landen in „Mein Plan“. Die Auswahl der anderen Person kommt vom selben Gerät oder über einen Link.
 - `#meer`: Dünung und Wind der aktuellen Stunde als Bild und Rauschen, mit Timer.
