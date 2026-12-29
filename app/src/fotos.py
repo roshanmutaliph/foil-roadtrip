@@ -154,6 +154,11 @@ F = {
  'plpat': ('Panoramica playa de Patos - panoramio.jpg', 'joselomba', SA3, 'Praia de Patos in Nigrán'),
  'plmux': ('Muxía 03-03a2, praia Espiñeiro.jpg', 'Lameiro', SA4, 'Praia Espiñeiro in Muxía'),
  'plest': ('Estaca de Bares - panoramio (1).jpg', 'carrodeguas', SA3, 'Klippen an der Estaca de Bares'),
+ 'swpass': ('Col du Ouano.jpg', 'Alexander Leisser', SA4, 'Flussschleife knapp unterhalb der Passhöhe, Dezember 2002'),
+ 'swkehr': ('Col du Ouano 02.jpg', 'Alexander Leisser', SA4, 'Straße am Tizi n’Ouano, Dezember 2002, damals noch ohne Asphalt'),
+ 'swnord': ('On the road north from Boulmane Dades - panoramio.jpg', 'Adrian Farwell', B3, 'Straße am Fluss im oberen Dadès-Tal, Mai 2010'),
+ 'swdorf': ('Dadès Valley.jpg', 'Bernard Gagnon', SA3, 'Dorf im oberen Dadès-Tal vor verschneiten Bergen'),
+ 'swtiss': ('Yassine11.jpg', 'Y-Bendaoudi', SA3, 'Dadès-Schlucht bei Tisdrine, April 2014'),
  'plave': ('20200203 Moliceiro 5494.jpg', 'Ray Swi-hymn', SA2, 'Brücke am Kanal in Aveiro'),
 }
 # Je ein Bild für einzelne Orte, Schlüssel = Orts-ID
@@ -192,7 +197,7 @@ MAP['hub'] = HUBS | MAP['hub']
 _d = json.loads(pathlib.Path(__file__).with_name('data.json').read_text(encoding='utf8'))
 assert not set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}, set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}
 assert not set(ORTE) - {p['id'] for p in _d['pois']}, set(ORTE) - {p['id'] for p in _d['pois']}
-KLEIN = {'sefrou', 'plabh', 'pltan'}  # Original schmaler als 1920 Pixel
+KLEIN = {'swpass', 'swkehr', 'sefrou', 'plabh', 'pltan'}  # Original schmaler als 1920 Pixel
 F = {k: v for k, v in F.items() if k not in OHNE}
 out = {}
 for k, (f, a, l, c) in F.items():

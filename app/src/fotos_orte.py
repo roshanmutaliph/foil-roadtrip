@@ -238,6 +238,8 @@ ORTE = {
  'sw_boug': ('View over Aït Bouguemez.jpg', 'İhsan Deniz Kılıçoğlu', 'CC BY-SA 3.0', 'Blick über das Tal Aït Bouguemez', None),
  'sw_rose': ('View down to Bou Tharar (17185495911).jpg', 'Mario Micklisch', 'CC BY 2.0', 'Blick hinunter nach Bou Tharar', None),
  'sw_ouan': ('Les montagnes de Tizin Ouano haut atlas entre le village Mesmrir et Agoudal.jpg', 'Siglowiki', 'CC BY-SA 3.0', 'Schlucht zwischen Msemrir und Agoudal', None),
+ 'sw_cany': ('Dades Gorge - High Level Panorama - panoramio.jpg', 'Adrian Farwell', 'CC BY 3.0', 'Blick in den Dadès-Canyon südlich von Msemrir', None),
+ 'sw_enge': ('Gorges du Dades North.jpg', 'Alexander Leisser', 'CC BY-SA 4.0', 'Engstelle der Dadès-Schlucht von Norden', [500, 960]),
  'sw_tisl': ('Lac-Tislit.JPG', 'Annelui', 'CC BY-SA 3.0', 'Bergsee Tislit mit Schneeresten', None),
  'sw_isli': ('Lac Isli (Maroc)-jfgornet.jpg', 'Jean-François Gornet', 'CC BY-SA 2.0', 'Bergsee Isli, Aufnahme von 1974', None),
  'sw_asso': ('IMG-20190728-WA0107 01.jpg', 'Ghitaelomari.1', 'CC BY-SA 4.0', 'Lehmdorf Assoul', [500, 960]),
@@ -246,4 +248,4 @@ ORTE = {
 HUBS = {'Ouzoud': 'sw_ouzo', 'Demnate': 'sw_ifri', 'Aït Bouguemez': 'sw_boug', 'Imilchil': 'sw_tisl', 'Agoudal': 'sw_ouan', 'Assoul': 'sw_asso', 'Alicante': 'm_barb', 'Cartagena': 'm_cart', 'Leucate': 'm_leuc', 'Valencia': 'm_cien', 'Granada': 'm_alha', 'Málaga': 'm_alcm', 'Ronda': 'm_rond', 'Nerja': 'm_balc', 'Altea': 'm_alte', 'Dénia': 'm_deni', 'Peñíscola': 'm_peni', 'Barcelona': 'm_sagr', 'Antequera': 'm_torc'}
 
 # Orte ohne freies Foto vom Ort selbst
-OHNE = {'sw_gher', 'p12', 'p17', 'p21', 'p28', 'p36', 'p37', 'p40', 'p41', 'p62', 'p66', 'p67', 'p69', 'p70', 'n3', 'n5', 'n6', 'n9', 'n11', 'n12', 'n33', 'n44', 'n47', 'n56', 'n57', 'n62', 'n65', 'a0', 'a1', 'a2', 'a8', 'a11', 'a12', 'a13', 'a14', 'a15', 'a18', 'a24', 'a28', 'a31', 'a37', 'a41', 'a52', 'nw3', 'nw4', 'nw8', 'nw10', 'nw25', 'm_jven', 'm_barc', 'm_esca', 'm_bale', 'm_vila', 'm_gile', 'm_natz', 'm_oliv', 'm_jave', 'm_camp', 'm_negr', 'm_fuen', 'm_este', 'm_capu', 'm_expo', 'm_casc', 'm_seix', 'm_povo', 'm_figu', 'm_ilha', 'm_plim', 'm_salv', 'm_mond', 'm_palb', 'm_moan'}
+OHNE = {'sw_gher', 'sw_msem', 'p12', 'p17', 'p21', 'p28', 'p36', 'p37', 'p40', 'p41', 'p62', 'p66', 'p67', 'p69', 'p70', 'n3', 'n5', 'n6', 'n9', 'n11', 'n12', 'n33', 'n44', 'n47', 'n56', 'n57', 'n62', 'n65', 'a0', 'a1', 'a2', 'a8', 'a11', 'a12', 'a13', 'a14', 'a15', 'a18', 'a24', 'a28', 'a31', 'a37', 'a41', 'a52', 'nw3', 'nw4', 'nw8', 'nw10', 'nw25', 'm_jven', 'm_barc', 'm_esca', 'm_bale', 'm_vila', 'm_gile', 'm_natz', 'm_oliv', 'm_jave', 'm_camp', 'm_negr', 'm_fuen', 'm_este', 'm_capu', 'm_expo', 'm_casc', 'm_seix', 'm_povo', 'm_figu', 'm_ilha', 'm_plim', 'm_salv', 'm_mond', 'm_palb', 'm_moan'}

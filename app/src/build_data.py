@@ -295,7 +295,7 @@ for a in SW.ORTE:
     link = 'https://www.google.com/maps/search/?api=1&query=' + (quote(a['n'] + ' Marokko') if a['ap'] else f"{a['la']},{a['lo']}")
     o = dict(id='sw_' + a['k'], act=1, nat=1, n=a['n'], hub=a['hub'], reg='ma-i', la=a['la'], lo=a['lo'], g=link, c='a' + a['c'] + ('k' if a['kid'][0] == 2 else ''), why=a['why'], how=a['how'], best=a['best'], dur=a['dur'], kid=list(a['kid']), src=[{'t': dom(x), 'u': x} for x in a['u']], ver=len(a['u']) > 1, chk=SW.CHK, off=1, neu=1)
     if a['c'] == 'g': del o['nat'], o['act']; o['c'] = o['c'][1:]
-    for k in ('tip', 'pr', 'ap'):
+    for k in ('tip', 'pr', 'ap', 'et'):
         if a[k]: o[k] = a[k]
     pois.append(o)
 assert not set(MI.KT) - {p['n'] for p in pois}, set(MI.KT) - {p['n'] for p in pois}
