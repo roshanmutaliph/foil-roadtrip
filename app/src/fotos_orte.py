@@ -230,10 +230,11 @@ ORTE = {
  'nw17': ('Parque Nacional de Doñana. La Rocina.jpg', 'Jose Luis Filpo Cabana', 'CC BY 3.0', 'Feuchtgebiet La Rocina', None),
  'nw32': ('366. Ezaro waterfall.jpg', 'Wolffoxylady', 'CC BY-SA 4.0', 'Wasserfall von Ézaro', None),
  'm_rote': ('Zona de les Rotes, Dénia.JPG', 'Joanbanjo', 'CC BY-SA 3.0', 'Küste an den Rotes', None),
+ 'a56': ('Museo Historia Natural (Santiago) (3).jpg', 'Jorjum', 'gemeinfrei', 'Löwe im Naturkundemuseum von Santiago', None),
  'p34': ('Ait Mansour.jpg', 'Moumouti', 'CC BY-SA 4.0', 'Palmen in der Aït-Mansour-Schlucht', [330]),
 }
 # Titelbild je Stadt oder Dorf
 HUBS = {'Alicante': 'm_barb', 'Cartagena': 'm_cart', 'Leucate': 'm_leuc', 'Valencia': 'm_cien', 'Granada': 'm_alha', 'Málaga': 'm_alcm', 'Ronda': 'm_rond', 'Nerja': 'm_balc', 'Altea': 'm_alte', 'Dénia': 'm_deni', 'Peñíscola': 'm_peni', 'Barcelona': 'm_sagr', 'Antequera': 'm_torc'}
 
 # Orte ohne freies Foto vom Ort selbst
-OHNE = {'p12', 'p17', 'p21', 'p28', 'p36', 'p37', 'p40', 'p41', 'p62', 'p66', 'p67', 'p69', 'p70', 'n3', 'n5', 'n6', 'n9', 'n11', 'n12', 'n33', 'n44', 'n47', 'n56', 'n57', 'n62', 'n65', 'a0', 'a1', 'a2', 'a8', 'a11', 'a12', 'a13', 'a14', 'a15', 'a18', 'a24', 'a28', 'a31', 'a37', 'a41', 'a52', 'a56', 'nw3', 'nw4', 'nw8', 'nw10', 'nw25', 'm_jven', 'm_barc', 'm_esca', 'm_bale', 'm_vila', 'm_gile', 'm_natz', 'm_oliv', 'm_jave', 'm_camp', 'm_negr', 'm_fuen', 'm_este', 'm_capu', 'm_expo', 'm_casc', 'm_seix', 'm_povo', 'm_figu', 'm_ilha', 'm_plim', 'm_salv', 'm_mond', 'm_palb', 'm_moan'}
+OHNE = {'p12', 'p17', 'p21', 'p28', 'p36', 'p37', 'p40', 'p41', 'p62', 'p66', 'p67', 'p69', 'p70', 'n3', 'n5', 'n6', 'n9', 'n11', 'n12', 'n33', 'n44', 'n47', 'n56', 'n57', 'n62', 'n65', 'a0', 'a1', 'a2', 'a8', 'a11', 'a12', 'a13', 'a14', 'a15', 'a18', 'a24', 'a28', 'a31', 'a37', 'a41', 'a52', 'nw3', 'nw4', 'nw8', 'nw10', 'nw25', 'm_jven', 'm_barc', 'm_esca', 'm_bale', 'm_vila', 'm_gile', 'm_natz', 'm_oliv', 'm_jave', 'm_camp', 'm_negr', 'm_fuen', 'm_este', 'm_capu', 'm_expo', 'm_casc', 'm_seix', 'm_povo', 'm_figu', 'm_ilha', 'm_plim', 'm_salv', 'm_mond', 'm_palb', 'm_moan'}
