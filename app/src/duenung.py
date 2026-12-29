@@ -1,0 +1,56 @@
+"""Lange Dünung für Foil Assist: Motor nur zum Reinfahren, danach frei auf dem Foil gleiten. Recherche vom 29.12.2026.
+b = 'A' Foiler oder Foil-Medien berichten von dort · 'B' lange Welle belegt, aber kein Foiler-Bericht gefunden
+Reihenfolge = Einschätzung für eine Reise im Frühling (Marokko) bis Sommer (Galicien). td = Tide fürs Foilen, falls anders als fürs Surfen."""
+FM = 'https://foil-magazine.com/greg-closier-amaury-dormet-foil-trip-maroc/'
+MO = 'https://mordu-podcast.com/blog/taghazout-surf-foil-spot-ultime'
+SM = 'https://www.surfmarket.org/'
+FP = 'https://forum.progressionproject.com/t/'
+DU = {
+ 'Imsouane, The Bay': dict(b='A', td='mh', len='bis etwa 1 km (Foil Magazine), sonst 150 bis 500 m',
+  wer='Greg Closier und Amaury Dormet waren mit dem Surf-Foil dort (Foil Magazine), ein Reisebericht im TONIC Mag zeigt Surf- und SUP-Foil in der Bucht.',
+  wie='Halbe Tide bis Hochwasser. Dann bricht die Welle kaum noch und läuft als langer, weicher Buckel in die Bucht. Bei Niedrigwasser meiden: hohler und voller Surfanfänger.',
+  acht='Von Oktober bis April sind über 200 Leute im Wasser möglich. Foilen ist laut Foil Magazine akzeptiert, wenn man Rücksicht nimmt; zu Foil Assist steht dort nichts.', src=[FM, 'https://www.tonicmag.com/news/2020/12/imsouane-surf-trip-with-friends/']),
+ 'Aghroud, Imi Ouaddar': dict(b='A', len='kurz, Länge nicht belegt',
+  wer='Der Podcast Mordu nennt Aghroud und Camel Beach als die beiden einfachen Surf-Foil-Strände bei Taghazout.',
+  wie='Kleiner bis mittlerer Swell, Hochwasser meiden. Camel Beach liegt geschützter und ist die Ausweichstelle, wenn es hier zu voll oder zu wild ist.',
+  acht='Gut zum Einfahren, aber keine lange Welle. Surfschulen im Wasser.', src=[MO]),
+ 'Baleal, Peniche': dict(b='A', len='50 bis 150 m',
+  wer='Im Progression-Project-Forum empfiehlt ein Foiler die Nordseite von Peniche zum Prone-Foilen: viele Strände und Points nebeneinander.',
+  wie='Läuft auch im Sommer. Die Bucht nimmt Nordwestswell weich auf; die Halbinsel hat fast immer eine windgeschützte Seite.',
+  acht='Im Sommer viele Surfschulen, also abseits der Peaks bleiben.', src=[FP + 'wing-and-prone-spots-in-portugal-summer/15515']),
+ 'Meia Praia, Lagos': dict(b='A', len='50 bis 150 m',
+  wer='Ein Foil-Video zeigt Surf-Foilen an den Stränden rund um Lagos und erwähnt gute lokale Foiler. Welche Strände es sind, steht nicht dabei.',
+  wie='Braucht Swell aus Süd bis Südost, Mittel- bis Hochwasser. Sommerwind aus Nordwest ist ablandig und hält die Fläche glatt.',
+  acht='Läuft nur manchmal. Ablandiger Wind: Akkureserve für den Rückweg lassen.', src=['https://www.youtube.com/watch?v=0XoDITnm4aI']),
+ 'Foz do Lizandro, Ericeira': dict(b='A', len='50 bis 150 m',
+  wer='Girls on Board und Fliteboard führen den Strand in ihren Foil-Listen. Das sind Übersichten, keine Fahrberichte.',
+  wie='An kleinen Tagen an der Flussmündung.', acht='Starke Seitenströmung.', src=['https://girlsonboard.pt/desporto/surf/a-febre-do-foil/', 'https://fliteboard.com/blogs/flitelab-news/top-10-foiling-destinations-in-europe']),
+ 'Lassarga, Ozeanseite': dict(b='A', len='bis fast 1 km bei großem Swell',
+  wer='Foil Magazine beschreibt die lange Rechte und Foil-Assist-Boards vor Ort. Ein Fahrbericht mit Foil Assist in der Welle ist es nicht.',
+  wie='November bis März. Sandgrund, der Wind weht meist ablandig.',
+  acht='Passt nicht zu dieser Reise: Ab April ist Windsaison. Der Betreiber schreibt, der Zugang sei seinen Gästen vorbehalten. Westsahara: Das Auswärtige Amt rät dringend ab.', src=['https://foil-magazine.com/dakhla-et-lassarga-un-paradis-pour-le-foil-et-les-sports-nautiques/', 'https://www.oceanvagabond.com/de/dakhla-marokko/surf-dakhla/']),
+ 'Buarcos, Figueira da Foz': dict(b='B', len='über 300 m, mit dem richtigen Swell mehrere Abschnitte am Stück',
+  wer='Ein Foiler schlägt die Welle im Progression-Project-Forum vor, weil sich die Abschnitte mit dem Foil verbinden ließen. Niemand hat dort bestätigt, sie so gefahren zu sein.',
+  wie='Swell aus West bis Nordwest ab etwa 1,5 m und 10 Sekunden, besser 13; mittlere Tide, Wind aus Nordost.',
+  acht='Flacher Fels und schnelle Abschnitte: erst vom Ufer ansehen und außen bleiben. Im Sommer reicht der Swell seltener.', src=[FP + 'has-somebody-foiled-buarcos-portugal/16472', 'https://surf-cams.com/spot/figueira-buarcos']),
+ 'Banana Point, Aourir': dict(b='B', len='50 bis 150 m, an guten Tagen bis 300 m',
+  wer='Kein Foiler-Bericht gefunden. Surfer beschreiben die Rechte als weich und füllig.',
+  wie='Kleiner bis mittlerer Swell, alle Tiden.', acht='Voll, dazu Fels im Untergrund. Nur früh und bei leerem Line-up.', src=[]),
+ 'Sidi Kaouki / Cap Sim „La Couronne“': dict(b='B', len='sehr lang, ohne Meterangabe',
+  wer='Kein Prone- oder Foil-Assist-Bericht gefunden, nur Wingfoiler.',
+  wie='Früh am Morgen, bevor der Nordwind einsetzt. Lange, weiche Rechte im Inneren.', acht='Abgelegen und ab Mittag sehr windig.', src=[]),
+ 'Mehdia bei Kenitra': dict(b='B', len='50 bis 150 m, an der Mole länger',
+  wer='Kein Foiler-Bericht gefunden.', wie='Nordwestswell, an der Mole entstehen lange rechte Wände.', acht='Bei Ebbe hohle Abschnitte.', src=[]),
+ 'Sidi Ifni': dict(b='B', len='lang, ohne Meterangabe',
+  wer='Kein Foiler-Bericht gefunden.', wie='Bei großem Swell läuft südlich des Hafens eine lange Welle.', acht='Fels im Untergrund, bei Niedrigwasser fürs Foil vermutlich zu flach.', src=['https://apprentisurfeur.com/articles/ou-surfer-au-maroc']),
+ 'Linha/Baía de Cascais': dict(b='B', len='lang laut Surfmarket, ohne Meterangabe',
+  wer='Kein Foiler-Bericht gefunden. Gemeint ist die Rechte „Bico“ in São Pedro do Estoril, einige Kilometer östlich des Kartenpunkts; Longboarder mögen sie, weil sie weich läuft.',
+  wie='Swell aus West bis Südwest, Niedrig- bis Mittelwasser, Nordwind.', acht='Oft über 40 Surfer, Fels und Sand. Nur an leeren Tagen.', src=[SM + 'en/spots/europe/portugal/sao-pedro-do-estoril-bico']),
+ 'Doniños, Ferrol': dict(b='B', len='50 bis 150 m',
+  wer='Kein Foiler-Bericht gefunden. Von den galicischen Stränden passt er im Sommer am ehesten.',
+  wie='Läuft ab wenig Swell; viel Platz auf fast 2 km Strand.', acht='Die Quellen sind uneinig: weich laut Surfguides, bei Ebbe hohl laut WannaSurf.', src=['https://www.paxinasgalegas.es/fiestas/las-mejores-playas-para-hacer-surf-en-galicia-per42.html']),
+ 'Ponte Pedrido, Ría de Betanzos': dict(b='B', len='bis fast 1 km',
+  wer='Kein Foiler-Bericht gefunden. Longboarder feiern hier ihr Festival Ondalonga.',
+  wie='Weiche Welle über Sand, halbe Tide bis Hochwasser.', acht='Passt nicht zu dieser Reise: läuft nur bei schweren Winterstürmen, laut einem Bericht nur ein paar Mal im Jahr.', src=[SM + 'es/olas/europa/galicia/pedrido', 'https://www.vice.com/es/article/en-diciembre-no-te-van-a-ver-el-pelo/']),
+}
+NIE = {'Lassarga, Ozeanseite', 'Ponte Pedrido, Ría de Betanzos'}  # falsche Jahreszeit für die Reise

@@ -81,14 +81,16 @@ FIX = {
  'Valdevaqueros': dict(src=[NOMAD], rule='Kite: Karte Level III und Haftpflicht Pflicht. In den Schulzonen kein freies Fahren. Badesaison 15. Juni bis 15. September.'),
 }
 
+from duenung import DU, NIE
 spots = []
 for i, it in enumerate([x for x in D['items'] if x['k'] == 'spot']):
+    if it['cats'] == ['fd']: continue  # nur Verleih oder Schule, kein Wellenspot
     L = it['locs'][0]; F = FIX.get(it['name'], {})
     cats = F.get('cats', it['cats']); txt = F.get('txt', it['txt']); warn = F.get('warn', it.get('warn') or '')
     blob = ' '.join([it['name'], txt, warn])
     sp = []
     if 'warn' not in cats:
-        if 'prone' in cats or 'fd' in cats: sp.append('foil')
+        if 'prone' in cats: sp.append('foil')
         if 'wave' in cats: sp.append('wave')
         if 'wing' in cats: sp.append('wing')
         if ('wing' in cats or 'learn' in cats) and re.search(r'kit(e|er|ing)', blob, re.I): sp.append('kite')
@@ -103,8 +105,8 @@ for i, it in enumerate([x for x in D['items'] if x['k'] == 'spot']):
         if not any(s['t'] == t for s in src): src.append({'t': t, 'u': u} if u else {'t': t})
     if it.get('src') and not (F.get('cats')): add(dom(it['src']), it['src'])
     for u in F.get('src', []): add(dom(u), u)
-    fd = it.get('fd')
-    if fd and fd.get('src'): add(dom(fd['src']), fd['src'])
+    du = DU.get(it['name'])
+    for u in (du or {}).get('src', []): add(dom(u), u)
     for n, u in NAMED.items():
         key = re.sub('[^a-z]', '', n.lower())
         if n in json.dumps(w, ensure_ascii=False) + txt and not any(key in re.sub('[^a-z]', '', x['t'].lower()) for x in src): add(n, u)
@@ -112,7 +114,7 @@ for i, it in enumerate([x for x in D['items'] if x['k'] == 'spot']):
         if not any(re.sub('[^a-z]','',n.lower())[:9] in re.sub('[^a-z]','',x['t'].lower()) for x in src): add(n, None)
     sw = SW.get(it['name'], (None, None, None))
     o = dict(id=f's{i}', st=it['st'], reg=ST2REG[it['st']], n=it['name'], la=L['la'], lo=L['lo'], ex=bool(L.get('ex')), g=L['g'], sp=sp,
-             txt=txt, warn=warn, src=src, ver=len(src) >= 2, chk=CHK if (it['st'] >= 15 or fd or F) else '2026-12-04')
+             txt=txt, warn=warn, src=src, ver=len(src) >= 2, chk='2026-12-29' if du else CHK if (it['st'] >= 15 or it.get('fd') or F) else '2026-12-04')
     if L.get('or') is not None: o['or'] = L['or']
     # Geschützte Bucht: für Wellenspots 'shel' (braucht mehr Dünung), sonst 'flat' (Flachwasser)
     if L.get('ol'): o['shel' if ('prone' in cats or 'wave' in cats) else 'flat'] = 1
@@ -125,12 +127,14 @@ for i, it in enumerate([x for x in D['items'] if x['k'] == 'spot']):
     if w: o['wave'] = {k: w[k] for k in ('len', 'char', 'runs', 'crowd') if w.get(k)}
     if sw[0] is not None or sw[1] is not None: o['sw'] = [sw[0], sw[1]]
     if sw[2]: o['td'] = sw[2]
-    if fd: o['fd'] = {k: fd[k] for k in ('lvl', 'who', 'price', 'note', 'c') if fd.get(k)}
+    if du: o['du'] = dict({k: v for k, v in du.items() if k != 'src'}, r=list(DU).index(it['name']), **({'nie': 1} if it['name'] in NIE else {}))
     if it.get('rate'): o['rate'] = [it['rate']['p'], it['rate']['fd'], it['rate']['ev']]
     if F.get('rule'): o['rule'] = F['rule']
     if F.get('conflict'): o['conflict'] = F['conflict']
     if len(it['locs']) > 1: o['more'] = [dict(lab=x['lab'], g=x['g']) for x in it['locs'][1:]]
     spots.append(o)
+
+assert not set(DU) - {s['n'] for s in spots}, set(DU) - {s['n'] for s in spots}
 
 # ---------------------------------------------------------------- Orte: Bestand (Marokko) mit Kategorie, bester Tageszeit, Dauer (geschätzt)
 # Kategorie: g Architektur und Verstecktes, f Essen und Märkte, s Sonnenuntergang, w Viertel und Kultur, r Schlechtwetter/kein Wind

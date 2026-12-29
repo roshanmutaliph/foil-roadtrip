@@ -2,7 +2,7 @@
 
 **https://roshanmutaliph.github.io/foil-roadtrip/**
 
-Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher Forecast für 148 Spots, 60 Aktivitäten und 139 Orte in den Städten, sieben Spaziergänge und eine Merkliste. Bis Dezember 2026 waren Karte und App zwei Seiten. Der alte Link mit `/app/` leitet weiter.
+Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher Forecast für 139 Spots, 60 Aktivitäten und 139 Orte in den Städten, sieben Spaziergänge und eine Merkliste. Bis Dezember 2026 waren Karte und App zwei Seiten. Der alte Link mit `/app/` leitet weiter.
 
 ## Aufbau
 
@@ -19,6 +19,7 @@ Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher
 - `#flug`: 3D-Flug über Satellitenbild (Esri) und Höhendaten (Terrain Tiles bei AWS).
 - `#inland`: die Strecke durchs Landesinnere in acht Abschnitten mit Stopps, 16 Geschichten (`#lesen/glaoui`) und 29 Schlafplätzen (`#nacht/17`, auf der Karte `#karte/nacht`). `#inland/5` springt in einen Abschnitt. Inhalte mit Quellen: `app/src/inland.py`, Darstellung: `app/src/inland.js`.
 - `#parken`: zu jedem Ort der beste gefundene Tagesparkplatz für 6 m Länge und 2,80 m Höhe, mit Sicherheitsstufe, Fuß- oder Radminuten und Warnungen. `#parken/Fès` springt zu einer Stadt, `#parkplatz/fes1` öffnet einen Platz. Inhalte und Regeln: `app/src/parken.py`, Darstellung: `app/src/parken.js`.
+- `#duenung`: Spots mit langer Dünung für Foil Assist (Motor nur zum Reinfahren), getrennt nach „Foiler berichten“ und „nur lange Welle belegt“; Karte `#karte/du`. Inhalte: `app/src/duenung.py`. Verleih, Schulen und eFoil-Anbieter zeigt die Seite bewusst nicht.
 - `#sicher`: 52 Parkplätze in Marokko mit Sicherheitsstufe, Begründung und Erfahrungsberichten (`#park/k23`, Karte `#karte/parken`). Inhalte und Stufen: `app/src/sicher.py`, Darstellung: `app/src/sicher.js`.
 - Bilder der Park- und Schlafplätze: `PLATZ` in `app/src/fotos.py` ordnet Fotos von Wikimedia Commons nach dem Namen zu. Ohne Eintrag zeigt die Seite ein Luftbild (Esri). Fotos von Park4Night und Google nicht übernehmen.
 - `#wahl`: zu zweit durch die Orte wischen, Treffer landen in „Mein Plan“. Die Auswahl der anderen Person kommt vom selben Gerät oder über einen Link.
