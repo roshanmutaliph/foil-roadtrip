@@ -5,6 +5,8 @@
    Neue Abschnitte brauchen deshalb keine eigenen Kartendaten. gebiete(el) schaltet alle Karten in el ein */
 const gkHtml = n => `<div class="gk"><div class="gkm" role="region" aria-label="Karte: ${esc(n)}"></div></div>`;
 const gkZiel = h => { const [k, id] = h.slice(1).split('/'); return k === 'ort' ? POI[id] : k === 'spot' ? SPOT[id] : k === 'nacht' ? DB.nights[+id] : k === 'platz' ? DB.camps[+id] : null; };
+/* Dieselben Symbole wie auf der großen Karte (MS in app.js), Märkte als Schild mit den Tagen. Die Nummer sitzt als kleines Schild an der Ecke */
+const gkSym = (h, x) => h.startsWith('#nacht/') ? msv('nacht', x.top, 30) : h.startsWith('#platz/') ? msv('camp', x.nat, 28) : h.startsWith('#spot/') ? msv('spot', 0, 32) : x.d && !x.nat && !x.act ? `<span class="mt">${esc(dl(x.d))}</span>` : msv(x.nat ? 'natur' : x.act ? 'act' : 'poi', 0, 32);
 let GK = []; // offene Karten: { m, basis }
 function gebiete(el) {
   const io = new IntersectionObserver(E => E.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); sicher(gkAn, e.target.querySelector('.abg')); }), { rootMargin: '500px 0px' });
@@ -25,7 +27,7 @@ function gkAn(abg) {
   /* Fahrstrecke durch das Gebiet, zur Orientierung */
   const R = DB.strecke.et.map(gline).filter(P => B.pad(.3).intersects(L.latLngBounds(P))); [['#fff', 7, .85], ['#0F6A99', 3.5, 1]].forEach(([color, weight, opacity]) => R.forEach(P => L.polyline(P, { color, weight, opacity, interactive: false }).addTo(m)));
   O.forEach(o => {
-    o.mk = L.marker(o.ll, { keyboard: false, icon: L.divIcon({ className: 'gkp' + (o.nr ? '' : o.x.top ? ' nacht top' : ' nacht'), iconSize: [0, 0], html: `<i class="fu"></i><i class="be"></i><b>${o.nr || IC.zelt}</b>` }), zIndexOffset: o.nr ? 500 : 0 }).addTo(m); const e = o.mk.getElement();
+    o.mk = L.marker(o.ll, { keyboard: false, icon: L.divIcon({ className: 'gkp', iconSize: [0, 0], html: `<i class="fu"></i><i class="be"></i><b>${gkSym(o.h, o.x)}${o.nr ? `<em>${o.nr}</em>` : ''}</b>` }), zIndexOffset: o.nr ? 500 : 0 }).addTo(m); const e = o.mk.getElement(); o.hb = Math.max(20, $('b', e).offsetWidth / 2 + 4);
     e.addEventListener('pointerover', v => { if (v.pointerType === 'mouse') zeig(o); }); e.addEventListener('pointerout', v => { if (v.pointerType === 'mouse' && !e.contains(v.relatedTarget)) zeig(null); });
     o.mk.on('click', () => { if (finger && da !== o) zeig(o); else auf(o); }); // Finger: erst der Name, beim zweiten Tippen das Blatt
   });
@@ -33,7 +35,8 @@ function gkAn(abg) {
   /* Liegen Orte dicht beieinander, rücken die Nummern auseinander und zeigen mit einer Linie auf die echte Stelle */
   const ordnen = () => {
     const P = O.map((o, i) => { const p = m.latLngToLayerPoint(o.ll); return { o, x: p.x + Math.cos(i * 2.4) * .5, y: p.y + Math.sin(i * 2.4) * .5, p }; });
-    for (let r = 0; r < 80; r++) { let ok = true; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, s = (33 - d) / 2; if (s <= .2) continue; ok = false; a.x -= dx / d * s; a.y -= dy / d * s; b.x += dx / d * s; b.y += dy / d * s; } if (ok) break; }
+    const weg = (a, bx, by, br, soll, b) => { const k = soll / br, dx = (bx - a.x) * k, dy = by - a.y, d = Math.hypot(dx, dy) || .01, s = (soll - d) / (b ? 2 : 1); if (s <= .2) return true; const u = dx / d * s / k, v = dy / d * s; a.x -= u; a.y -= v; if (b) { b.x += u; b.y += v; } return false; }; // br = nötiger Abstand waagerecht, Marktschilder sind breiter
+    for (let r = 0; r < 120; r++) { let ok = true; P.forEach((a, i) => P.forEach((b, j) => { if (j > i) ok = weg(a, b.x, b.y, a.o.hb + b.o.hb, 40, b) && ok; if (j !== i && Math.hypot(b.x - b.p.x, b.y - b.p.y) > 2) ok = weg(a, b.p.x, b.p.y, a.o.hb + 3, 22) && ok; })); if (ok) break; } // auch die Punkte der echten Stellen frei halten
     P.forEach(({ o, x, y, p }) => { let dx = x - p.x, dy = y - p.y, l = Math.hypot(dx, dy); if (l < 2) dx = dy = l = 0; o.dx = dx; o.dy = dy; const s = o.mk.getElement().style; s.setProperty('--x', dx.toFixed(1) + 'px'); s.setProperty('--y', dy.toFixed(1) + 'px'); s.setProperty('--l', l.toFixed(1) + 'px'); s.setProperty('--f', l ? 1 : 0); s.setProperty('--w', Math.atan2(dy, dx).toFixed(3) + 'rad'); });
   };
   let karte = null;
@@ -41,7 +44,7 @@ function gkAn(abg) {
     if (da === o) return; if (da) { da.li.classList.remove('an'); da.mk.getElement().classList.remove('an'); da.mk.setZIndexOffset(da.nr ? 500 : 0); } karte?.remove(); karte = null; da = o; if (!o) return;
     o.li.classList.add('an'); o.mk.getElement().classList.add('an'); o.mk.setZIndexOffset(2000); if (!m.getBounds().pad(-.06).contains(o.ll)) m.panTo(o.ll, { animate: false });
     const s = m.getSize(), p = m.latLngToContainerPoint(o.ll).add([o.dx, o.dy]), oben = p.y > 130, r = 116, x = clamp(p.x, r, Math.max(r, s.x - r)) - p.x; // nur ein schmales Schild, damit die Nachbarorte sichtbar bleiben
-    karte = L.tooltip({ permanent: true, interactive: finger, direction: oben ? 'top' : 'bottom', offset: [o.dx + x, o.dy + (oben ? -20 : 20)], className: 'gkt', opacity: 1 }).setLatLng(o.ll).setContent(`<b>${esc(o.x.n)}</b><small>${esc(o.x.hub || o.x.ort || '')}</small>`).addTo(m); karte.on('click', () => auf(o));
+    karte = L.tooltip({ permanent: true, interactive: finger, direction: oben ? 'top' : 'bottom', offset: [o.dx + x, o.dy + (oben ? -27 : 24)], className: 'gkt', opacity: 1 }).setLatLng(o.ll).setContent(`<b>${esc(o.x.n)}</b><small>${esc(o.x.hub || o.x.ort || '')}</small>`).addTo(m); karte.on('click', () => auf(o));
   };
   ordnen(); m.on('zoomend', () => { const o = da; zeig(null); ordnen(); zeig(o); }); m.on('click', () => zeig(null));
   const zeile = t => O.find(o => o.li === t.closest?.('.sto>li,.nts>li')) || null;

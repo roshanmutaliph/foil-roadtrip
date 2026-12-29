@@ -556,6 +556,8 @@ const MS = { // Form und Farbe je Ebene
   fahr: () => '<path d="M3 21C9 21 7 13 13 13s4-8 10-8" fill="none" stroke="#1D7A5F" stroke-width="4" stroke-linecap="round"/>', wind: () => '<path d="M2 10h13a3.500 3.500 0 1 0-3.500-3.500M2 15h18a3.500 3.500 0 1 1-3.500 3.500" fill="none" stroke="#0F6A99" stroke-width="2.600" stroke-linecap="round"/>', down: () => '<path d="M4 21 21 5m-9 0h9v9" fill="none" stroke="#0F6A99" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>', ms: () => '<circle cx="13" cy="13" r="6" fill="#5E7480" stroke="#fff" stroke-width="2"/>',
 };
 const msv = (k, v, z = 26) => `<svg viewBox="0 0 26 26" width="${z}" height="${z}" aria-hidden="true">${MS[k](v)}</svg>`;
+// Markttage kurz, für das grüne Schild
+const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], dl = d => d.length === 7 ? 'täglich' : d.length > 4 ? `${WD[d[0] - 1]}–${WD[d[d.length - 1] - 1]}` : d.map(x => WD[x - 1]).join(' ');
 let map, G, mk = {}, mv = null;
 // Kacheln schon während des Schiebens laden und einen breiteren Rand behalten, damit keine leeren Flächen erscheinen; Zwischenstufen beim Zoomen überspringen
 const KACHEL = { maxZoom: 19, keepBuffer: 4, updateWhenIdle: false, updateWhenZooming: false };
@@ -614,7 +616,7 @@ async function vKarte(focus) {
   const lk = (u, t) => u ? ` ${ext(u, t || host(u))}` : '', h3 = (t, c = '') => `<h3 class="${c}">${esc(t)}</h3>`;
   DB.spots.forEach(s => add('spot', s.no ? 'no' : 'spot', s.la, s.lo, () => { const b = mbest(s), W = cur(); return `${pf(FO.spot[s.id])}${h3(s.n, 'wn')}${s.no ? `<p class="sig stop"><i></i>${/gesperrt|verboten/i.test(s.warn + s.txt) ? 'Gesperrt' : 'Warnung'}</p>` : b ? `<p>${S.md ? dayName(W, dayOf(W, b.i)) + ' am besten: ' : ''}${condText(W, s, b.i)}</p>` : ''}<p>${esc(s.txt)}</p>${s.no && s.warn ? `<p>${esc(s.warn)}</p>` : ''}${s.du ? `<p class="sm"><b>Lange Dünung:</b> ${esc(s.du.len)}. ${DUB[s.du.b]}.</p>` : ''}${s.ex ? '' : '<p class="mute sm">Lage geschätzt, 1–2 km.</p>'}<p><a href="#spot/${s.id}">${s.no ? 'Details' : 'Forecast und Details'}</a>${lk(s.g, 'Google Maps')}</p>`; }, s.n, s.id));
   if (!await weiter()) return; syncPanel(); if (!await weiter()) return;
-  const today = (new Date().getDay() + 6) % 7 + 1, WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], dl = d => d.length === 7 ? 'täglich' : d.length > 4 ? `${WD[d[0] - 1]}–${WD[d[d.length - 1] - 1]}` : d.map(x => WD[x - 1]).join(' ');
+  const today = (new Date().getDay() + 6) % 7 + 1;
   DB.pois.forEach(p => { const g = p.nat ? 'natur' : p.act ? 'act' : p.d ? 'mkt' : 'poi', m = add(g, g, p.la, p.lo, () => `${pf(fPoi(p))}${h3(p.n, 'ln')}<p>${esc(p.why)}</p>${p.act ? `<p class="sm"><b>${p.dq ? '' : 'Etwa '}${durT(p.dur)}.</b>${p.pr ? ' Preis: ' + esc(p.pr) : ''}</p>` : ''}${p.d ? `<p class="sm"><b>${mday(p.d)}</b></p>` : ''}${p.kid && p.kid[0] === 2 ? `<p class="sm kd">${KID[2]}</p>` : ''}${pkPop(p)}<p><a href="#ort/${p.id}">Details</a>${lk(p.g, 'Google Maps')}</p>`, p.n, p.id, 24); if (p.d) { const t = dl(p.d); m.setIcon(schild(t, 16 + 7.5 * t.length, 23, { fs: 12.5, ln: 2, bg: '#17653A', rand: p.d.includes(today) ? '#5BD0A3' : '#fff' })); } });
   if (!await weiter()) return;
   DB.camps.forEach((c, i) => add('camp', 'camp', c.la, c.lo, `${h3(c.n)}<p><b>${esc(c.kt)}</b></p><p>${esc(c.au || c.t)}</p>${c.w ? `<p class="sm">${esc(c.w)}</p>` : ''}<p>${lk(kUrl(c), c.p4 ? '5 neueste Kommentare' : 'Neueste Bewertungen')}</p><p><a href="#platz/${i}">Details</a>${lk(c.g, 'Google Maps')}</p>`, c.n, 'c' + i, 22).setIcon(symbol('camp', c.nat, 22)));
