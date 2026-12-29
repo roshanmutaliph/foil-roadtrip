@@ -394,6 +394,12 @@ def pid(n):
 out['nights'] = [dict(x, g=g(x['la'], x['lo'], x['pid']) if x['pid'] else f"https://www.google.com/maps/search/?api=1&query={x['la']},{x['lo']}") for x in IN.NIGHTS]
 for x in out['nights']: x.pop('pid'); zusatz(x)
 alle = {x['n'] for x in camps + out['nights']}
+import ankommen as AN
+assert set(AN.A) == alle, set(AN.A) ^ alle # jeder Platz braucht einen Eintrag, notfalls mit Stufe 'offen'
+for x in camps + out['nights']:
+    k, r, s, z, t, *q = AN.A[x['n']]; assert k in AN.STUFEN, x['n']
+    x['an'] = {a: b for a, b in dict(k=k, r=r, s=s, z=z, t=t, p=int(bool(x.get('p4')) and x['n'] not in AN.OHNE_P4), q=q[0] if q else None).items() if b}
+out['anstufen'] = AN.STUFEN; out['meta']['an'] = AN.STAND
 assert not (set(PL.P4N) | set(PL.AUS) | set(PL.KO) | set(PL.NATUR_ALT)) - alle, (set(PL.P4N) | set(PL.AUS) | set(PL.KO) | set(PL.NATUR_ALT)) - alle
 out['lese'] = [dict(x, vor=[pid(n) for n in x['vor']]) for x in IN.S]
 ids = {x['id'] for x in IN.S}; assert {k for s in IN.SEC for k in s[4]} == ids
@@ -408,6 +414,8 @@ _fehlt = {o['k'] for o in MI.O if o.get('reg', 'med') == 'med'} - {k for s in MI
 out['mtips'] = MI.TIPS
 out['strecke'] = ST.bauen(out['nights'], camps)
 out['schoen'] = SW.bauen(pois, out['nights'], camps)
+for s in out['schoen']['s']:
+    if s.get('sl'): s['sl'] = [[*x, *AN.SL[x[0]]] for x in s['sl']] # Ankommen, siehe ankommen.py
 import parken as PA
 for o in MI.O:
     if o['pk']: PA.OHNE['m_' + o['k']] = o['pk']

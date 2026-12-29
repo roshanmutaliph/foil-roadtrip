@@ -82,4 +82,5 @@ REGELN = [
 ]
 ORTE = ['Tanger', 'Asilah', 'Chefchaouen', 'Akchour', 'Moulay Idriss', 'Meknès', 'Fès', 'Sefrou', 'Azrou', 'Midelt', 'Rissani', 'Tinghir', 'Dadès-Schlucht', 'Skoura', 'Ouarzazate', 'Aït Ben Haddou', 'Taroudant', 'Tafraoute', 'Legzira', 'Agadir', 'Taghazout', 'Essaouira', 'Marrakesch', 'Oualidia', 'El Jadida', 'Casablanca', 'Rabat']
 # Genauere Lage für zwei Stellplätze aus dem Bestand (Google Maps, 28.12.2026)
-KORR = {'Wohnmobilparkplatz Oualidia': (32.73191, -9.04363), 'Bewachter Parkplatz Asilah': (35.46708, -6.03708)}
+KORR = {'Wohnmobilparkplatz Oualidia': (32.73191, -9.04363), 'Bewachter Parkplatz Asilah': (35.46708, -6.03708),
+ 'Camping Lago Mar, Muxía': (43.1031, -9.1694), 'Parque de Campismo de São Torpes': (37.9085, -8.7937), 'Área Caños de Meca': (36.1881, -6.022)} # Lage nach Park4Night
