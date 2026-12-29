@@ -2,7 +2,7 @@
 
 **https://roshanmutaliph.github.io/foil-roadtrip/**
 
-Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher Forecast für 139 Spots, 60 Aktivitäten und 139 Orte in den Städten, sieben Spaziergänge und eine Merkliste. Bis Dezember 2026 waren Karte und App zwei Seiten. Der alte Link mit `/app/` leitet weiter.
+Eine Seite für den Roadtrip von Leucate über Marokko bis Estaca de Bares: Reiseführer, Karte, stündlicher Forecast für 139 Spots, 363 Orte und Aktivitäten, neun Spaziergänge und eine Merkliste. Bis Dezember 2026 waren Karte und App zwei Seiten. Der alte Link mit `/app/` leitet weiter.
 
 ## Aufbau
 
@@ -15,7 +15,9 @@ Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher
 
 ## Reise und Extras
 
-- `#reise`: Startseite mit 23 Kapiteln, Fotos und einer Karte, auf der der Camper beim Scrollen mitfährt. `#reise/9` springt in ein Kapitel. Inhalte: `KAP` und `WEG` in `app/src/reise.js`.
+- `#reise`: Startseite mit 31 Kapiteln, Fotos und einer Karte, auf der der Camper beim Scrollen mitfährt. `#reise/9` springt in ein Kapitel. Inhalte: `KAP` und `WEG` in `app/src/reise.js`.
+- `#mittelmeer`: Reiseführer von Leucate bis Tarifa in 15 Abschnitten mit Karte, Stellplätzen und Hinweisen für Kleinkind und Großeltern. `#mittelmeer/valencia` springt in einen Abschnitt. Inhalte mit Quellen: `app/src/mittelmeer.py`, Darstellung: `app/src/mittelmeer.js`.
+- `#kinder`: Pumptracks, Spielplätze, Tiere und Mitmach-Orte an der ganzen Route für Zwei- bis Dreijährige, nach Art filterbar. `#kinder/ga` springt zu einer Region. Inhalte: `kt` in `app/src/mittelmeer.py`.
 - `#flug`: 3D-Flug über Satellitenbild (Esri) und Höhendaten (Terrain Tiles bei AWS).
 - `#inland`: die Strecke durchs Landesinnere in acht Abschnitten mit Stopps, 16 Geschichten (`#lesen/glaoui`) und 29 Schlafplätzen (`#nacht/17`, auf der Karte `#karte/nacht`). `#inland/5` springt in einen Abschnitt. Neben jeder Liste liegt eine Karte des Gebiets, beim Überfahren eines Eintrags leuchtet der Ort dort auf. Inhalte mit Quellen: `app/src/inland.py`, Darstellung: `app/src/inland.js`.
 - `#parken`: zu jedem Ort der beste gefundene Tagesparkplatz für 6 m Länge und 2,80 m Höhe, mit Sicherheitsstufe, Fuß- oder Radminuten und Warnungen. `#parken/Fès` springt zu einer Stadt, `#parkplatz/fes1` öffnet einen Platz. Inhalte und Regeln: `app/src/parken.py`, Darstellung: `app/src/parken.js`.
@@ -26,13 +28,13 @@ Eine Seite für den Roadtrip von Dakhla bis Estaca de Bares: Karte, stündlicher
 - `#meer`: Dünung und Wind der aktuellen Stunde als Bild und Rauschen, mit Timer.
 - Karte: Ebene „Wind in Bewegung“, gemittelt aus den Windwerten der Spots in der Region.
 - Mein Plan: Reisepass mit Stempeln, Fotos für unterwegs sichern.
-- Fotos: 151 Bilder von Wikimedia Commons unter freier Lizenz, gepflegt in `app/src/fotos.py`, Nachweise auf der Seite unter `#bilder`. Sie liegen nicht im Repo, sondern werden von Wikimedia geladen.
+- Fotos: Bilder von Wikimedia Commons unter freier Lizenz, gepflegt in `app/src/fotos.py` und für einzelne Orte in `app/src/fotos_orte.py`, Nachweise auf der Seite unter `#bilder`. Sie liegen nicht im Repo, sondern werden von Wikimedia geladen.
 
 ## Karte
 
 - Umschalter „Karte | Satellit“ unten links: Satellitenbild von Esri mit Straßen und Ortsnamen. Wo die feinste Zoomstufe fehlt, erscheint das nächstgröbere Bild vergrößert.
 - Bedienfeld (am Handy hinter „Ebenen und Route“): Spots nach Sportart, mit Foil-Drive-Angebot oder nach Bedingungen je Tag, 13 Ebenen, Etappen, Rundreise Fès bis Agadir, Fähren nach Preis.
-- Mittelmeer (M1 bis M4): 40 Spots als Zusatzstrecke. Die Ausrichtung stammt dort aus der GSHHG-Küstenlinie (Wessel & Smith) und ist auf etwa ±10° genau, einzelne Werte sind gröber.
+- Mittelmeer (M1 bis M4): 40 Spots am ersten Abschnitt der Reise. Die Ausrichtung stammt dort aus der GSHHG-Küstenlinie (Wessel & Smith) und ist auf etwa ±10° genau, einzelne Werte sind gröber.
 - Fähren: Gesamtpreis für 2 Erwachsene, 1 Kind unter 2 und ein Fahrzeug bis 6 m, abgefragt am 25.12.2026 bei GNV und Baleària für eine Überfahrt Mitte April. Linien schematisch.
 - Parkplätze und Guides: Kosten und Bewertungen stammen von park4night, Google und Tripadvisor und sind je Eintrag verlinkt. Telefonnummern nur, wenn der Guide sie selbst im eigenen Profil veröffentlicht. Lizenzen sind nicht geprüft.
 

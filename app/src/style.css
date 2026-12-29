@@ -570,3 +570,8 @@ body:has(.sheet){overflow:hidden}
 }
 .srcs li{content-visibility:auto;contain-intrinsic-size:auto 48px}
 #ht{min-height:196px}@media (min-width:860px){#ht{min-height:270px}}
+
+/* Mittelmeer-Reiseführer und Kinderseite */
+.mmn{margin:22px 0 0;padding:2px 18px}.mmn .chip{text-decoration:none;color:inherit}.gpz{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:12px;background:var(--city);color:#fff;font:600 14px/1.45 var(--ui)}
+.mm .sto small.lg{margin-top:2px;color:var(--ink);opacity:.86}.mm .abg+.tps{margin-top:26px}.kidb.gp{background:color-mix(in oklab,var(--city) 11%,var(--panel))}
+@media (min-width:860px){.mm .tps{grid-template-columns:1fr 1fr}.mmn{padding:0}}

@@ -1,4 +1,4 @@
-"""Fahrstrecke in Etappen: Straßenführung, Kilometer und Fahrzeit aus OSRM (OpenStreetMap-Daten), abgefragt am 27.12.2026.
+"""Fahrstrecke in Etappen: Straßenführung, Kilometer und Fahrzeit aus OSRM (OpenStreetMap-Daten), abgefragt am 27.12.2026 (Mittelmeer m1 bis m16: 29.12.2026).
 strecke_geo.txt: Kürzel, Meter, Sekunden (Pkw), Start, Ziel, Linie (Encoded Polyline, 5 Stellen).
 Straßenlage z: 1 gut ausgebaut, 2 kurvig, schmal oder stellenweise schlecht, 3 vorher nachfragen. Einschätzung aus Reiseberichten und Meldungen."""
 import pathlib
@@ -24,6 +24,7 @@ MT = ['travelinformation.eu', 'https://travelinformation.eu/de/portugal/maut/']
 SL = ['spanienleben.de', 'https://spanienleben.de/reise-guide/mautbox']
 
 TEILE = [
+ dict(k='m', n='Mittelmeer: Leucate bis Tarifa', t='Der Anfang der Reise: am Mittelmeer entlang bis zur Fähre. Reiseführer mit allen Orten unter „Mittelmeer“.'),
  dict(k='i', n='Marokko: Landesinneres', t='Von der Fähre über Fès und die Dünen bis ans Meer bei Sidi Ifni.'),
  dict(k='c', n='Marokko: die Küste hinauf', t='Von Sidi Ifni zurück zur Fähre in Tanger Med.'),
  dict(k='e', n='Andalusien', t='Von Algeciras bis kurz vor die portugiesische Grenze.'),
@@ -33,6 +34,22 @@ TEILE = [
 # Kürzel, von, nach, Straßenlage, Straßen, Zustand, Achtung, Schlafplätze (Name, erster = Etappenziel), Pause oder Teilung, Via, Quellen
 def E(i, von, nach, z, st, zu, ac='', nk=(), tl='', via=(), q=()): return dict(i=i, von=von, nach=nach, z=z, st=st, zu=zu, ac=ac, nk=list(nk), tl=tl, via=list(via), q=list(q))
 ETAPPEN = [
+ E('m1', 'Leucate', 'Empuriabrava', 1, 'Autobahn A9 und AP-7 oder die Küstenstraße', 'Autobahn, in Frankreich mit Maut, in Spanien ist die AP-7 hier frei.', 'Bei starkem Tramontane ist die Autobahn südlich von Leucate für hohe Fahrzeuge unangenehm. Auf die Windwarnung an der Strecke achten.', ['Autocaravaning Empuriabrava', 'Las Palmeras'], 'Pausen in Salses oder Collioure.'),
+ E('m2', 'Empuriabrava', 'Vilanova i la Geltrú', 1, 'AP-7 und C-32 an Barcelona vorbei', 'Autobahn, die C-32 durch das Garraf-Gebirge kostet Maut.', 'Rund um Barcelona viel Verkehr. Nicht durch die Stadt fahren, dort gilt eine Umweltzone mit Anmeldung.', ['Vilanova Park'], 'Pausen in Empúries oder S’Agaró.'),
+ E('m3', 'Vilanova', 'Poblenou del Delta', 1, 'C-32 und AP-7 über Tarragona', 'Autobahn, zuletzt schmale ebene Straßen durch Reisfelder.', '', ['TAIGA Delta de l’Ebre'], 'Pausen am Pumptrack in Vila-seca und in Tarragona.'),
+ E('m4', 'Ebrodelta', 'Peñíscola', 1, 'N-340 oder AP-7', 'Flach und gut ausgebaut. Die AP-7 ist hier mautfrei.', '', ['Camping Edén Peñíscola'], 'Kurze Etappe, Zeit für die Burg.'),
+ E('m5', 'Peñíscola', 'Valencia, Albufera', 1, 'AP-7 über Benicàssim, dann V-31 und CV-500', 'Autobahn, um Valencia mehrspurig und voll.', 'Im Berufsverkehr die Stadt weiträumig umfahren.', ['Devesa Gardens', 'Valencia Camper Park'], 'Zwischenplatz: Bravoplaya. Pausen an der Vía Verde, in der Höhle Sant Josep oder in Sagunt.', via=[[40.0893, 0.1352]]),
+ E('m6', 'Valencia, Albufera', 'Dénia', 1, 'CV-500, N-332 über Cullera', 'Gute Landstraße, durch die Orte langsam.', '', ['Los Pinos Dénia', 'Kiko Park Oliva'], 'Pause in Cullera oder Oliva. Xàtiva liegt als Ausflug im Hinterland.', via=[[39.1640, -0.2520]]),
+ E('m7', 'Dénia', 'Altea', 2, 'N-332 über Calp', 'Kurvig am Hang mit kurzen Tunneln, gut ausgebaut.', 'Zwischen Calp und Altea ist die Straße eng und viel befahren.', ['Cap Blanch Altea'], 'Pause am Fels von Ifach.', via=[[38.6448, 0.0450]]),
+ E('m8', 'Altea', 'La Marina', 1, 'N-332 oder AP-7 an Alicante vorbei', 'Gut ausgebaut.', '', ['La Marina'], 'Pausen in Villajoyosa und Alicante.'),
+ E('m9', 'La Marina', 'Cartagena', 1, 'N-332, dann AP-7', 'Nationalstraße an den Salinen entlang, danach fast leere Autobahn, teils mit Maut.', '', ['Los Olivos Camper Park', 'TAIGA Costa Cálida, El Portús'], 'Pause an der rosa Lagune und am Pumptrack von Torrevieja.'),
+ E('m10', 'Cartagena', 'Cabo de Gata', 2, 'AP-7 bis Águilas und Vera, dann Küste über Mojácar', 'Erst Autobahn, hinter Mojácar kurvige Küstenstraße mit starken Steigungen.', 'Bei Carboneras ist die Straße steil und eng. Wer es ruhiger mag, bleibt auf der A-7 bis Níjar.', ['Camping Los Escullos'], 'Lange Etappe. Pausen in Bolnuevo, Mojácar und am Aussichtspunkt Los Muertos.', via=[[37.4063, -1.5810], [37.1390, -1.8510]]),
+ E('m11', 'Cabo de Gata', 'Granada', 1, 'A-7, A-92 über Guadix', 'Autobahn ohne Maut, bis auf rund 1.400 m Höhe.', 'Im frühen Frühling kann es am Pass Puerto de la Mora schneien.', ['Reina Isabel, La Zubia', 'Las Lomas, Güéjar Sierra'], 'Lange Etappe. Pausen in Tabernas oder bei den Höhlen von Guadix.', via=[[37.3000, -3.1350]]),
+ E('m12', 'Granada', 'Torrox bei Nerja', 1, 'A-44, dann A-7', 'Autobahn durch die Berge ans Meer hinunter.', 'Lange Gefällstrecke: im kleinen Gang bremsen.', ['El Pino, Torrox'], 'Pause in Salobreña.'),
+ E('m13', 'Torrox', 'Málaga', 1, 'A-7', 'Autobahn ohne Maut.', 'Mit dem Camper nicht in die Innenstadt, dort gilt eine Umweltzone.', ['Área Parking Rivera, Málaga', 'Camping Torremolinos', 'Almayate Costa'], 'Kurze Etappe.'),
+ E('m14', 'Málaga', 'Ronda', 2, 'A-45 über Antequera, dann A-384 und A-367', 'Bis Antequera Autobahn, danach ruhige Landstraße durch Hügel.', 'Die Auffahrt zum Torcal ist kurvig, bei Andrang wird sie gesperrt.', ['Camping El Sur, Ronda'], 'Pause in Antequera: Dolmen, Spielplatz und El Torcal.', via=[[37.0190, -4.5600]]),
+ E('m15', 'Ronda', 'Estepona', 2, 'A-397 hinunter zur Küste', 'Breite, sehr kurvige Bergstraße mit rund 1.000 m Gefälle.', 'Mit kleinem Gang bergab, bei Nebel und Regen langsam. Kindern wird hier leicht schlecht.', ['Parque Tropical, Estepona', 'Camping Cabopino']),
+ E('m16', 'Estepona', 'Tarifa', 1, 'A-7 über Algeciras, dann N-340', 'Gut ausgebaut bis Algeciras, danach kurvige Nationalstraße mit Blick auf Afrika.', 'Am Pass El Cabrito weht es oft kräftig von der Seite.', ['Área de Autocaravanas de Tarifa', 'Valdevaqueros Motorhome Spaces'], 'Von Tarifa sind es rund 20 km zurück zum Hafen Algeciras. Die nächste Etappe beginnt in Tanger Med.'),
  E('i1', 'Tanger Med', 'Chefchaouen', 2, 'Küstenstraße bis Tétouan, dann N2', 'Bis Tétouan gut ausgebaut, danach Bergstraße mit Lkw und vielen Kurven.', 'Die Provinz Chefchaouen hatte im Winter 2025/26 schwere Straßenschäden, mehr als 60 Strecken waren betroffen. Rechnet mit Baustellen und geflickten Stellen.', ['Camping Azilan'], q=[TQ, LB]),
  E('i2', 'Chefchaouen', 'Moulay Idriss', 3, 'N13 über Ouezzane', 'Hügelige Landstraße. Zwischen Chefchaouen und Ouezzane ist im Januar 2026 ein Stück der N13 abgesackt.', 'Ob die Stelle inzwischen repariert ist, ließ sich nicht herausfinden. Fragt am Platz in Chefchaouen nach, bevor ihr losfahrt.', ['Camping Zerhoune Belle Vue'], 'Lange Etappe. Zwischenplätze: Menzah Bellota kurz vor Ouezzane oder Motel Rif dahinter.', q=[M24]),
  E('i3', 'Moulay Idriss', 'Fès', 1, 'Landstraße, dann Autobahn A2', 'Kurz über Land, danach Autobahn mit Maut.', 'Bargeld in Dirham für die Mautstelle bereithalten.', ['Hôtel Diamant Vert, Camping', 'Parking Aïn Azliten']),
