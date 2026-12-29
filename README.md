@@ -2,7 +2,7 @@
 
 **https://roshanmutaliph.github.io/foil-roadtrip/**
 
-Eine Seite für den Roadtrip von Leucate über Marokko bis Estaca de Bares: Reiseführer, Karte, stündlicher Forecast für 139 Spots, 363 Orte und Aktivitäten, neun Spaziergänge und eine Merkliste. Bis Dezember 2026 waren Karte und App zwei Seiten. Der alte Link mit `/app/` leitet weiter.
+Eine Seite für den Roadtrip von Leucate über Marokko bis Estaca de Bares: Reiseführer, Karte, stündlicher Forecast für 139 Spots, 372 Orte und Aktivitäten, neun Spaziergänge und eine Merkliste. Bis Dezember 2026 waren Karte und App zwei Seiten. Der alte Link mit `/app/` leitet weiter.
 
 ## Aufbau
 
@@ -24,6 +24,7 @@ Eine Seite für den Roadtrip von Leucate über Marokko bis Estaca de Bares: Reis
 - `#duenung`: Spots mit langer Dünung für Foil Assist (Motor nur zum Reinfahren), getrennt nach „Foiler berichten“ und „nur lange Welle belegt“; Karte `#karte/du`. Inhalte: `app/src/duenung.py`. Verleih, Schulen und eFoil-Anbieter zeigt die Seite bewusst nicht.
 - `#sicher`: 52 Parkplätze in Marokko mit Sicherheitsstufe, Begründung und Erfahrungsberichten (`#park/k23`, Karte `#karte/parken`). Inhalte und Stufen: `app/src/sicher.py`, Darstellung: `app/src/sicher.js`.
 - Bilder der Park- und Schlafplätze: `PLATZ` in `app/src/fotos.py` ordnet Fotos von Wikimedia Commons nach dem Namen zu. Ohne Eintrag zeigt die Seite ein Luftbild (Esri). Fotos von Park4Night und Google nicht übernehmen.
+- `#schoen`: sieben besonders sehenswerte Strecken im Hohen Atlas (die zwei grünen Ringe auf der Papierkarte) mit Bildern, Straßenzustand und Eignung für den Camper. `#schoen/4` springt zu einer Strecke, `#karte/schoen` und `#karte/sw4` zeigen sie als breites grünes Band auf der Karte. Die geplante Route bleibt davon unberührt. Inhalte und Quellen: `app/src/schoen.py`, Linien: `app/src/schoen_geo.txt` (OSRM, ODbL), Darstellung: `app/src/schoen.js`.
 - `#wahl`: zu zweit durch die Orte wischen, Treffer landen in „Mein Plan“. Die Auswahl der anderen Person kommt vom selben Gerät oder über einen Link.
 - `#meer`: Dünung und Wind der aktuellen Stunde als Bild und Rauschen, mit Timer.
 - Karte: Ebene „Wind in Bewegung“, gemittelt aus den Windwerten der Spots in der Region.

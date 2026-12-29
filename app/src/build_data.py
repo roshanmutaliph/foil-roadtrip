@@ -289,6 +289,15 @@ for a in MI.O:
     if 'n' in a['c']: o['nat'] = 1
     if a['kt'] or 'n' in a['c']: o['act'] = 1; o['c'] = 'a' + c
     pois.append(o)
+# ---------------------------------------------------------------- Sehenswerte Strecken im Hohen Atlas (schoen.py)
+import schoen as SW
+for a in SW.ORTE:
+    link = 'https://www.google.com/maps/search/?api=1&query=' + (quote(a['n'] + ' Marokko') if a['ap'] else f"{a['la']},{a['lo']}")
+    o = dict(id='sw_' + a['k'], act=1, nat=1, n=a['n'], hub=a['hub'], reg='ma-i', la=a['la'], lo=a['lo'], g=link, c='a' + a['c'] + ('k' if a['kid'][0] == 2 else ''), why=a['why'], how=a['how'], best=a['best'], dur=a['dur'], kid=list(a['kid']), src=[{'t': dom(x), 'u': x} for x in a['u']], ver=len(a['u']) > 1, chk=SW.CHK, off=1, neu=1)
+    if a['c'] == 'g': del o['nat'], o['act']; o['c'] = o['c'][1:]
+    for k in ('tip', 'pr', 'ap'):
+        if a[k]: o[k] = a[k]
+    pois.append(o)
 assert not set(MI.KT) - {p['n'] for p in pois}, set(MI.KT) - {p['n'] for p in pois}
 for p in pois:
     if p['n'] in MI.KT: p['kt'] = MI.KT[p['n']]
@@ -398,9 +407,11 @@ out['mittel'] = [dict(k=s[0], t=s[1], f=_mo[s[2]], i=s[3], st=[_mo[k] for k in s
 _fehlt = {o['k'] for o in MI.O if o.get('reg', 'med') == 'med'} - {k for s in MI.SEK for k in s[4]}; assert not _fehlt, _fehlt
 out['mtips'] = MI.TIPS
 out['strecke'] = ST.bauen(out['nights'], camps)
+out['schoen'] = SW.bauen(pois, out['nights'], camps)
 import parken as PA
 for o in MI.O:
     if o['pk']: PA.OHNE['m_' + o['k']] = o['pk']
+PA.OHNE.update({'sw_' + k: t for k, t in SW.PARKEN.items()})
 out['pk'] = PA.bauen(pois, out['nights'], camps, out['parking']); out['pkk'] = dict(PA.KRIT, stand=PA.STAND)
 # Abstand zur Fahrstrecke (Luftlinie) für alles mit Etappe, ab 8 km als Abstecher ausgewiesen
 def linie(s):

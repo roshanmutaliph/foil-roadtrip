@@ -97,7 +97,7 @@ ETAPPEN = [
 ]
 ALT = [
  E('x1', 'Tafraoute', 'Aourir bei Agadir', 2, 'R105 über Aït Baha', 'Durchgehend Asphalt, oben kurvig bis über 1.500 m. Führt an den Speicherburgen vorbei.', 'Lohnt sich, wenn ihr Sidi Ifni auslasst. Bei Tageslicht fahren.', q=[CS]),
- E('x2', 'Todra-Schlucht', 'Dadès-Schlucht', 3, 'R703 über Agoudal', 'Soll seit 2024/25 durchgehend asphaltiert sein, der Pass liegt auf 2.900 m.', 'Die Quelle ist die Strecke nicht selbst gefahren und stützt sich auf Satellitenbilder und Berichte. Im April kann oben Schnee liegen. Nur bei stabilem Wetter und nach Rückfrage in Tamtattoucht.', via=[[31.985, -5.529]], q=[FT]),
+ E('x2', 'Todra-Schlucht', 'Dadès-Schlucht', 3, 'N12 (früher R703) über Agoudal, dann R704', 'Laut einem Bericht vom Mai 2026 durchgehend asphaltiert, der Pass Tizi n’Ouano liegt auf über 2.900 m. Zwei besonders sehenswerte Strecken in einer Runde.', 'Im April kann oben Schnee liegen. Nur bei stabilem Wetter und nach Rückfrage in Tamtattoucht oder Agoudal.', via=[[31.985, -5.529]], q=[['Tripadvisor, 20.5.2026', 'https://www.tripadvisor.ie/ShowTopic-g293730-i9195-k15537755-Two_recent_road_updates_R704_and_N7-Morocco.html'], FT]),
  E('x3', 'Aourir bei Agadir', 'Tanger Med', 1, 'Autobahn über Marrakesch und Rabat', 'Fast durchgehend Autobahn mit Maut.', 'Der schnelle Rückweg, falls ihr die Küste abkürzen wollt. Auf mehrere Fahrabschnitte verteilen.', via=[[31.6, -8.08]]),
 ]
 
