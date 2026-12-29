@@ -1110,13 +1110,13 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
 /* Gebietskarte (gebiet.js): am Handy über den Listen, am Rechner rechts und beim Scrollen mitlaufend */
 .gk{order:-1;isolation:isolate}.gkm{height:min(56svh,340px);border-radius:12px;overflow:hidden;background:var(--soft);box-shadow:var(--shade-s);font:400 14px/1.4 var(--ui)}
 .abg:has(.gk) .sto{counter-reset:gk}.abg:has(.gk) .sto>li{counter-increment:gk}
-.abg:has(.gk) .sto a::before{content:counter(gk);position:absolute;z-index:1;left:-7px;top:3px;min-width:23px;height:23px;border-radius:12px;background:#B0256E;color:#fff;box-shadow:0 0 0 2px var(--bg);font:700 13px/23px var(--ui);text-align:center}
+.abg:has(.gk) .sto a::before{content:counter(gk);position:absolute;z-index:1;left:-7px;top:3px;min-width:23px;height:23px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);font:700 13px/23px var(--ui);text-align:center}
 .abg:has(.gk) .sto a:not(:has(.pf))::before{position:static;flex:none;margin-left:16px}
 .abg li.an>a:first-child::after{content:"";position:absolute;inset:1px -9px;z-index:-1;border-radius:10px;background:var(--soft)}.abg li.an{position:relative;isolation:isolate}.abg li.an b{text-decoration:underline;text-underline-offset:3px}
-.gkp{width:0!important;height:0!important}.gkp b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#B0256E;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);font:700 14px/1 var(--ui);translate:var(--x,0) var(--y,0);transition:scale .16s ease-out}
-.gkp.nacht b{border-radius:8px;background:#4F4B8C}.gkp.nacht.top b{background:#0C3049;color:#FFC27A;border-color:#FFC27A}.gkp svg{width:18px;height:18px;stroke-width:2.2}
+.gkp{width:0!important;height:0!important}.gkp b{position:absolute;left:0;top:0;width:max-content;translate:calc(var(--x,0px) - 50%) calc(var(--y,0px) - 50%);transition:scale .16s ease-out;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.gkp svg{display:block}
+.gkp em{position:absolute;right:-8px;top:-8px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#0C3049;color:#fff;box-shadow:0 0 0 1.500px #fff;font:700 12px/19px var(--ui);text-align:center}.gkp .mt{display:block;height:25px;padding:0 8px;border:2px solid #fff;border-radius:6px;background:#17653A;color:#fff;font:700 12.500px/21px var(--ui);white-space:nowrap}
 .gkp .be{position:absolute;left:0;top:-1px;width:var(--l,0);height:2px;background:#0C3049;transform-origin:0 50%;rotate:var(--w,0)}.gkp .fu{opacity:var(--f,0);position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#0C3049;box-shadow:0 0 0 1.500px #fff}
-.gkp.an b{scale:1.36;box-shadow:0 0 0 5px rgba(255,255,255,.75),0 3px 12px rgba(0,0,0,.5)}
+.gkp.an b{scale:1.4;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 3px 7px rgba(0,0,0,.6))}
 .leaflet-tooltip.gkt{width:max-content;max-width:220px;white-space:normal;text-align:center;padding:7px 0 8px;border:0;border-radius:12px;overflow:hidden;background:var(--hoch);color:var(--ink);box-shadow:0 6px 22px rgba(0,0,0,.32)}.gkt::before{display:none}.gkt b,.gkt small{display:block;padding:0 12px}.gkt b{font:600 16px/1.2 var(--disp)}.gkt small{color:var(--mute);font-size:13.500px;margin-top:2px}
 .gkm .leaflet-bottom .leaflet-control-scale-line{background:var(--glass);color:var(--ink);border-color:var(--ink);text-shadow:none}.gkm .bsw button{min-height:36px;padding:0 11px;font-size:14px}.btn.gkz{min-height:44px;background:var(--hoch);font-size:14px}.btn.gkz[hidden]{display:none}
 .sto,.nts{list-style:none;margin:6px 0 0;padding:0}.sto a,.nts a{display:flex;align-items:center;gap:13px;padding:8px 0;min-height:62px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
@@ -1835,6 +1835,8 @@ const MS = { // Form und Farbe je Ebene
   fahr: () => '<path d="M3 21C9 21 7 13 13 13s4-8 10-8" fill="none" stroke="#1D7A5F" stroke-width="4" stroke-linecap="round"/>', wind: () => '<path d="M2 10h13a3.500 3.500 0 1 0-3.500-3.500M2 15h18a3.500 3.500 0 1 1-3.500 3.500" fill="none" stroke="#0F6A99" stroke-width="2.600" stroke-linecap="round"/>', down: () => '<path d="M4 21 21 5m-9 0h9v9" fill="none" stroke="#0F6A99" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>', ms: () => '<circle cx="13" cy="13" r="6" fill="#5E7480" stroke="#fff" stroke-width="2"/>',
 };
 const msv = (k, v, z = 26) => `<svg viewBox="0 0 26 26" width="${z}" height="${z}" aria-hidden="true">${MS[k](v)}</svg>`;
+// Markttage kurz, für das grüne Schild
+const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], dl = d => d.length === 7 ? 'täglich' : d.length > 4 ? `${WD[d[0] - 1]}–${WD[d[d.length - 1] - 1]}` : d.map(x => WD[x - 1]).join(' ');
 let map, G, mk = {}, mv = null;
 // Kacheln schon während des Schiebens laden und einen breiteren Rand behalten, damit keine leeren Flächen erscheinen; Zwischenstufen beim Zoomen überspringen
 const KACHEL = { maxZoom: 19, keepBuffer: 4, updateWhenIdle: false, updateWhenZooming: false };
@@ -1893,7 +1895,7 @@ async function vKarte(focus) {
   const lk = (u, t) => u ? ` ${ext(u, t || host(u))}` : '', h3 = (t, c = '') => `<h3 class="${c}">${esc(t)}</h3>`;
   DB.spots.forEach(s => add('spot', s.no ? 'no' : 'spot', s.la, s.lo, () => { const b = mbest(s), W = cur(); return `${pf(FO.spot[s.id])}${h3(s.n, 'wn')}${s.no ? `<p class="sig stop"><i></i>${/gesperrt|verboten/i.test(s.warn + s.txt) ? 'Gesperrt' : 'Warnung'}</p>` : b ? `<p>${S.md ? dayName(W, dayOf(W, b.i)) + ' am besten: ' : ''}${condText(W, s, b.i)}</p>` : ''}<p>${esc(s.txt)}</p>${s.no && s.warn ? `<p>${esc(s.warn)}</p>` : ''}${s.du ? `<p class="sm"><b>Lange Dünung:</b> ${esc(s.du.len)}. ${DUB[s.du.b]}.</p>` : ''}${s.ex ? '' : '<p class="mute sm">Lage geschätzt, 1–2 km.</p>'}<p><a href="#spot/${s.id}">${s.no ? 'Details' : 'Forecast und Details'}</a>${lk(s.g, 'Google Maps')}</p>`; }, s.n, s.id));
   if (!await weiter()) return; syncPanel(); if (!await weiter()) return;
-  const today = (new Date().getDay() + 6) % 7 + 1, WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], dl = d => d.length === 7 ? 'täglich' : d.length > 4 ? `${WD[d[0] - 1]}–${WD[d[d.length - 1] - 1]}` : d.map(x => WD[x - 1]).join(' ');
+  const today = (new Date().getDay() + 6) % 7 + 1;
   DB.pois.forEach(p => { const g = p.nat ? 'natur' : p.act ? 'act' : p.d ? 'mkt' : 'poi', m = add(g, g, p.la, p.lo, () => `${pf(fPoi(p))}${h3(p.n, 'ln')}<p>${esc(p.why)}</p>${p.act ? `<p class="sm"><b>${p.dq ? '' : 'Etwa '}${durT(p.dur)}.</b>${p.pr ? ' Preis: ' + esc(p.pr) : ''}</p>` : ''}${p.d ? `<p class="sm"><b>${mday(p.d)}</b></p>` : ''}${p.kid && p.kid[0] === 2 ? `<p class="sm kd">${KID[2]}</p>` : ''}${pkPop(p)}<p><a href="#ort/${p.id}">Details</a>${lk(p.g, 'Google Maps')}</p>`, p.n, p.id, 24); if (p.d) { const t = dl(p.d); m.setIcon(schild(t, 16 + 7.5 * t.length, 23, { fs: 12.5, ln: 2, bg: '#17653A', rand: p.d.includes(today) ? '#5BD0A3' : '#fff' })); } });
   if (!await weiter()) return;
   DB.camps.forEach((c, i) => add('camp', 'camp', c.la, c.lo, `${h3(c.n)}<p><b>${esc(c.kt)}</b></p><p>${esc(c.au || c.t)}</p>${c.w ? `<p class="sm">${esc(c.w)}</p>` : ''}<p>${lk(kUrl(c), c.p4 ? '5 neueste Kommentare' : 'Neueste Bewertungen')}</p><p><a href="#platz/${i}">Details</a>${lk(c.g, 'Google Maps')}</p>`, c.n, 'c' + i, 22).setIcon(symbol('camp', c.nat, 22)));
@@ -2289,6 +2291,8 @@ function poiMehr(p) {
    Neue Abschnitte brauchen deshalb keine eigenen Kartendaten. gebiete(el) schaltet alle Karten in el ein */
 const gkHtml = n => `<div class="gk"><div class="gkm" role="region" aria-label="Karte: ${esc(n)}"></div></div>`;
 const gkZiel = h => { const [k, id] = h.slice(1).split('/'); return k === 'ort' ? POI[id] : k === 'spot' ? SPOT[id] : k === 'nacht' ? DB.nights[+id] : k === 'platz' ? DB.camps[+id] : null; };
+/* Dieselben Symbole wie auf der großen Karte (MS in app.js), Märkte als Schild mit den Tagen. Die Nummer sitzt als kleines Schild an der Ecke */
+const gkSym = (h, x) => h.startsWith('#nacht/') ? msv('nacht', x.top, 30) : h.startsWith('#platz/') ? msv('camp', x.nat, 28) : h.startsWith('#spot/') ? msv('spot', 0, 32) : x.d && !x.nat && !x.act ? `<span class="mt">${esc(dl(x.d))}</span>` : msv(x.nat ? 'natur' : x.act ? 'act' : 'poi', 0, 32);
 let GK = []; // offene Karten: { m, basis }
 function gebiete(el) {
   const io = new IntersectionObserver(E => E.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); sicher(gkAn, e.target.querySelector('.abg')); }), { rootMargin: '500px 0px' });
@@ -2309,7 +2313,7 @@ function gkAn(abg) {
   /* Fahrstrecke durch das Gebiet, zur Orientierung */
   const R = DB.strecke.et.map(gline).filter(P => B.pad(.3).intersects(L.latLngBounds(P))); [['#fff', 7, .85], ['#0F6A99', 3.5, 1]].forEach(([color, weight, opacity]) => R.forEach(P => L.polyline(P, { color, weight, opacity, interactive: false }).addTo(m)));
   O.forEach(o => {
-    o.mk = L.marker(o.ll, { keyboard: false, icon: L.divIcon({ className: 'gkp' + (o.nr ? '' : o.x.top ? ' nacht top' : ' nacht'), iconSize: [0, 0], html: `<i class="fu"></i><i class="be"></i><b>${o.nr || IC.zelt}</b>` }), zIndexOffset: o.nr ? 500 : 0 }).addTo(m); const e = o.mk.getElement();
+    o.mk = L.marker(o.ll, { keyboard: false, icon: L.divIcon({ className: 'gkp', iconSize: [0, 0], html: `<i class="fu"></i><i class="be"></i><b>${gkSym(o.h, o.x)}${o.nr ? `<em>${o.nr}</em>` : ''}</b>` }), zIndexOffset: o.nr ? 500 : 0 }).addTo(m); const e = o.mk.getElement(); o.hb = Math.max(20, $('b', e).offsetWidth / 2 + 4);
     e.addEventListener('pointerover', v => { if (v.pointerType === 'mouse') zeig(o); }); e.addEventListener('pointerout', v => { if (v.pointerType === 'mouse' && !e.contains(v.relatedTarget)) zeig(null); });
     o.mk.on('click', () => { if (finger && da !== o) zeig(o); else auf(o); }); // Finger: erst der Name, beim zweiten Tippen das Blatt
   });
@@ -2317,7 +2321,8 @@ function gkAn(abg) {
   /* Liegen Orte dicht beieinander, rücken die Nummern auseinander und zeigen mit einer Linie auf die echte Stelle */
   const ordnen = () => {
     const P = O.map((o, i) => { const p = m.latLngToLayerPoint(o.ll); return { o, x: p.x + Math.cos(i * 2.4) * .5, y: p.y + Math.sin(i * 2.4) * .5, p }; });
-    for (let r = 0; r < 80; r++) { let ok = true; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, s = (33 - d) / 2; if (s <= .2) continue; ok = false; a.x -= dx / d * s; a.y -= dy / d * s; b.x += dx / d * s; b.y += dy / d * s; } if (ok) break; }
+    const weg = (a, bx, by, br, soll, b) => { const k = soll / br, dx = (bx - a.x) * k, dy = by - a.y, d = Math.hypot(dx, dy) || .01, s = (soll - d) / (b ? 2 : 1); if (s <= .2) return true; const u = dx / d * s / k, v = dy / d * s; a.x -= u; a.y -= v; if (b) { b.x += u; b.y += v; } return false; }; // br = nötiger Abstand waagerecht, Marktschilder sind breiter
+    for (let r = 0; r < 120; r++) { let ok = true; P.forEach((a, i) => P.forEach((b, j) => { if (j > i) ok = weg(a, b.x, b.y, a.o.hb + b.o.hb, 40, b) && ok; if (j !== i && Math.hypot(b.x - b.p.x, b.y - b.p.y) > 2) ok = weg(a, b.p.x, b.p.y, a.o.hb + 3, 22) && ok; })); if (ok) break; } // auch die Punkte der echten Stellen frei halten
     P.forEach(({ o, x, y, p }) => { let dx = x - p.x, dy = y - p.y, l = Math.hypot(dx, dy); if (l < 2) dx = dy = l = 0; o.dx = dx; o.dy = dy; const s = o.mk.getElement().style; s.setProperty('--x', dx.toFixed(1) + 'px'); s.setProperty('--y', dy.toFixed(1) + 'px'); s.setProperty('--l', l.toFixed(1) + 'px'); s.setProperty('--f', l ? 1 : 0); s.setProperty('--w', Math.atan2(dy, dx).toFixed(3) + 'rad'); });
   };
   let karte = null;
@@ -2325,7 +2330,7 @@ function gkAn(abg) {
     if (da === o) return; if (da) { da.li.classList.remove('an'); da.mk.getElement().classList.remove('an'); da.mk.setZIndexOffset(da.nr ? 500 : 0); } karte?.remove(); karte = null; da = o; if (!o) return;
     o.li.classList.add('an'); o.mk.getElement().classList.add('an'); o.mk.setZIndexOffset(2000); if (!m.getBounds().pad(-.06).contains(o.ll)) m.panTo(o.ll, { animate: false });
     const s = m.getSize(), p = m.latLngToContainerPoint(o.ll).add([o.dx, o.dy]), oben = p.y > 130, r = 116, x = clamp(p.x, r, Math.max(r, s.x - r)) - p.x; // nur ein schmales Schild, damit die Nachbarorte sichtbar bleiben
-    karte = L.tooltip({ permanent: true, interactive: finger, direction: oben ? 'top' : 'bottom', offset: [o.dx + x, o.dy + (oben ? -20 : 20)], className: 'gkt', opacity: 1 }).setLatLng(o.ll).setContent(`<b>${esc(o.x.n)}</b><small>${esc(o.x.hub || o.x.ort || '')}</small>`).addTo(m); karte.on('click', () => auf(o));
+    karte = L.tooltip({ permanent: true, interactive: finger, direction: oben ? 'top' : 'bottom', offset: [o.dx + x, o.dy + (oben ? -27 : 24)], className: 'gkt', opacity: 1 }).setLatLng(o.ll).setContent(`<b>${esc(o.x.n)}</b><small>${esc(o.x.hub || o.x.ort || '')}</small>`).addTo(m); karte.on('click', () => auf(o));
   };
   ordnen(); m.on('zoomend', () => { const o = da; zeig(null); ordnen(); zeig(o); }); m.on('click', () => zeig(null));
   const zeile = t => O.find(o => o.li === t.closest?.('.sto>li,.nts>li')) || null;
