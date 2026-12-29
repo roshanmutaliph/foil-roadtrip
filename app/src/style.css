@@ -428,7 +428,7 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
 .gk{order:-1;isolation:isolate}.gkm{height:min(56svh,340px);border-radius:12px;overflow:hidden;background:var(--soft);box-shadow:var(--shade-s);font:400 14px/1.4 var(--ui)}
 .abg:has(.gk) .sto{counter-reset:gk}.abg:has(.gk) .sto>li{counter-increment:gk}
 .abg:has(.gk) .sto a::before{content:counter(gk);position:absolute;z-index:1;left:-7px;top:3px;min-width:23px;height:23px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);font:700 13px/23px var(--ui);text-align:center}
-.abg:has(.gk) .sto a:not(:has(.pf))::before{position:static;flex:none;margin-left:16px}
+.abg:has(.gk) .sto a:not(:has(.pf,.obild))::before{position:static;flex:none;margin-left:16px}
 .abg li.an>a:first-child::after{content:"";position:absolute;inset:1px -9px;z-index:-1;border-radius:10px;background:var(--soft)}.abg li.an{position:relative;isolation:isolate}.abg li.an b{text-decoration:underline;text-underline-offset:3px}
 .gkp{width:0!important;height:0!important}.gkp b{position:absolute;left:0;top:0;width:max-content;translate:calc(var(--x,0px) - 50%) calc(var(--y,0px) - 50%);transition:scale .16s ease-out;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.gkp svg{display:block}
 .gkp em{position:absolute;right:-8px;top:-8px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#0C3049;color:#fff;box-shadow:0 0 0 1.500px #fff;font:700 12px/19px var(--ui);text-align:center}.gkp .mt{display:block;height:25px;padding:0 8px;border:2px solid #fff;border-radius:6px;background:#17653A;color:#fff;font:700 12.500px/21px var(--ui);white-space:nowrap}
@@ -570,3 +570,10 @@ body:has(.sheet){overflow:hidden}
 }
 .srcs li{content-visibility:auto;contain-intrinsic-size:auto 48px}
 #ht{min-height:196px}@media (min-width:860px){#ht{min-height:270px}}
+
+/* Mittelmeer-Reiseführer und Kinderseite */
+.mmn{margin:22px 0 0;padding:2px 18px}.mmn .chip{text-decoration:none;color:inherit}.gpz{display:inline-block;margin:0 0 8px;padding:3px 11px;border-radius:12px;background:var(--city);color:#fff;font:600 14px/1.45 var(--ui)}
+.mm .sto small.lg{margin-top:2px;color:var(--ink);opacity:.86}.mm .abg+.tps{margin-top:26px}.kidb.gp{background:color-mix(in oklab,var(--city) 11%,var(--panel))}
+@media (min-width:860px){.mm .tps{grid-template-columns:1fr 1fr}.mmn{padding:0}}
+.obild{display:grid;place-items:center;width:54px;height:54px;border-radius:4px;flex:none;background:var(--soft);color:var(--sea-ink)}.obild svg{width:26px;height:26px}
+.fm{margin:12px 0 0}.fm .btn{display:inline-flex;align-items:center;gap:8px}.fm svg{width:20px;height:20px;flex:none}

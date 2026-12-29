@@ -26,7 +26,7 @@ REG = [
  dict(id='pt-s', n='Algarve und Alentejo', s='Algarve', st=[7,8], when='Frühsommer bis Sommer', c='PT'),
  dict(id='pt-n', n='Lissabon bis Minho', s='Portugal Nord', st=[9,10,11], when='Sommer', c='PT'),
  dict(id='ga', n='Galicien', s='Galicien', st=[12,13,14], when='Hochsommer', c='ES'),
- dict(id='med', n='Mittelmeer', s='Mittelmeer', st=[15,16,17,18], when='Zusatzstrecke', c='FR'),
+ dict(id='med', n='Mittelmeer', s='Mittelmeer', st=[15,16,17,18], when='Früher Frühling', c='FR'),
 ]
 ST2REG = {s: r['id'] for r in REG for s in r['st']}
 
@@ -276,6 +276,23 @@ for i, a in enumerate(NA.A):
         if a[k]: o[k] = a[k]
     if o['kid'][0] == 2: o['c'] += 'k'
     pois.append(o)
+# ---------------------------------------------------------------- Mittelmeer und Kleinkind-Orte (mittelmeer.py)
+import mittelmeer as MI
+MCHK = '2026-12-29'
+for a in MI.O:
+    link = 'https://www.google.com/maps/search/?api=1&query=' + quote(a['q'])
+    src = [{'t': 'Google Maps', 'u': link}] + [{'t': dom(x), 'u': x} if x.startswith('http') else {'t': x} for x in a['u']]
+    c = a['c'] + ('' if a['kid'][0] != 2 or 'k' in a['c'] else 'k')
+    o = dict(id='m_' + a['k'], et=a['et'], n=a['n'], hub=a['hub'], reg=a.get('reg', 'med'), la=round(a['la'], 5), lo=round(a['lo'], 5), g=link, c=c, why=a['why'], how=a['how'], best=a['best'], dur=a['dur'], kid=list(a['kid']), src=src, ver=len(src) > 1, chk=MCHK, mm=1)
+    for k in ('weg', 'tip', 'pr', 'h', 'conflict', 'hg', 'gp', 'kt', 'ap'):
+        if a[k]: o[k] = a[k]
+    if 'n' in a['c']: o['nat'] = 1
+    if a['kt'] or 'n' in a['c']: o['act'] = 1; o['c'] = 'a' + c
+    pois.append(o)
+assert not set(MI.KT) - {p['n'] for p in pois}, set(MI.KT) - {p['n'] for p in pois}
+for p in pois:
+    if p['n'] in MI.KT: p['kt'] = MI.KT[p['n']]
+CITY.update(MI.C)
 assert not set(NA.NATUR_ALT) - {p['n'] for p in pois}, set(NA.NATUR_ALT) - {p['n'] for p in pois}
 for p in pois:
     if p['n'] in NA.NATUR_ALT: p['nat'] = 1; p['et'] = NA.NATUR_ALT[p['n']]; p['c'] += 'n'
@@ -303,7 +320,7 @@ for a in [
  ('Viana, Architektur am Fluss','pt-n','Viana do Castelo',150,'Drei große Namen der portugiesischen Architektur auf wenigen hundert Metern.','Hospitalschiff Gil Eannes','Kulturzentrum am Fluss','Stadtbibliothek von Siza','Trachtenmuseum'),
  ('Matosinhos mit Siza','pt-n','Matosinhos',180,'Markthalle, Meerwasserbecken und Teehaus in den Klippen, am besten mit dem Rad.','Markthalle Matosinhos','Piscina das Marés','Casa de Chá da Boa Nova'),
  ('A Coruña bis zum Leuchtturm','ga','A Coruña',210,'Glasfronten, Goya, Domus und Abendlicht am Herkulesturm.','Glasgalerien der Marina','Museum der Schönen Künste','Domus','Skulpturenpark am Herkulesturm'),
-]: routes.append(R(*a))
+] + MI.ROUTEN: routes.append(R(*a))
 
 # ---------------------------------------------------------------- Nähe Spot <-> Ort (Luftlinie)
 for p in pois:
@@ -328,6 +345,8 @@ camps = [dict(n=i['name'], reg=ST2REG[i['st']], la=i['locs'][0]['la'], lo=i['loc
 camps += ST.PLAETZE
 import plaetze as PL
 camps += [dict(x) for x in PL.NATUR]
+for et, n, la, lo, p4, k, kt, au, t, w, ko, zr in MI.CAMPS: # immer ganz hinten, die Nummern der übrigen Plätze stehen in Links
+    camps.append(dict(et=et, n=n, reg='med', la=la, lo=lo, k=k, kt=kt, t=t, w=w, u=None, p4=p4, au=au, ex=True, g=f'https://www.google.com/maps/search/?api=1&query={la},{lo}', **({'ko': [ko, zr]} if ko else {})))
 def zusatz(x):
     # Park4Night-Nummer, Kurzfassung und Kommentare an einen Schlafplatz hängen
     m = re.search(r'park4night\.com/\w+/place/(\d+)', x.get('u') or '')
@@ -371,8 +390,17 @@ out['lese'] = [dict(x, vor=[pid(n) for n in x['vor']]) for x in IN.S]
 ids = {x['id'] for x in IN.S}; assert {k for s in IN.SEC for k in s[4]} == ids
 out['inland'] = [dict(t=s[0], f=s[1], i=s[2], st=[pid(n) for n in s[3]], ge=s[4]) for s in IN.SEC]
 out['ntips'] = IN.TIPS
+_mr = {r['hub']: '#route/' + r['id'] for r in routes}
+_ci = {x['n']: i for i, x in enumerate(camps)}
+def _absatz(x): return [x[0], x[1]] + ([_mr[x[2][7:]] if x[2].startswith('#route/') else x[2]] if len(x) > 2 else [])
+_mo = {o['k']: 'm_' + o['k'] for o in MI.O}
+out['mittel'] = [dict(k=s[0], t=s[1], f=_mo[s[2]], i=s[3], st=[_mo[k] for k in s[4]], ca=[_ci[n] for n in s[5]], ab=[_absatz(x) for x in s[6]], gp=s[7]) for s in MI.SEK]
+_fehlt = {o['k'] for o in MI.O if o.get('reg', 'med') == 'med'} - {k for s in MI.SEK for k in s[4]}; assert not _fehlt, _fehlt
+out['mtips'] = MI.TIPS
 out['strecke'] = ST.bauen(out['nights'], camps)
 import parken as PA
+for o in MI.O:
+    if o['pk']: PA.OHNE['m_' + o['k']] = o['pk']
 out['pk'] = PA.bauen(pois, out['nights'], camps, out['parking']); out['pkk'] = dict(PA.KRIT, stand=PA.STAND)
 # Abstand zur Fahrstrecke (Luftlinie) für alles mit Etappe, ab 8 km als Abstecher ausgewiesen
 def linie(s):

@@ -156,6 +156,10 @@ F = {
  'plest': ('Estaca de Bares - panoramio (1).jpg', 'carrodeguas', SA3, 'Klippen an der Estaca de Bares'),
  'plave': ('20200203 Moliceiro 5494.jpg', 'Ray Swi-hymn', SA2, 'Brücke am Kanal in Aveiro'),
 }
+# Je ein Bild für einzelne Orte, Schlüssel = Orts-ID
+from fotos_orte import ORTE, HUBS, OHNE
+assert not set(ORTE) & set(F), set(ORTE) & set(F)
+F |= {k: v[:4] for k, v in ORTE.items()}
 # Fotos aus der Nähe von Park- und Schlafplätzen nach Namen. Ohne Eintrag zeigt die Seite ein Luftbild
 PLATZ = {'Parking Aïn Azliten': 'plaz', 'Parking du Centre': 'plazrou', 'Camping Amridil': 'plamri', 'Stellplatz am Hotel': 'plabh', 'Parkplatz im Ort': 'plabh2', 'Parking Bab Targhount': 'pltar', 'Parking El Asswar': 'pltar', 'Parkplatz Souk El Had': 'plsouk', 'La Liberté': 'pllib', 'Parking Yoma': 'plyoma', 'Parkplatz an den Ruinen von Volubilis': 'volubilis', 'Parkplatz am Mausoleum Moulay Ismail': 'plmek', 'Parking Zine El Abidine': 'plhed', 'Parking Bab Guissa': 'plgui', 'Parking Bab Boujloud': 'plbouj', 'Parkplatz am Cèdre Gouraud': 'plced', 'Parkplatz in der Todra-Schlucht': 'pltod', 'Aussichtsparkplatz Dadès': 'pldad', 'Parking Benyara': 'plben', 'Parkplatz Tigidar': 'pltag', 'Legzira, Platz über dem Strand': 'plleg', 'Parking Rédouane': 'plred', 'Parking Bab Marrakech': 'plmar', 'Parking La Koutoubia': 'plkou', 'Parkplatz am Fluss Bouregreg': 'plrab', 'Parking Bab El Marsa': 'pltan', 'Parking Merkala': 'plmer', 'Bewachter Parkplatz Asilah': 'plasi', 'Naila-Lagune bei Akhfennir': 'plnai', 'Parkplatz am Südrand von Taghazout': 'pltag2', 'Camping Ocean Point, Imsouane': 'plims', 'Valdevaqueros Motorhome Spaces': 'plval', 'Fonte da Telha': 'plfon', 'Parkplatz Foz do Lizandro': 'plliz', 'Parque de Pernoita Foz do Arelho': 'plare', 'Parkplatz am Strand von Caminha': 'plcam', 'Strandparkplatz in Nigrán': 'plpat', 'Área de Autocaravanas de Muxía': 'plmux', 'Parkplatz am Leuchtturm Estaca de Bares': 'plest', 'Aveiro, Canal de São Roque': 'plave'}
 # Neue Stopps im Landesinneren nach Namen
@@ -182,13 +186,18 @@ for p in json.loads(pathlib.Path(__file__).with_name('data.json').read_text(enco
 assert not NAMEN, NAMEN
 MAP['hub'] |= {'Goulmima': 'goulmima', 'Ouarzazate': 'taourirt', 'Sefrou': 'sefrou', 'Rissani': 'rissani', 'Jorf': 'khettara', 'Azrou': 'azrouort'}
 MAP['pl'] = PLATZ
+MAP['poi'] = {k: v for k, v in (MAP['poi'] | {k: k for k in ORTE}).items() if k not in OHNE}  # OHNE: kein freies Foto vom Ort selbst
+assert not OHNE & set(ORTE), OHNE & set(ORTE)
+MAP['hub'] = HUBS | MAP['hub']
 _d = json.loads(pathlib.Path(__file__).with_name('data.json').read_text(encoding='utf8'))
 assert not set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}, set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}
+assert not set(ORTE) - {p['id'] for p in _d['pois']}, set(ORTE) - {p['id'] for p in _d['pois']}
 KLEIN = {'sefrou', 'plabh', 'pltan'}  # Original schmaler als 1920 Pixel
+F = {k: v for k, v in F.items() if k not in OHNE}
 out = {}
 for k, (f, a, l, c) in F.items():
     n = f.replace(' ', '_'); h = hashlib.md5(n.encode()).hexdigest()
-    out[k] = [f'{h[0]}/{h[:2]}/{urllib.parse.quote(n)}', a, l, c] + ([[500, 960, 1280]] if k in KLEIN else [[500, 960]] if k in ('pllib', 'plare') else [])
+    out[k] = [f'{h[0]}/{h[:2]}/{urllib.parse.quote(n)}', a, l, c] + ([[500, 960, 1280]] if k in KLEIN else [[500, 960]] if k in ('pllib', 'plare') else [w] if (w := ORTE.get(k, [0] * 5)[4]) else [])
 used = {v for m in MAP.values() for v in m.values()}
 assert not used - set(F), used - set(F)
 pathlib.Path(__file__).with_name('fotos.json').write_text(json.dumps({'f': out, **MAP}, ensure_ascii=False, separators=(',', ':')), encoding='utf8')

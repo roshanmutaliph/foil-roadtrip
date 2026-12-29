@@ -40,7 +40,7 @@ function shSicher(id) {
    <div class="acts" style="margin-top:16px"><a class="btn" href="${esc(x.g)}" target="_blank" rel="noopener">In Google Maps öffnen</a><a class="btn" href="#karte/k${i}">Auf der Karte zeigen</a></div></section>
    <section><h3>Erfahrungsberichte</h3>${x.er ? `<p style="margin-top:6px">${esc(x.er)}</p>` : '<p class="mute" style="margin-top:6px">Zu diesem Platz haben wir keine weiteren Einzelberichte ausgewertet.</p>'}<p class="sm mute" style="margin-top:6px">Unsere Zusammenfassung vom 28.12.2026.</p><div class="acts" style="margin-top:12px">${kBtn(x)}${x.q.map(q => `<a class="btn" href="${esc(q[1])}" target="_blank" rel="noopener">${esc(q[0])}</a>`).join('')}</div></section>
    ${alt.length ? `<section><h3>Sicherer in der Nähe</h3><ul class="sto">${alt.map(([p, k, d]) => siRow(p, k, d)).join('')}</ul></section>` : ''}
-   ${nah.length ? `<section class="city"><h3>Von hier aus</h3><ul class="sto">${nah.map(([p, d]) => `<li><a href="#ort/${p.id}">${thumb(fPoi(p) || fHub(p.hub), 'mini')}<span><b>${esc(p.n)}</b><small>${pkWeg(d)}</small></span></a></li>`).join('')}</ul></section>` : ''}
+   ${nah.length ? `<section class="city"><h3>Von hier aus</h3><ul class="sto">${nah.map(([p, d]) => `<li><a href="#ort/${p.id}">${tPoi(p)}<span><b>${esc(p.n)}</b><small>${pkWeg(d)}</small></span></a></li>`).join('')}</ul></section>` : ''}
    <section class="acts"><a class="btn" href="#sicher">Alle Parkplätze</a><a class="btn" href="#sicher/stufen">So haben wir eingestuft</a></section>`, 'ln');
 }
 /* Umschalter zwischen „zu jedem Ort“ und „nach Sicherheit“ */
