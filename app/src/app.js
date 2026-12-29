@@ -574,7 +574,7 @@ function baseSwitch(map,layers,start,position,onChange){
  const C=new L.Control({position});let box,cur;
  const set=k=>{if(k===cur)return;if(cur)map.removeLayer(layers[cur][1]);cur=k;layers[k][1].addTo(map);const el=map.getContainer();el.classList.toggle('sat',k==='sat');el.classList.toggle('osm',k!=='sat');box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.base===k)));onChange(k)};
  C.onAdd=()=>{box=L.DomUtil.create('div','bsw');box.setAttribute('role','group');box.setAttribute('aria-label','Kartenansicht');box.innerHTML=Object.entries(layers).map(([k,v])=>`<button type="button" data-base="${k}">${v[0]}</button>`).join('');L.DomEvent.disableClickPropagation(box);box.onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.base)};return box};
- C.addTo(map);set(layers[start]?start:'osm');return C;
+ C.addTo(map);C.set=set;set(layers[start]?start:'osm');return C;
 }
 /* Welche Spots die Karte zeigt: nach Sportart, mit langer Dünung für Foil Assist oder nur die besten Prone-Spots */
 const MF = { all: 'Alle', foil: 'Surf-Foil', wave: 'Wellenreiten', wing: 'Wingfoil', kite: 'Kitesurfen', learn: 'Einsteiger', du: 'Lange Dünung für Foil Assist', top: 'Prone mit ★★★' };
@@ -693,7 +693,7 @@ function regOfId(t, id) {
 }
 async function refresh(force) { const r = S.reg; if (!WX[r] || force) { if (!RUHE(S.tab) && S.tab !== 'karte') render(); await loadRegion(r, force); if (r !== S.reg) return; if (!RUHE(S.tab)) { S.h = nowIdx(WX[r]); if (S.tab === 'karte') { if (map) { map._paint(); map._vis(); map._wi.set(S.lay.wind); syncPanel(); } } else if (!$('.sheet')) render(); else { const o = $('#over').innerHTML && location.hash; VIEW[S.tab](); if (o) route(); } } } }
 function setReg(r) { S.reg = r; S.hub = ''; S.near = ''; S.h = 0; S.md = 0; mv = null; if (S.sport !== 'all' && !spotsOf(r).some(s => fits(s, S.sport))) S.sport = 'all'; regUi(r); keep(); if (WX[r]) S.h = nowIdx(WX[r]); render(); refresh(); scrollTo(0, 0); }
-function theme() { document.documentElement.dataset.theme = S.theme; if (S.theme === 'auto') delete document.documentElement.dataset.theme; const n = { auto: 'automatisch', light: 'hell', dark: 'dunkel' }[S.theme]; tausch($('#bt'), IC[{ auto: 'auto', light: 'sun', dark: 'moon' }[S.theme]]); $('#bt').setAttribute('aria-label', `Darstellung: ${n}. Wechseln`); $('meta[name=theme-color]').content = isDark() ? '#0A1C27' : '#F6FAFB'; $('#map')?.classList.toggle('dk', isDark()); map?._zf.alles(); }
+function theme() { document.documentElement.dataset.theme = S.theme; if (S.theme === 'auto') delete document.documentElement.dataset.theme; const n = { auto: 'automatisch', light: 'hell', dark: 'dunkel' }[S.theme]; tausch($('#bt'), IC[{ auto: 'auto', light: 'sun', dark: 'moon' }[S.theme]]); $('#bt').setAttribute('aria-label', `Darstellung: ${n}. Wechseln`); $('meta[name=theme-color]').content = isDark() ? '#0A1C27' : '#F6FAFB'; $$('#map,.gkm').forEach(x => x.classList.toggle('dk', isDark())); map?._zf.alles(); }
 
 /* Auswahl sofort sichtbar machen, bevor gerechnet wird */
 const gedrueckt = (s, b) => $$(s).forEach(q => q.setAttribute('aria-pressed', String(q === b || (q.dataset.v === b.dataset.v && q.dataset.mf === b.dataset.mf && q.dataset.md === b.dataset.md && q.dataset.sport === b.dataset.sport))));
