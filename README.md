@@ -24,6 +24,7 @@ Eine Seite für den Roadtrip von Leucate über Marokko bis Estaca de Bares: Reis
 - `#duenung`: Spots mit langer Dünung für Foil Assist (Motor nur zum Reinfahren), getrennt nach „Foiler berichten“ und „nur lange Welle belegt“; Karte `#karte/du`. Inhalte: `app/src/duenung.py`. Verleih, Schulen und eFoil-Anbieter zeigt die Seite bewusst nicht.
 - `#sicher`: 52 Parkplätze in Marokko mit Sicherheitsstufe, Begründung und Erfahrungsberichten (`#park/k23`, Karte `#karte/parken`). Inhalte und Stufen: `app/src/sicher.py`, Darstellung: `app/src/sicher.js`.
 - Bilder der Park- und Schlafplätze: `PLATZ` in `app/src/fotos.py` ordnet Fotos von Wikimedia Commons nach dem Namen zu. Ohne Eintrag zeigt die Seite ein Luftbild (Esri). Fotos von Park4Night und Google nicht übernehmen.
+- Ankommen: Jeder Schlaf- und Stellplatz hat eine Rubrik mit Rezeption, später Ankunft und Bezahlung. Inhalte: `app/src/ankommen.py`. Lücken bleiben als „Nicht gefunden“ sichtbar, neue Plätze brauchen dort einen Eintrag, sonst bricht der Bau ab.
 - `#wahl`: zu zweit durch die Orte wischen, Treffer landen in „Mein Plan“. Die Auswahl der anderen Person kommt vom selben Gerät oder über einen Link.
 - `#meer`: Dünung und Wind der aktuellen Stunde als Bild und Rauschen, mit Timer.
 - Karte: Ebene „Wind in Bewegung“, gemittelt aus den Windwerten der Spots in der Region.

@@ -7,6 +7,10 @@ P4N = {
  'Camping Jurassique': 45816, 'Camping Tissirt': 67890, 'Les Pyramides': 47641, 'Camping Les Tamaris': 47858, 'Camping Aït Oudinar': 171976, 'Camping Amridil': 31448,
  'Camping Atlas View': 67112, 'Camping L’Escale de Ouarzazate': 21351, 'Camping Toubkal': 21280, 'Grand Camping de Taroudant': 110449, 'Camping du Jardin': 21341, 'Camping Aourir': 7816,
  'Camping Said, El Mansouria bei Mohammedia': 18030, 'Le Nid du Hibou, Moulay Bousselham': 464478, 'Camping municipal, Safi': 475630,
+ # über Name und Koordinaten zugeordnet am 29.12.2026
+ 'Ksar Timnay': 30904, 'Camping Hakkou': 21560, 'La Liberté': 110630, 'Camping Tizmoutine': 396976, 'Berbère de la Montagne': 68447, 'Camping Chabab Saghro': 115808, 'Camping Ouarzazate': 13362,
+ 'PK25': 2550, 'Menzah Bellota, bei Ouezzane': 111671, 'Motel Rif, Ouezzane': 47631, 'Camping Targa, Tiznit': 388312, 'Parking Bab Al Had, Rabat': 109141, 'Área Caños de Meca': 191155,
+ 'Sanlúcar AC Parking': 17963, 'Orbitur Costa da Caparica': 22875, 'Área Autocaravanas Sevilla': 399458, 'Parque de Campismo de São Torpes': 23784, 'Aveiro, Canal de São Roque': 17364, 'Área de Autocaravanas de Muxía': 686415, 'Camping Lago Mar, Muxía': 427920,
 }
 AUS = {
  'Camping Azilan': 'Ruhige Lage im Grünen über der blauen Stadt, mit weitem Blick. Zur Altstadt geht es über Treppen, etwa eine Viertelstunde.',
