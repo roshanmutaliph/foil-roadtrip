@@ -1,4 +1,4 @@
-"""Fahrstrecke in Etappen: Straßenführung, Kilometer und Fahrzeit aus OSRM (OpenStreetMap-Daten), abgefragt am 27.12.2026 (Mittelmeer m1 bis m16: 29.12.2026).
+"""Fahrstrecke in Etappen: Straßenführung, Kilometer und Fahrzeit aus OSRM (OpenStreetMap-Daten), abgefragt am 27.12.2026 (Mittelmeer m1 bis m16 und i11: 29.12.2026).
 strecke_geo.txt: Kürzel, Meter, Sekunden (Pkw), Start, Ziel, Linie (Encoded Polyline, 5 Stellen).
 Straßenlage z: 1 gut ausgebaut, 2 kurvig, schmal oder stellenweise schlecht, 3 vorher nachfragen. Einschätzung aus Reiseberichten und Meldungen."""
 import pathlib
@@ -21,6 +21,8 @@ MF = ['motorhomefun.co.uk', 'https://www.motorhomefun.co.uk/forum/threads/morocc
 IMS = ['agadircarrentals.com', 'https://agadircarrentals.com/de/destinations/imsouane']
 N1 = ['marhire.com', 'https://marhire.com/de/article/agadir-to-essaouira-by-car']
 MT = ['travelinformation.eu', 'https://travelinformation.eu/de/portugal/maut/']
+TA = ['Tripadvisor, 20.5.2026', 'https://www.tripadvisor.ie/ShowTopic-g293730-i9195-k15537755-Two_recent_road_updates_R704_and_N7-Morocco.html']
+SO = ['sahara-overland.com, Stand April und November 2025', 'https://sahara-overland.com/morocco-4-updates-corrections/']
 SL = ['spanienleben.de', 'https://spanienleben.de/reise-guide/mautbox']
 
 TEILE = [
@@ -60,8 +62,8 @@ ETAPPEN = [
  E('i8', 'Aoufous', 'Merzouga', 1, 'N13 über Erfoud und Rissani', 'Durchgehend Asphalt, flach und gerade.', 'Bei Wind kann Sand auf der Fahrbahn liegen. Die Zufahrten zu den Plätzen am Dünenrand sind teils sandig: langsam rollen, nicht anhalten.', ['Les Pyramides', 'La Liberté']),
  E('i9', 'Merzouga', 'Goulmima', 2, 'R702 über Jorf und Tinejdad, dann N10', 'Asphalt durch flaches, leeres Land.', 'Zwischen Tinejdad und Goulmima war die N10 im Oktober 2026 nach Regen überflutet und gesperrt. Nie in ein Flussbett mit Wasser fahren.', ['Camping Les Tamaris'], 'Pause in Tinejdad: Quellenmuseum und Ksar El Khorbat.', q=[HP]),
  E('i10', 'Goulmima', 'Todra-Schlucht', 2, 'N10 bis Tinghir, dann R703', 'Bis Tinghir gut. Die Stichstraße in die Schlucht ist schmaler, mit Bussen und Fußgängern.', 'Am besten vormittags oder am späten Nachmittag hinein, mittags stauen sich die Reisebusse.', ['Camping Le Soleil', 'Panorama Toudgha', 'Camping Tizmoutine']),
- E('i11', 'Todra-Schlucht', 'Dadès-Schlucht', 2, 'N10 über Boumalne, dann R704', 'N10 gut, die Schluchtstraße ist asphaltiert, schmal und kurvig.', 'Die berühmten Serpentinen kommen erst hinter eurem Schlafplatz. Für lange Wohnmobile werden sie zu eng, mit 6 m gilt: langsam und vor Kurven hupen.', ['Camping Aït Oudinar', 'Berbère de la Montagne'], q=[FT]),
- E('i12', 'Dadès-Schlucht', 'Skoura', 1, 'R704 zurück, dann N10', 'Ab Boumalne gute Nationalstraße durch das Rosental.', '', ['Camping Amridil', 'Camping Chabab Saghro'], 'Pause oder Zwischennacht in Kelaat M’Gouna.'),
+ E('i11', 'Todra-Schlucht', 'Dadès-Schlucht', 3, 'N12 (früher R703) über Aït Hani nach Agoudal, dann R704 über den Tizi n’Ouano, Tilmi und Msemrir', 'Laut einem Bericht vom Mai 2026 ist die R704 durchgehend asphaltiert. Sie ist schmal und kurvig, stellenweise fällt der Hang steil ab. Der Tizi n’Ouano liegt auf über 2.900 m.', 'Im April kann am Pass noch Schnee liegen, nach Starkregen war die Straße 2025 zeitweise gesperrt. Vorher in Tamtattoucht oder Agoudal fragen und nur bei stabilem Wetter und Tageslicht fahren. Sonst die Ausweichroute über die N10 nehmen. Die engen Serpentinen kommen bergab kurz vor Aït Oudinar: langsam und vor Kurven hupen.', ['Camping Aït Oudinar', 'Berbère de la Montagne'], 'Lange Etappe, besonders mit Kleinkind. Zwischenplatz: Auberge Agoudal, auf rund 2.400 m und nachts kalt. Berbère de la Montagne liegt noch vor den Serpentinen, dann fahrt ihr sie ausgeruht am nächsten Tag.', via=[[31.985, -5.529], [31.83285, -5.74917]], q=[TA, SO, ['campercontact.com, Auberge Agoudal', 'https://www.campercontact.com/en/morocco/draa-tafilalet/agoudal/159848/auberge-agoudal'], FT]),
+ E('i12', 'Dadès-Schlucht', 'Skoura', 1, 'R704 talabwärts, dann N10', 'Ab Boumalne gute Nationalstraße durch das Rosental.', '', ['Camping Amridil', 'Camping Chabab Saghro'], 'Pause oder Zwischennacht in Kelaat M’Gouna.'),
  E('i13', 'Skoura', 'Aït Ben Haddou', 1, 'N10 und N9 über Ouarzazate', 'Gute Straße, gut zum Einkaufen ist Ouarzazate.', '', ['Camping Atlas View', 'Camping L’Escale de Ouarzazate', 'Camping Ouarzazate']),
  E('i14', 'Aït Ben Haddou', 'Taliouine', 2, 'N9, dann N10 über Taznakht', 'Asphalt, zwei Pässe zwischen 1.600 und 1.900 m, einsame Strecke mit weiten Blicken.', 'In Ouarzazate oder Taznakht volltanken und Wasser auffüllen.', ['Camping Toubkal'], 'Pause in Taznakht, dem Ort der Teppichweberinnen.'),
  E('i15', 'Taliouine', 'Taroudant', 1, 'N10', 'Gute Nationalstraße hinunter in die Souss-Ebene.', 'In den Dörfern viele Mopeds, Karren und Kinder am Straßenrand.', ['Grand Camping de Taroudant', 'Camping du Jardin']),
@@ -97,7 +99,7 @@ ETAPPEN = [
 ]
 ALT = [
  E('x1', 'Tafraoute', 'Aourir bei Agadir', 2, 'R105 über Aït Baha', 'Durchgehend Asphalt, oben kurvig bis über 1.500 m. Führt an den Speicherburgen vorbei.', 'Lohnt sich, wenn ihr Sidi Ifni auslasst. Bei Tageslicht fahren.', q=[CS]),
- E('x2', 'Todra-Schlucht', 'Dadès-Schlucht', 3, 'R703 über Agoudal', 'Soll seit 2024/25 durchgehend asphaltiert sein, der Pass liegt auf 2.900 m.', 'Die Quelle ist die Strecke nicht selbst gefahren und stützt sich auf Satellitenbilder und Berichte. Im April kann oben Schnee liegen. Nur bei stabilem Wetter und nach Rückfrage in Tamtattoucht.', via=[[31.985, -5.529]], q=[FT]),
+ E('x2', 'Todra-Schlucht', 'Dadès-Schlucht', 2, 'N10 über Tinghir und Boumalne, dann R704', 'N10 gut, die Schluchtstraße ist asphaltiert, schmal und kurvig.', 'Eure Ausweichroute, wenn am Tizi n’Ouano Schnee liegt oder Regen angesagt ist. Den oberen Teil der Dadès-Schlucht könnt ihr dann von Aït Oudinar aus als Tagesausflug ansehen, soweit die Straße frei ist.', ['Camping Aït Oudinar', 'Berbère de la Montagne'], q=[FT]),
  E('x3', 'Aourir bei Agadir', 'Tanger Med', 1, 'Autobahn über Marrakesch und Rabat', 'Fast durchgehend Autobahn mit Maut.', 'Der schnelle Rückweg, falls ihr die Küste abkürzen wollt. Auf mehrere Fahrabschnitte verteilen.', via=[[31.6, -8.08]]),
 ]
 

@@ -285,6 +285,7 @@ main{outline:none}
 .pf.leer figcaption{display:none}
 .pf.band{aspect-ratio:16/9;margin-bottom:16px}
 .pf.kopf{aspect-ratio:16/9}
+.swg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}.swg .pf.kopf{aspect-ratio:auto;margin:0;border-radius:var(--ra);background:var(--deep2)}.swg .pf img{height:auto;aspect-ratio:3/2}.swg .pf figcaption{position:static;background:none}
 .cityh .pf.kopf{margin-bottom:18px}
 .sheet>.pf.kopf{margin:0 -18px 6px;aspect-ratio:2/1}
 .pf.th{width:104px;height:104px;border-radius:4px;float:left;margin:3px 14px 6px 0}
@@ -583,3 +584,4 @@ body:has(.sheet){overflow:hidden}
 .an.spaet,.an.frei{background:#1D7A5F}.an.zeit{background:#8A5A00}.an.anruf{background:#0F6A99}.an.tag{background:#A3362B}
 .ank dl{margin:14px 0 0;display:grid;gap:12px}.ank dt{font-size:14px;font-weight:650;color:var(--mute)}.ank dd{margin:2px 0 0}
 @media (min-width:600px){.ank dl>div{display:grid;grid-template-columns:130px 1fr;gap:14px}.ank dd{margin:0}}
+.tps dd.slan{display:grid;gap:6px;justify-items:start;margin-top:10px}

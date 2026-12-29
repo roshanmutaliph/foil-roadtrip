@@ -3,7 +3,7 @@
    Gilt für jeden Block .abg mit einem Platzhalter gkHtml(). Die Orte liest die Karte aus den Links der Listen daneben:
    .sto = Sehenswürdigkeiten mit Nummer (die Nummer in der Liste zählt style.css), .nts = Schlafplätze mit Zelt.
    Neue Abschnitte brauchen deshalb keine eigenen Kartendaten. gebiete(el) schaltet alle Karten in el ein */
-const gkHtml = n => `<div class="gk"><div class="gkm" role="region" aria-label="Karte: ${esc(n)}"></div></div>`;
+const gkHtml = (n, sw = '') => `<div class="gk"><div class="gkm" data-sw="${sw}" role="region" aria-label="Karte: ${esc(n)}"></div></div>`;
 const gkZiel = h => { const [k, id] = h.slice(1).split('/'); return k === 'ort' ? POI[id] : k === 'spot' ? SPOT[id] : k === 'nacht' ? DB.nights[+id] : k === 'platz' ? DB.camps[+id] : null; };
 /* Dieselben Symbole wie auf der großen Karte (MS in app.js), Märkte als Schild mit den Tagen. Die Nummer sitzt als kleines Schild an der Ecke */
 const gkSym = (h, x) => h.startsWith('#nacht/') ? msv('nacht', x.top, 30) : h.startsWith('#platz/') ? msv('camp', x.nat, 28) : h.startsWith('#spot/') ? msv('spot', 0, 32) : x.d && !x.nat && !x.act ? `<span class="mt">${esc(dl(x.d))}</span>` : msv(x.nat ? 'natur' : x.act ? 'act' : 'poi', 0, 32);
@@ -16,7 +16,7 @@ function gebiete(el) {
 }
 function gkAn(abg) {
   const el = $('.gkm', abg), O = $$('.sto>li,.nts>li', abg).map(li => { const h = $('a', li)?.getAttribute('href') || '', x = gkZiel(h), s = li.parentNode.matches('.sto'); return x && { li, h, x, ll: L.latLng(x.la, x.lo), nr: s ? [...li.parentNode.children].indexOf(li) + 1 : 0 }; }).filter(Boolean); if (!O.length) return;
-  const m = L.map(el, { zoomControl: false, zoomSnap: .25, scrollWheelZoom: false, dragging: !L.Browser.mobile, maxZoom: 18 }), B = L.latLngBounds(O.map(o => o.ll)); let passt = false, da = null, finger = false, frei = false;
+  const m = L.map(el, { zoomControl: false, zoomSnap: .25, scrollWheelZoom: false, dragging: !L.Browser.mobile, maxZoom: 18 }), B = L.latLngBounds(O.map(o => o.ll)), SW = el.dataset.sw === '' ? null : DB.schoen.s[+el.dataset.sw]; if (SW) B.extend(gline(SW)); let passt = false, da = null, finger = false, frei = false;
   /* „Ganzes Gebiet“ erscheint erst, wenn der Ausschnitt verschoben ist */
   const zur = new L.Control({ position: 'topright' }); zur.onAdd = () => { const b = L.DomUtil.create('button', 'btn gkz'); b.type = 'button'; b.hidden = true; b.textContent = 'Ganzes Gebiet'; L.DomEvent.disableClickPropagation(b); b.onclick = () => ganz(true); return b; }; zur.addTo(m);
   const knopf = zur.getContainer(), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches, ganz = a => { passt = true; m.once('moveend', () => { passt = false; }); m.fitBounds(B, { paddingTopLeft: [34, 74], paddingBottomRight: [66, 48], maxZoom: 14, animate: !!a && !ruhig }); passt = passt && !!a; knopf.hidden = true; };
@@ -24,6 +24,7 @@ function gkAn(abg) {
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { ...KACHEL, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }), g = { m }; el.classList.toggle('dk', isDark());
   g.basis = baseSwitch(m, { osm: ['Karte', osm], sat: ['Satellit', satLayer(m)] }, S.base, 'topleft', k => { if (S.base === k) return; S.base = k; keep(); GK.forEach(o => o !== g && o.basis.set(k)); }); GK.push(g);
   m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>'); L.control.zoom({ position: 'bottomright', zoomInTitle: 'Näher heran', zoomOutTitle: 'Weiter weg' }).addTo(m); L.control.scale({ position: 'bottomleft', imperial: false }).addTo(m);
+  if (SW) [['#5CC64B', 17, .55], ['#1E6B1A', 4, 1]].forEach(([color, weight, opacity]) => L.polyline(gline(SW), { color, weight, opacity, interactive: false }).addTo(m));
   /* Fahrstrecke durch das Gebiet, zur Orientierung */
   const R = DB.strecke.et.map(gline).filter(P => B.pad(.3).intersects(L.latLngBounds(P))); [['#fff', 7, .85], ['#0F6A99', 3.5, 1]].forEach(([color, weight, opacity]) => R.forEach(P => L.polyline(P, { color, weight, opacity, interactive: false }).addTo(m)));
   O.forEach(o => {

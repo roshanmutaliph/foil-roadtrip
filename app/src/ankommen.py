@@ -174,3 +174,9 @@ A = {
 'Parque Tropical, Estepona': ('spaet', 'Es gibt einen günstigeren Nachttarif von 18 bis 10 Uhr.', 'Ein Gast kam nachts von der Fähre und bekam noch einen Platz (September 2023).', 'Wer mit Nachttarif nach 10 Uhr noch steht, zahlt den vollen Preis.', 'Vorher anrufen und den Preis bestätigen lassen.'),
 'Camping Cabopino': ('zeit', 'Ankunft von 16 bis 23 Uhr, die Rezeption ist unregelmäßig besetzt.', 'Bis 23 Uhr.', '', 'Oft voll, persönlich vorbeizukommen half eher als eine E-Mail. Online buchen geht laut einem Gast erst ab zwei Nächten.', [['Pitchup', 'https://www.pitchup.com/campsites/spain/andalucia/malaga/marbella/camping-cabopino/']]),
 }
+# Plätze ohne eigene Seite, nur auf #schoen genannt (Feld sl in schoen.py): (Stufe, Ablauf in einem Absatz)
+SL = {
+'Auberge Agoudal': ('offen', 'Zu Rezeption, später Ankunft und Zahlungszeitpunkt haben wir nichts gefunden. Ein Gast wurde im März 2026 sehr herzlich empfangen und bekam ein Essen. Bei Tageslicht ankommen: Das Tor ist eng, und das Gasthaus steht rund 300 m neben der Kartenmarkierung am Ende des Dorfes.'),
+'Auberge Camping Amskou am See Tislit': ('anruf', 'Öfter geschlossen, zuletzt im April 2026 gemeldet. Am Tor steht eine Telefonnummer. Im März 2025 kam der Besitzer erst gegen 22 Uhr und ließ den wartenden Gast noch hinein.'),
+'Camping Zebra, Ouzoud': ('spaet', 'Ein Gast kam im März 2025 abends an, traf niemanden und suchte sich selbst den letzten freien Platz. Bar zahlen, Karte kostet Aufschlag oder geht nicht. Abendessen früh bestellen, um 18 Uhr gab es einmal keines mehr.'),
+}
