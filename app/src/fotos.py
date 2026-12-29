@@ -21,7 +21,7 @@ F = {
  'merzouga': ('Cavalier de chameaux au passage dans une dune de sable au Maroc.jpg', 'Merzougaloisirs', SA4, 'Dünen bei Merzouga'),
  'sahara': ('Erg Chebbi sunset.jpg', 'Thomas Fuhrmann', SA4, 'Sonnenuntergang im Erg Chebbi'),
  'khorbat': ('"Ein verstecktes Juwel". 03.jpg', 'Holger Uwe Schmitt', SA4, 'Ksar El Khorbat'),
- 'todra': ('Todra Gorge Morning 2011.jpg', 'Bjørn Christian Tørrissen', SA3, 'Todra-Schlucht am Morgen'),
+ 'todra': ('"Ein beeindruckendes Naturwunder", 17.jpg', 'Holger Uwe Schmitt', SA4, 'Todra-Schlucht, Dezember 2023'),
  'dades': ('The zigzagging road of the Dades Gorge in southern Morocco.jpg', 'Nawfal Kharbach', SA4, 'Serpentinen in der Dadès-Schlucht'),
  'skoura': ('Kasbah near Skoura (22068961506).jpg', 'Just Booked A Trip', B2, 'Kasbah bei Skoura'),
  'aitben': ('Ksar Aït Benhaddou, Marocco (أيت بن حدو، المغرب, ⴰⵢⵜ ⵃⴰⴷⴷⵓ).jpg', 'Petar Milošević', SA4, 'Aït Ben Haddou'),
@@ -154,11 +154,11 @@ F = {
  'plpat': ('Panoramica playa de Patos - panoramio.jpg', 'joselomba', SA3, 'Praia de Patos in Nigrán'),
  'plmux': ('Muxía 03-03a2, praia Espiñeiro.jpg', 'Lameiro', SA4, 'Praia Espiñeiro in Muxía'),
  'plest': ('Estaca de Bares - panoramio (1).jpg', 'carrodeguas', SA3, 'Klippen an der Estaca de Bares'),
- 'swpass': ('Col du Ouano.jpg', 'Alexander Leisser', SA4, 'Flussschleife knapp unterhalb der Passhöhe, Dezember 2002'),
- 'swkehr': ('Col du Ouano 02.jpg', 'Alexander Leisser', SA4, 'Straße am Tizi n’Ouano, Dezember 2002, damals noch ohne Asphalt'),
- 'swnord': ('On the road north from Boulmane Dades - panoramio.jpg', 'Adrian Farwell', B3, 'Straße am Fluss im oberen Dadès-Tal, Mai 2010'),
- 'swdorf': ('Dadès Valley.jpg', 'Bernard Gagnon', SA3, 'Dorf im oberen Dadès-Tal vor verschneiten Bergen'),
- 'swtiss': ('Yassine11.jpg', 'Y-Bendaoudi', SA3, 'Dadès-Schlucht bei Tisdrine, April 2014'),
+ 'swfluss': ('"Die Schlucht gehört zu dem absoluten Höhepunkten einer Reise durch Marokko". 30.jpg', 'Holger Uwe Schmitt', SA4, 'Der Dadès in der Schlucht, Dezember 2023'),
+ 'swstr': ('The dades gorge, southern Morocco.jpg', 'Nawfal Kharbach', SA4, 'Straße durch die Engstelle, April 2017'),
+ 'swserp': ('"Spektakuläre Haarnadelkurven". 09.jpg', 'Holger Uwe Schmitt', SA4, 'Serpentinen unterhalb der Engstelle, Dezember 2023'),
+ 'swfing': ('"Die Schlucht gehört zu dem absoluten Höhepunkten einer Reise durch Marokko". 14.jpg', 'Holger Uwe Schmitt', SA4, 'Affenfinger im unteren Dadès-Tal, Dezember 2023'),
+ 'swdorf': ('"Die Schlucht gehört zu dem absoluten Höhepunkten einer Reise durch Marokko". 10.jpg', 'Holger Uwe Schmitt', SA4, 'Dorf und Gärten im unteren Dadès-Tal, Dezember 2023'),
  'plave': ('20200203 Moliceiro 5494.jpg', 'Ray Swi-hymn', SA2, 'Brücke am Kanal in Aveiro'),
 }
 # Je ein Bild für einzelne Orte, Schlüssel = Orts-ID
@@ -197,7 +197,7 @@ MAP['hub'] = HUBS | MAP['hub']
 _d = json.loads(pathlib.Path(__file__).with_name('data.json').read_text(encoding='utf8'))
 assert not set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}, set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}
 assert not set(ORTE) - {p['id'] for p in _d['pois']}, set(ORTE) - {p['id'] for p in _d['pois']}
-KLEIN = {'swpass', 'swkehr', 'sefrou', 'plabh', 'pltan'}  # Original schmaler als 1920 Pixel
+KLEIN = {'sefrou', 'plabh', 'pltan'}  # Original schmaler als 1920 Pixel
 F = {k: v for k, v in F.items() if k not in OHNE}
 out = {}
 for k, (f, a, l, c) in F.items():
