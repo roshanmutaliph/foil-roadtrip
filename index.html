@@ -1106,7 +1106,19 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
 .zl li{flex:0 0 190px;scroll-snap-align:start;border-top:3px solid var(--city);position:relative;padding:16px 18px 0 0}.zl li::before{content:"";position:absolute;left:0;top:-8px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--city)}
 .zl a{color:inherit;text-decoration:none;display:block}.zl small{display:block;color:var(--city-ink);font-weight:600;font-size:13.500px;line-height:1.3}.zl b{font:600 17px/1.25 var(--disp);display:block;margin-top:4px}.zl a:hover b{text-decoration:underline;text-decoration-thickness:2px}
 .ab{padding-top:34px;padding-bottom:22px;scroll-margin-top:58px}.ab h2{font-size:32px}.ab .lead{font-size:18px;margin-top:6px;max-width:56ch}.abk .pf.kopf{margin:0 -18px 18px}
-.abg{display:grid;gap:6px 48px}
+.abg{display:grid;gap:18px 48px}.abg>div{min-width:0}.abg .nts{margin-bottom:0}.abg .sto+.grp{margin-top:26px}
+/* Gebietskarte (gebiet.js): am Handy über den Listen, am Rechner rechts und beim Scrollen mitlaufend */
+.gk{order:-1;isolation:isolate}.gkm{height:min(56svh,340px);border-radius:12px;overflow:hidden;background:var(--soft);box-shadow:var(--shade-s);font:400 14px/1.4 var(--ui)}
+.abg:has(.gk) .sto{counter-reset:gk}.abg:has(.gk) .sto>li{counter-increment:gk}
+.abg:has(.gk) .sto a::before{content:counter(gk);position:absolute;z-index:1;left:-7px;top:3px;min-width:23px;height:23px;border-radius:12px;background:#B0256E;color:#fff;box-shadow:0 0 0 2px var(--bg);font:700 13px/23px var(--ui);text-align:center}
+.abg:has(.gk) .sto a:not(:has(.pf))::before{position:static;flex:none;margin-left:16px}
+.abg li.an>a:first-child::after{content:"";position:absolute;inset:1px -9px;z-index:-1;border-radius:10px;background:var(--soft)}.abg li.an{position:relative;isolation:isolate}.abg li.an b{text-decoration:underline;text-underline-offset:3px}
+.gkp{width:0!important;height:0!important}.gkp b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#B0256E;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);font:700 14px/1 var(--ui);translate:var(--x,0) var(--y,0);transition:scale .16s ease-out}
+.gkp.nacht b{border-radius:8px;background:#4F4B8C}.gkp.nacht.top b{background:#0C3049;color:#FFC27A;border-color:#FFC27A}.gkp svg{width:18px;height:18px;stroke-width:2.2}
+.gkp .be{position:absolute;left:0;top:-1px;width:var(--l,0);height:2px;background:#0C3049;transform-origin:0 50%;rotate:var(--w,0)}.gkp .fu{opacity:var(--f,0);position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#0C3049;box-shadow:0 0 0 1.500px #fff}
+.gkp.an b{scale:1.36;box-shadow:0 0 0 5px rgba(255,255,255,.75),0 3px 12px rgba(0,0,0,.5)}
+.leaflet-tooltip.gkt{width:max-content;max-width:220px;white-space:normal;text-align:center;padding:7px 0 8px;border:0;border-radius:12px;overflow:hidden;background:var(--hoch);color:var(--ink);box-shadow:0 6px 22px rgba(0,0,0,.32)}.gkt::before{display:none}.gkt b,.gkt small{display:block;padding:0 12px}.gkt b{font:600 16px/1.2 var(--disp)}.gkt small{color:var(--mute);font-size:13.500px;margin-top:2px}
+.gkm .leaflet-bottom .leaflet-control-scale-line{background:var(--glass);color:var(--ink);border-color:var(--ink);text-shadow:none}.gkm .bsw button{min-height:36px;padding:0 11px;font-size:14px}.btn.gkz{min-height:44px;background:var(--hoch);font-size:14px}.btn.gkz[hidden]{display:none}
 .sto,.nts{list-style:none;margin:6px 0 0;padding:0}.sto a,.nts a{display:flex;align-items:center;gap:13px;padding:8px 0;min-height:62px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
 .sto b,.nts b{display:block;font-weight:600;font-size:16.500px;line-height:1.25}.sto small,.nts small{color:var(--mute);font-size:14px;line-height:1.35;display:block}.sto a:hover b,.nts a:hover b{text-decoration:underline;text-underline-offset:3px}
 .pf.mini{width:54px;height:54px;border-radius:4px;flex:none}
@@ -1122,7 +1134,7 @@ body:has(.sheet.full) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top
  .il{margin:0 calc(50% - var(--vw)/2)}.il>section{padding-left:calc(var(--vw)/2 - 528px);padding-right:calc(var(--vw)/2 - 528px)}
  .ih{padding-bottom:64px;min-height:78svh}.ih .cr{left:calc(var(--vw)/2 - 528px);bottom:18px}
  .zl ol{margin:20px 0 0;padding:0 0 18px;flex-wrap:nowrap}.ab{padding-top:60px;scroll-margin-top:66px}.ab h2{font-size:44px}.abk .pf.kopf{margin:0 0 22px;aspect-ratio:3/1}
- .abg{grid-template-columns:1fr 1fr}.lks{margin:20px -10px 0;padding:8px 10px}.lk{flex:1 1 0;height:320px}.lk:only-child{flex-basis:100%;height:300px}.tps{grid-template-columns:1fr 1fr}
+ .abg{grid-template-columns:1fr 1fr}.gk{order:0}.gkm{position:sticky;top:84px;height:min(calc(100svh - 104px),640px)}.gk .btn.gkz{min-height:38px}.lks{margin:20px -10px 0;padding:8px 10px}.lk{flex:1 1 0;height:320px}.lk:only-child{flex-basis:100%;height:300px}.tps{grid-template-columns:1fr 1fr}
  .sheet.lesen{width:min(680px,60vw)}
 }
 @media (min-width:860px) and (max-width:1110px){.il>section{padding-left:32px;padding-right:32px}.ih .cr{left:32px}}
@@ -1841,7 +1853,7 @@ function baseSwitch(map,layers,start,position,onChange){
  const C=new L.Control({position});let box,cur;
  const set=k=>{if(k===cur)return;if(cur)map.removeLayer(layers[cur][1]);cur=k;layers[k][1].addTo(map);const el=map.getContainer();el.classList.toggle('sat',k==='sat');el.classList.toggle('osm',k!=='sat');box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.base===k)));onChange(k)};
  C.onAdd=()=>{box=L.DomUtil.create('div','bsw');box.setAttribute('role','group');box.setAttribute('aria-label','Kartenansicht');box.innerHTML=Object.entries(layers).map(([k,v])=>`<button type="button" data-base="${k}">${v[0]}</button>`).join('');L.DomEvent.disableClickPropagation(box);box.onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.base)};return box};
- C.addTo(map);set(layers[start]?start:'osm');return C;
+ C.addTo(map);C.set=set;set(layers[start]?start:'osm');return C;
 }
 /* Welche Spots die Karte zeigt: nach Sportart, mit langer Dünung für Foil Assist oder nur die besten Prone-Spots */
 const MF = { all: 'Alle', foil: 'Surf-Foil', wave: 'Wellenreiten', wing: 'Wingfoil', kite: 'Kitesurfen', learn: 'Einsteiger', du: 'Lange Dünung für Foil Assist', top: 'Prone mit ★★★' };
@@ -2236,12 +2248,12 @@ function vInland(id) {
   M.innerHTML = `<div class="il"><section class="ih">${foto('dades', 'bg', '100vw', 0, true)}<div class="tx"><h1>Durchs Landesinnere</h1><p>Von Chefchaouen über Fès und die Dünen bis zum Meer bei Agadir: ${DB.inland.reduce((n, s) => n + s.st.length, 0)} Stopps, ${DB.lese.length} Geschichten und ${DB.nights.length} Plätze für die Nacht.</p><div class="acts"><a class="btn main" href="#karte/nacht">${IC.karte}Route mit Schlafplätzen</a><a class="btn" href="#strecke">Etappen und Kilometer</a><a class="btn" href="#lesen/${LORD.find(k => !gelesen().includes(k)) || LORD[0]}">${IC.buch}Geschichten lesen</a><a class="btn" href="#sicher">${IC.schild}Sicher parken</a></div></div><p class="cr">${credit('dades')}</p></section>
   <section class="zl" aria-label="Zeitleiste"><h2>Was hier los war</h2><ol>${Z.map(x => `<li><a href="#lesen/${x.id}"><small>${esc(x.j)}</small><b>${esc(x.t)}</b></a></li>`).join('')}</ol></section>
   ${teile(DB.inland.map((s, i) => { const N = DB.nights.map((x, k) => [x, k]).filter(([x]) => x.sec === i), nx = N.filter(([x]) => x.top).pop(), w = nx && nKm(nx[1]); return `<section class="ab" id="ab${i}"><div class="abk">${foto(s.f, 'kopf', '(min-width:860px) 1056px, 100vw', 2)}<h2>${esc(s.t)}</h2><p class="lead">${esc(s.i)}</p></div>
-   <div class="abg"><div><h3 class="grp">Anschauen</h3><ul class="sto">${s.st.map(k => POI[k]).map(p => `<li><a href="#ort/${p.id}">${thumb(fPoi(p) || fHub(p.hub), 'mini')}<span><b>${esc(p.n)}</b><small>${esc(p.hub)}${p.neu ? ', neu recherchiert' : ''}</small></span></a></li>`).join('')}</ul></div>
-   <div><h3 class="grp">Übernachten</h3><ul class="nts">${N.map(([x, k]) => nRow(x, k)).join('')}</ul>${w ? `<p class="sm mute" style="margin-top:8px">Weiter bis ${esc(w[0].ort)}: rund ${w[1]} km. ${w[2] >= 0 ? `<a href="#etappe/${w[2] + 1}">Fahrzeit und Straßenlage</a>` : 'Aus der Luftlinie geschätzt.'}</p>` : ''}</div></div>
+   <div class="abg"><div><h3 class="grp">Anschauen</h3><ul class="sto">${s.st.map(k => POI[k]).map(p => `<li><a href="#ort/${p.id}">${thumb(fPoi(p) || fHub(p.hub), 'mini')}<span><b>${esc(p.n)}</b><small>${esc(p.hub)}${p.neu ? ', neu recherchiert' : ''}</small></span></a></li>`).join('')}</ul>
+   <h3 class="grp">Übernachten</h3><ul class="nts">${N.map(([x, k]) => nRow(x, k)).join('')}</ul>${w ? `<p class="sm mute" style="margin-top:8px">Weiter bis ${esc(w[0].ort)}: rund ${w[1]} km. ${w[2] >= 0 ? `<a href="#etappe/${w[2] + 1}">Fahrzeit und Straßenlage</a>` : 'Aus der Luftlinie geschätzt.'}</p>` : ''}</div>${gkHtml(s.t)}</div>
    <div class="lks">${s.ge.map(lKarte).join('')}</div></section>`; }), 1)}
   <section class="ab"><h2>Gut zu wissen für die Nacht</h2><dl class="tps">${DB.ntips.map(t => `<div><dt>${esc(t[0])}</dt><dd>${esc(t[1])}${t[2].length ? ` <span class="sm mute">Quelle: ${t[2].map(q => ext(q[1], q[0])).join(', ')}</span>` : ''}</dd></div>`).join('')}</dl>
   <p class="sm mute" style="margin-top:20px">Plätze, Preise und Eindrücke stammen aus Google-Rezensionen und park4night, Stand 27.12.2026. Niemand wurde angerufen. „Unsere Wahl“ ist eine Einschätzung nach Lage, Bewertungen und Eignung mit Kleinkind.</p></section></div>`;
-  if (id) rest(); if (id) $('#ab' + clamp(parseInt(id) - 1, 0, DB.inland.length - 1))?.scrollIntoView({ behavior: 'instant' });
+  gebiete($('.il')); if (id) rest(); if (id) $('#ab' + clamp(parseInt(id) - 1, 0, DB.inland.length - 1))?.scrollIntoView({ behavior: 'instant' });
 }
 /* ---- Geschichte ---- */
 function shLesen(id) {
@@ -2269,6 +2281,60 @@ function shNacht(i) {
 function poiMehr(p) {
   const L = DB.lese.filter(x => x.vor.includes(p.id)), C = !p.nat ? [] : NAT.s.map(([k]) => [k, dist(etP(k).la, etP(k).lo, p.la, p.lo)]).filter(a => a[1] < 40).sort((a, b) => a[1] - b[1]).slice(0, 3), N = C.length ? [] : p.reg !== 'ma-i' ? [] : DB.nights.map((x, i) => [x, i, dist(x.la, x.lo, p.la, p.lo)]).filter(a => a[2] < 40).sort((a, b) => a[2] - b[2]).slice(0, 2);
   return (L.length ? `<section><h3>Was hier los war</h3><div class="lks eins">${L.slice(0, 2).map(x => lKarte(x.id)).join('')}</div></section>` : '') + (N.length ? `<section><h3>Übernachten in der Nähe</h3><ul class="nts">${N.map(([x, i]) => nRow(x, i)).join('')}</ul></section>` : '') + (C.length ? `<section><h3>In der Nähe im Grünen schlafen</h3><ul class="nts">${C.map(a => plRow(a[0])).join('')}</ul></section>` : '');
+}
+
+/* ================= Gebietskarte: Liste links, Karte rechts =================
+   Gilt für jeden Block .abg mit einem Platzhalter gkHtml(). Die Orte liest die Karte aus den Links der Listen daneben:
+   .sto = Sehenswürdigkeiten mit Nummer (die Nummer in der Liste zählt style.css), .nts = Schlafplätze mit Zelt.
+   Neue Abschnitte brauchen deshalb keine eigenen Kartendaten. gebiete(el) schaltet alle Karten in el ein */
+const gkHtml = n => `<div class="gk"><div class="gkm" role="region" aria-label="Karte: ${esc(n)}"></div></div>`;
+const gkZiel = h => { const [k, id] = h.slice(1).split('/'); return k === 'ort' ? POI[id] : k === 'spot' ? SPOT[id] : k === 'nacht' ? DB.nights[+id] : k === 'platz' ? DB.camps[+id] : null; };
+let GK = []; // offene Karten: { m, basis }
+function gebiete(el) {
+  const io = new IntersectionObserver(E => E.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); sicher(gkAn, e.target.querySelector('.abg')); }), { rootMargin: '500px 0px' });
+  const suche = () => $$('.abg:has(.gk)', el).forEach(a => { const s = a.closest('section'); if (s._gk) return; s._gk = 1; io.observe(s); }), mo = new MutationObserver(suche); // Abschnitte kommen in Portionen dazu (teile)
+  suche(); mo.observe(el, { childList: true });
+  rzOff = () => { io.disconnect(); mo.disconnect(); GK.forEach(g => g.m.remove()); GK = []; rzOff = null; };
+}
+function gkAn(abg) {
+  const el = $('.gkm', abg), O = $$('.sto>li,.nts>li', abg).map(li => { const h = $('a', li)?.getAttribute('href') || '', x = gkZiel(h), s = li.parentNode.matches('.sto'); return x && { li, h, x, ll: L.latLng(x.la, x.lo), nr: s ? [...li.parentNode.children].indexOf(li) + 1 : 0 }; }).filter(Boolean); if (!O.length) return;
+  const m = L.map(el, { zoomControl: false, zoomSnap: .25, scrollWheelZoom: false, dragging: !L.Browser.mobile, maxZoom: 18 }), B = L.latLngBounds(O.map(o => o.ll)); let passt = false, da = null, finger = false, frei = false;
+  /* „Ganzes Gebiet“ erscheint erst, wenn der Ausschnitt verschoben ist */
+  const zur = new L.Control({ position: 'topright' }); zur.onAdd = () => { const b = L.DomUtil.create('button', 'btn gkz'); b.type = 'button'; b.hidden = true; b.textContent = 'Ganzes Gebiet'; L.DomEvent.disableClickPropagation(b); b.onclick = () => ganz(true); return b; }; zur.addTo(m);
+  const knopf = zur.getContainer(), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches, ganz = a => { passt = true; m.once('moveend', () => { passt = false; }); m.fitBounds(B, { paddingTopLeft: [34, 74], paddingBottomRight: [66, 48], maxZoom: 14, animate: !!a && !ruhig }); passt = passt && !!a; knopf.hidden = true; };
+  ganz(); m.on('movestart', () => { if (!passt) knopf.hidden = false; });
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { ...KACHEL, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }), g = { m }; el.classList.toggle('dk', isDark());
+  g.basis = baseSwitch(m, { osm: ['Karte', osm], sat: ['Satellit', satLayer(m)] }, S.base, 'topleft', k => { if (S.base === k) return; S.base = k; keep(); GK.forEach(o => o !== g && o.basis.set(k)); }); GK.push(g);
+  m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>'); L.control.zoom({ position: 'bottomright', zoomInTitle: 'Näher heran', zoomOutTitle: 'Weiter weg' }).addTo(m); L.control.scale({ position: 'bottomleft', imperial: false }).addTo(m);
+  /* Fahrstrecke durch das Gebiet, zur Orientierung */
+  const R = DB.strecke.et.map(gline).filter(P => B.pad(.3).intersects(L.latLngBounds(P))); [['#fff', 7, .85], ['#0F6A99', 3.5, 1]].forEach(([color, weight, opacity]) => R.forEach(P => L.polyline(P, { color, weight, opacity, interactive: false }).addTo(m)));
+  O.forEach(o => {
+    o.mk = L.marker(o.ll, { keyboard: false, icon: L.divIcon({ className: 'gkp' + (o.nr ? '' : o.x.top ? ' nacht top' : ' nacht'), iconSize: [0, 0], html: `<i class="fu"></i><i class="be"></i><b>${o.nr || IC.zelt}</b>` }), zIndexOffset: o.nr ? 500 : 0 }).addTo(m); const e = o.mk.getElement();
+    e.addEventListener('pointerover', v => { if (v.pointerType === 'mouse') zeig(o); }); e.addEventListener('pointerout', v => { if (v.pointerType === 'mouse' && !e.contains(v.relatedTarget)) zeig(null); });
+    o.mk.on('click', () => { if (finger && da !== o) zeig(o); else auf(o); }); // Finger: erst der Name, beim zweiten Tippen das Blatt
+  });
+  const auf = o => { location.hash = o.h; };
+  /* Liegen Orte dicht beieinander, rücken die Nummern auseinander und zeigen mit einer Linie auf die echte Stelle */
+  const ordnen = () => {
+    const P = O.map((o, i) => { const p = m.latLngToLayerPoint(o.ll); return { o, x: p.x + Math.cos(i * 2.4) * .5, y: p.y + Math.sin(i * 2.4) * .5, p }; });
+    for (let r = 0; r < 80; r++) { let ok = true; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, s = (33 - d) / 2; if (s <= .2) continue; ok = false; a.x -= dx / d * s; a.y -= dy / d * s; b.x += dx / d * s; b.y += dy / d * s; } if (ok) break; }
+    P.forEach(({ o, x, y, p }) => { let dx = x - p.x, dy = y - p.y, l = Math.hypot(dx, dy); if (l < 2) dx = dy = l = 0; o.dx = dx; o.dy = dy; const s = o.mk.getElement().style; s.setProperty('--x', dx.toFixed(1) + 'px'); s.setProperty('--y', dy.toFixed(1) + 'px'); s.setProperty('--l', l.toFixed(1) + 'px'); s.setProperty('--f', l ? 1 : 0); s.setProperty('--w', Math.atan2(dy, dx).toFixed(3) + 'rad'); });
+  };
+  let karte = null;
+  const zeig = o => {
+    if (da === o) return; if (da) { da.li.classList.remove('an'); da.mk.getElement().classList.remove('an'); da.mk.setZIndexOffset(da.nr ? 500 : 0); } karte?.remove(); karte = null; da = o; if (!o) return;
+    o.li.classList.add('an'); o.mk.getElement().classList.add('an'); o.mk.setZIndexOffset(2000); if (!m.getBounds().pad(-.06).contains(o.ll)) m.panTo(o.ll, { animate: false });
+    const s = m.getSize(), p = m.latLngToContainerPoint(o.ll).add([o.dx, o.dy]), oben = p.y > 130, r = 116, x = clamp(p.x, r, Math.max(r, s.x - r)) - p.x; // nur ein schmales Schild, damit die Nachbarorte sichtbar bleiben
+    karte = L.tooltip({ permanent: true, interactive: finger, direction: oben ? 'top' : 'bottom', offset: [o.dx + x, o.dy + (oben ? -20 : 20)], className: 'gkt', opacity: 1 }).setLatLng(o.ll).setContent(`<b>${esc(o.x.n)}</b><small>${esc(o.x.hub || o.x.ort || '')}</small>`).addTo(m); karte.on('click', () => auf(o));
+  };
+  ordnen(); m.on('zoomend', () => { const o = da; zeig(null); ordnen(); zeig(o); }); m.on('click', () => zeig(null));
+  const zeile = t => O.find(o => o.li === t.closest?.('.sto>li,.nts>li')) || null;
+  abg.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !el.contains(e.target)) zeig(zeile(e.target)); }); abg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') zeig(null); });
+  abg.addEventListener('focusin', e => { if (!el.contains(e.target) && e.target.matches(':focus-visible')) zeig(zeile(e.target)); });
+  /* Das Mausrad scrollt die Seite. Erst nach einem Klick in die Karte oder mit Strg/Zwei-Finger-Zoom zoomt es */
+  el.addEventListener('pointerdown', e => { finger = e.pointerType !== 'mouse'; if (!finger) { frei = true; m.scrollWheelZoom.enable(); } }, true); el.addEventListener('pointerleave', () => { frei = false; m.scrollWheelZoom.disable(); });
+  el.addEventListener('wheel', e => { if (frei) return; if (e.ctrlKey || e.metaKey) { e.preventDefault(); m.scrollWheelZoom.enable(); } else m.scrollWheelZoom.disable(); }, { capture: true, passive: false });
+  let br = el.clientWidth, ho = el.clientHeight; new ResizeObserver(() => { if (!el.isConnected || !el.clientWidth || (el.clientWidth === br && el.clientHeight === ho)) return; br = el.clientWidth; ho = el.clientHeight; const h = knopf.hidden; passt = true; m.invalidateSize({ animate: false }); passt = false; if (h) ganz(); }).observe(el);
 }
 /* ================= Fahrstrecke: Etappen mit Kilometern, Fahrzeit, Straßenlage und Schlafplatz =================
    Inhalte: strecke.py. Etappen heißen #etappe/1 … und #karte/et0 …, Alternativen folgen am Ende der Liste */
@@ -2588,7 +2654,7 @@ function regOfId(t, id) {
 }
 async function refresh(force) { const r = S.reg; if (!WX[r] || force) { if (!RUHE(S.tab) && S.tab !== 'karte') render(); await loadRegion(r, force); if (r !== S.reg) return; if (!RUHE(S.tab)) { S.h = nowIdx(WX[r]); if (S.tab === 'karte') { if (map) { map._paint(); map._vis(); map._wi.set(S.lay.wind); syncPanel(); } } else if (!$('.sheet')) render(); else { const o = $('#over').innerHTML && location.hash; VIEW[S.tab](); if (o) route(); } } } }
 function setReg(r) { S.reg = r; S.hub = ''; S.near = ''; S.h = 0; S.md = 0; mv = null; if (S.sport !== 'all' && !spotsOf(r).some(s => fits(s, S.sport))) S.sport = 'all'; regUi(r); keep(); if (WX[r]) S.h = nowIdx(WX[r]); render(); refresh(); scrollTo(0, 0); }
-function theme() { document.documentElement.dataset.theme = S.theme; if (S.theme === 'auto') delete document.documentElement.dataset.theme; const n = { auto: 'automatisch', light: 'hell', dark: 'dunkel' }[S.theme]; tausch($('#bt'), IC[{ auto: 'auto', light: 'sun', dark: 'moon' }[S.theme]]); $('#bt').setAttribute('aria-label', `Darstellung: ${n}. Wechseln`); $('meta[name=theme-color]').content = isDark() ? '#0A1C27' : '#F6FAFB'; $('#map')?.classList.toggle('dk', isDark()); map?._zf.alles(); }
+function theme() { document.documentElement.dataset.theme = S.theme; if (S.theme === 'auto') delete document.documentElement.dataset.theme; const n = { auto: 'automatisch', light: 'hell', dark: 'dunkel' }[S.theme]; tausch($('#bt'), IC[{ auto: 'auto', light: 'sun', dark: 'moon' }[S.theme]]); $('#bt').setAttribute('aria-label', `Darstellung: ${n}. Wechseln`); $('meta[name=theme-color]').content = isDark() ? '#0A1C27' : '#F6FAFB'; $$('#map,.gkm').forEach(x => x.classList.toggle('dk', isDark())); map?._zf.alles(); }
 
 /* Auswahl sofort sichtbar machen, bevor gerechnet wird */
 const gedrueckt = (s, b) => $$(s).forEach(q => q.setAttribute('aria-pressed', String(q === b || (q.dataset.v === b.dataset.v && q.dataset.mf === b.dataset.mf && q.dataset.md === b.dataset.md && q.dataset.sport === b.dataset.sport))));
