@@ -157,7 +157,7 @@ F = {
  'plave': ('20200203 Moliceiro 5494.jpg', 'Ray Swi-hymn', SA2, 'Brücke am Kanal in Aveiro'),
 }
 # Je ein Bild für einzelne Orte, Schlüssel = Orts-ID
-from fotos_orte import ORTE, HUBS
+from fotos_orte import ORTE, HUBS, OHNE
 assert not set(ORTE) & set(F), set(ORTE) & set(F)
 F |= {k: v[:4] for k, v in ORTE.items()}
 # Fotos aus der Nähe von Park- und Schlafplätzen nach Namen. Ohne Eintrag zeigt die Seite ein Luftbild
@@ -186,12 +186,14 @@ for p in json.loads(pathlib.Path(__file__).with_name('data.json').read_text(enco
 assert not NAMEN, NAMEN
 MAP['hub'] |= {'Goulmima': 'goulmima', 'Ouarzazate': 'taourirt', 'Sefrou': 'sefrou', 'Rissani': 'rissani', 'Jorf': 'khettara', 'Azrou': 'azrouort'}
 MAP['pl'] = PLATZ
-MAP['poi'] = {k: k for k in ORTE} | MAP['poi']
+MAP['poi'] = {k: v for k, v in (MAP['poi'] | {k: k for k in ORTE}).items() if k not in OHNE}  # OHNE: kein freies Foto vom Ort selbst
+assert not OHNE & set(ORTE), OHNE & set(ORTE)
 MAP['hub'] = HUBS | MAP['hub']
 _d = json.loads(pathlib.Path(__file__).with_name('data.json').read_text(encoding='utf8'))
 assert not set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}, set(PLATZ) - {x['n'] for t in ('parking', 'nights', 'camps') for x in _d[t]}
 assert not set(ORTE) - {p['id'] for p in _d['pois']}, set(ORTE) - {p['id'] for p in _d['pois']}
 KLEIN = {'sefrou', 'plabh', 'pltan'}  # Original schmaler als 1920 Pixel
+F = {k: v for k, v in F.items() if k not in OHNE}
 out = {}
 for k, (f, a, l, c) in F.items():
     n = f.replace(' ', '_'); h = hashlib.md5(n.encode()).hexdigest()

@@ -4,7 +4,7 @@
 const KT_N = { p: 'Pumptrack', s: 'Spielplatz', t: 'Tiere', m: 'Mitmachen', n: 'Natur und Wasser' };
 IC.kind = IC.zelt.replace(/<svg([^>]*)>.*<\/svg>/s, '<svg$1><circle cx="6" cy="17.500" r="3.500"/><circle cx="18" cy="17.500" r="3.500"/><path d="M6 17.500 9.500 9H16l2 8.500M9.500 9 13 17.500M15 6h2.500M16 9l-.8-3M7.500 9H11"/></svg>');
 IC.sonne = IC.sun;
-const mLi = (p, t = '') => `<li><a href="#ort/${p.id}">${thumb(fPoi(p) || fHub(p.hub), 'mini')}<span><b>${esc(p.n)}</b><small>${esc([p.kt && KT_N[p.kt], p.hub].filter(Boolean).join(', '))}</small>${t ? `<small class="lg">${esc(t)}</small>` : ''}</span></a></li>`;
+const mLi = (p, t = '') => `<li><a href="#ort/${p.id}">${tPoi(p)}<span><b>${esc(p.n)}</b><small>${esc([p.kt && KT_N[p.kt], p.hub].filter(Boolean).join(', '))}</small>${t ? `<small class="lg">${esc(t)}</small>` : ''}</span></a></li>`;
 const mLink = u => /^#/.test(u) ? `<a href="${esc(u)}">Ansehen</a>` : `<span class="sm mute">Quelle: ${ext(u, host(u))}</span>`;
 function vMittel(id) {
   const A = DB.mittel, n = A.reduce((a, s) => a + s.st.length, 0), E = DB.strecke.et.filter(e => e.i[0] === 'm'), von = A.findIndex(s => s.gp);
