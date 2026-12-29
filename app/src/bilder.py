@@ -9,9 +9,9 @@ H = os.path.dirname(os.path.abspath(__file__)); Z = os.path.join(H, '..', '..', 
 F = json.load(open(os.path.join(H, 'fotos.json')))['f']; ST = os.path.join(Z, 'stand.json'); S = json.load(open(ST)) if os.path.exists(ST) else {}
 ENDE = time.time() + float(os.environ.get('T', '600'))
 def hol(kv):
-    k, p = kv[0], kv[1][0]
+    k, p = kv[0], kv[1][0]; w = min(500, (kv[1][4:] or [[500]])[0][-1])  # sehr kleine Originale: 330
     if S.get(k) == p and os.path.exists(f'{Z}/{k}.webp'): return
-    u = f"https://thumb.wikimedia.org/wikipedia/commons/thumb/{p}/500px-{p.split('/')[-1]}"
+    u = f"https://thumb.wikimedia.org/wikipedia/commons/thumb/{p}/{w}px-{p.split('/')[-1]}"
     while time.time() < ENDE:
         try: d = U.urlopen(U.Request(u, headers={'User-Agent': 'roadtrip-page-builder/1.0 (static site build)'}), timeout=20).read(); break
         except urllib.error.HTTPError as e:

@@ -28,7 +28,7 @@ Eine Seite für den Roadtrip von Leucate über Marokko bis Estaca de Bares: Reis
 - `#meer`: Dünung und Wind der aktuellen Stunde als Bild und Rauschen, mit Timer.
 - Karte: Ebene „Wind in Bewegung“, gemittelt aus den Windwerten der Spots in der Region.
 - Mein Plan: Reisepass mit Stempeln, Fotos für unterwegs sichern.
-- Fotos: Bilder von Wikimedia Commons unter freier Lizenz, gepflegt in `app/src/fotos.py` und für einzelne Orte in `app/src/fotos_orte.py`, Nachweise auf der Seite unter `#bilder`. Sie liegen nicht im Repo, sondern werden von Wikimedia geladen.
+- Fotos: Bilder von Wikimedia Commons unter freier Lizenz, gepflegt in `app/src/fotos.py` und für einzelne Orte in `app/src/fotos_orte.py`, Nachweise auf der Seite unter `#bilder`. Gezeigt werden nur Fotos vom Ort selbst, keine Beispiel- oder Umgebungsbilder. Orte ohne freies Originalfoto stehen in `OHNE`, die Seite verlinkt dort die Fotos bei Google Maps. Kleine Fassungen liegen unter `bilder/` (`app/src/bilder.py`), große lädt die Seite von Wikimedia.
 
 ## Karte
 
