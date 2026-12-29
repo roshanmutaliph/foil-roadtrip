@@ -21,7 +21,7 @@ F = {
  'merzouga': ('Cavalier de chameaux au passage dans une dune de sable au Maroc.jpg', 'Merzougaloisirs', SA4, 'Dünen bei Merzouga'),
  'sahara': ('Erg Chebbi sunset.jpg', 'Thomas Fuhrmann', SA4, 'Sonnenuntergang im Erg Chebbi'),
  'khorbat': ('"Ein verstecktes Juwel". 03.jpg', 'Holger Uwe Schmitt', SA4, 'Ksar El Khorbat'),
- 'todra': ('Todra Gorge Morning 2011.jpg', 'Bjørn Christian Tørrissen', SA3, 'Todra-Schlucht am Morgen'),
+ 'todra': ('"Ein beeindruckendes Naturwunder", 17.jpg', 'Holger Uwe Schmitt', SA4, 'Todra-Schlucht, Dezember 2023'),
  'dades': ('The zigzagging road of the Dades Gorge in southern Morocco.jpg', 'Nawfal Kharbach', SA4, 'Serpentinen in der Dadès-Schlucht'),
  'skoura': ('Kasbah near Skoura (22068961506).jpg', 'Just Booked A Trip', B2, 'Kasbah bei Skoura'),
  'aitben': ('Ksar Aït Benhaddou, Marocco (أيت بن حدو، المغرب, ⴰⵢⵜ ⵃⴰⴷⴷⵓ).jpg', 'Petar Milošević', SA4, 'Aït Ben Haddou'),
@@ -154,6 +154,11 @@ F = {
  'plpat': ('Panoramica playa de Patos - panoramio.jpg', 'joselomba', SA3, 'Praia de Patos in Nigrán'),
  'plmux': ('Muxía 03-03a2, praia Espiñeiro.jpg', 'Lameiro', SA4, 'Praia Espiñeiro in Muxía'),
  'plest': ('Estaca de Bares - panoramio (1).jpg', 'carrodeguas', SA3, 'Klippen an der Estaca de Bares'),
+ 'swfluss': ('"Die Schlucht gehört zu dem absoluten Höhepunkten einer Reise durch Marokko". 30.jpg', 'Holger Uwe Schmitt', SA4, 'Der Dadès in der Schlucht, Dezember 2023'),
+ 'swstr': ('The dades gorge, southern Morocco.jpg', 'Nawfal Kharbach', SA4, 'Straße durch die Engstelle, April 2017'),
+ 'swserp': ('"Spektakuläre Haarnadelkurven". 09.jpg', 'Holger Uwe Schmitt', SA4, 'Serpentinen unterhalb der Engstelle, Dezember 2023'),
+ 'swfing': ('"Die Schlucht gehört zu dem absoluten Höhepunkten einer Reise durch Marokko". 14.jpg', 'Holger Uwe Schmitt', SA4, 'Affenfinger im unteren Dadès-Tal, Dezember 2023'),
+ 'swdorf': ('"Die Schlucht gehört zu dem absoluten Höhepunkten einer Reise durch Marokko". 10.jpg', 'Holger Uwe Schmitt', SA4, 'Dorf und Gärten im unteren Dadès-Tal, Dezember 2023'),
  'plave': ('20200203 Moliceiro 5494.jpg', 'Ray Swi-hymn', SA2, 'Brücke am Kanal in Aveiro'),
 }
 # Je ein Bild für einzelne Orte, Schlüssel = Orts-ID

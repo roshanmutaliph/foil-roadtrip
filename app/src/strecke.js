@@ -12,7 +12,7 @@ const zTag = z => `<span class="zk zl${z}">${ZL[z]}</span>`;
 function vStrecke(id) {
   const E = DB.strecke.et, row = (e, n) => { const p = e.nk && etP(e.nk[0]); return `<li><a href="#etappe/${n + 1}"><i class="zb${e.z}">${n < E.length ? n + 1 : '+'}</i><span><b>${esc(e.von)} – ${esc(e.nach)}</b><small>${zTag(e.z)}${p ? `<span class="nn">${esc(p.n)}</span>` : ''}</small></span><em>${e.km} km<small>${etT(e.min)}</small></em></a></li>`; };
   M.innerHTML = `<div class="pg st"><h1>Etappen und Kilometer</h1><p class="sub">${tsd(etKm(E))} km auf echten Straßen, davon ${tsd(etKm(E.filter(e => /^[ic]/.test(e.i))))} km in Marokko. Reine Fahrzeit rund ${Math.round(E.reduce((n, e) => n + e.min, 0) / 60)} Stunden, ohne Pausen.</p>
-  <div class="acts" style="margin-top:16px"><a class="btn main" href="#karte/strecke">${IC.karte}Ganze Route auf der Karte</a><a class="btn" href="#natur">${IC.natur}Natur am Weg</a><a class="btn" href="#sicher">${IC.schild}Sicher parken</a></div>
+  <div class="acts" style="margin-top:16px"><a class="btn main" href="#karte/strecke">${IC.karte}Ganze Route auf der Karte</a><a class="btn" href="#natur">${IC.natur}Natur am Weg</a><a class="btn" href="#schoen">${IC.schoen}Sehenswerte Strecken</a><a class="btn" href="#sicher">${IC.schild}Sicher parken</a></div>
   ${teile(DB.strecke.teile.map(t => { const L = E.map((e, n) => [e, n]).filter(([e]) => e.i[0] === t.k), k = etKm(L.map(x => x[0])); return `<section id="st-${t.k}"><div class="sth"><h2>${esc(t.n)}</h2><p><b>${tsd(k)} km</b>, ${L.length} Etappen</p></div><p class="mute">${esc(t.t)}</p><div class="bar" aria-hidden="true">${L.map(([e]) => `<i class="zb${e.z}" style="flex:${e.km}"></i>`).join('')}</div><ul class="etl">${L.map(([e, n]) => row(e, n)).join('')}</ul></section>`; }), 1)}
   <section><div class="sth"><h2>Andere Wege</h2></div><p class="mute">Nicht in der Summe enthalten, auf der Karte gestrichelt.</p><ul class="etl">${DB.strecke.alt.map((e, n) => row(e, E.length + n)).join('')}</ul></section>
   <section class="sm mute"><p>Linien, Kilometer und Zeiten: OSRM mit Daten von OpenStreetMap, 27. und 29.12.2026, plus 10 Prozent Zeit für den Camper. Die Straßenlage ist eine Einschätzung aus Reiseberichten und Meldungen. Straßennummern können vor Ort anders beschildert sein. <a href="#methode">Quellen und Methode</a></p></section></div>`;
@@ -21,9 +21,11 @@ function vStrecke(id) {
 function shEtappe(id) {
   const n = parseInt(id) - 1, e = etAll[n]; if (!e) return closeSheet(); const N = DB.strecke.et.length, gm = `https://www.google.com/maps/search/camping/@${e.b[0]},${e.b[1]},12z`, co = `${e.b[0].toFixed(5)}, ${e.b[1].toFixed(5)}`;
   const wo = DB.pois.filter(p => p.et?.includes(e.i)), wa = wo.filter(p => p.nat), wk = wo.filter(p => !p.nat && p.kt), ws = wo.filter(p => !p.nat && !p.kt), sn = NAT.s.filter(x => x[1].includes(e.i) && !e.nk?.includes(x[0]));
+  const aw = etAll.findIndex((x, j) => j >= N && x.von === e.von && x.nach === e.nach), sw = DB.schoen.s.map((s, i) => [s, i]).filter(([s]) => s.fo && s.et === e.i);
   sheet(`${esc(e.von)} – ${esc(e.nach)}`, `${n < N ? 'Etappe ' + (n + 1) + ' von ' + N : 'Anderer Weg'}`, `<section style="border:0;padding-top:4px"><div class="etz"><p><b>${e.km} km</b><small>Strecke</small></p><p><b>${etT(e.min)}</b><small>reine Fahrzeit</small></p></div>
    <dl class="kv" style="margin-top:14px"><dt>Weg</dt><dd>${esc(e.st)}</dd><dt>Straße</dt><dd>${zTag(e.z)}<br>${esc(e.zu)}</dd></dl>${e.ac ? `<p class="note" style="margin-top:14px"><span><b>Achtung:</b> ${esc(e.ac)}</span></p>` : ''}${e.tl ? `<p style="margin-top:14px">${esc(e.tl)}</p>` : ''}
-   <div class="acts" style="margin-top:16px"><a class="btn" href="#karte/et${n}">Auf der Karte zeigen</a><a class="btn" href="${etNav(e)}" target="_blank" rel="noopener">Navigation in Google Maps</a></div></section>
+   <div class="acts" style="margin-top:16px"><a class="btn" href="#karte/et${n}">Auf der Karte zeigen</a><a class="btn" href="${etNav(e)}" target="_blank" rel="noopener">Navigation in Google Maps</a>${aw >= N && n < N ? `<a class="btn" href="#etappe/${aw + 1}">Ausweichroute</a>` : ''}</div></section>
+   ${sw.map(([s, i]) => `<section><h3>Bilder: ${esc(s.n)}</h3>${swBild(s)}<div class="acts" style="margin-top:12px"><a class="btn" href="#schoen/${i + 1}">Alles zu dieser Strecke</a></div></section>`).join('')}
    ${e.nk ? `<section><h3>Schlafen am Ziel</h3><ul class="nts">${e.nk.map(k => plRow(k)).join('')}</ul><div class="acts" style="margin-top:12px"><button class="btn" id="koo">Koordinaten kopieren</button><a class="btn" href="${gm}" target="_blank" rel="noopener">Weitere Plätze suchen</a></div><p class="sm mute" style="margin-top:10px">Zielpunkt: ${co}. Damit findet ihr die Gegend auch in eurer Stellplatz-App.</p></section>` : ''}
    ${sn.length ? `<section><h3>Schlafen in der Natur</h3><ul class="nts">${sn.map(x => plRow(x[0], 1)).join('')}</ul></section>` : ''}
    ${wa.length ? `<section class="city"><h3>Ausflüge in die Natur</h3><ul class="list">${wa.map(poiRow).join('')}</ul></section>` : ''}
@@ -34,7 +36,7 @@ function shEtappe(id) {
 }
 /* Routenansicht: nur Strecke und Schlafplätze, die vorherige Auswahl der Ebenen kommt danach zurück */
 function nurPark() { S.layAlt ||= S.lay; S.lay = { fahr: true, park: true }; }
-function nurWeg() { S.layAlt ||= S.lay; S.lay = { fahr: true, nacht: true, camp: true, natur: true }; }
+function nurWeg() { S.layAlt ||= S.lay; S.lay = { fahr: true, schoen: true, nacht: true, camp: true, natur: true }; }
 function wieder() { if (S.layAlt) { S.lay = S.layAlt; S.layAlt = null; } }
 /* Linien auf der Karte: weißer Rand, Farbe nach Straßenlage, breite unsichtbare Linie zum Antippen */
 function fahrLayer(PO) {
